@@ -109,6 +109,8 @@
         const skeleton = document.getElementById("stage-skeleton");
         const fullscreenLink = document.getElementById("stage-fullscreen-link");
         const demoBtns = document.querySelectorAll("[data-stage-demo]");
+        const cardPreviewBtns = document.querySelectorAll("[data-load-stage-url]");
+        const a1Cards = document.querySelectorAll("[data-a1-card]");
         const viewportBtns = document.querySelectorAll("[data-stage-viewport]");
 
         if (!stage || !frame || !iframe) {
@@ -127,7 +129,7 @@
             if (skeletonFallbackTimer) {
                 clearTimeout(skeletonFallbackTimer);
             }
-            skeletonFallbackTimer = setTimeout(hideSkeleton, 3500);
+            skeletonFallbackTimer = setTimeout(hideSkeleton, 4500);
         };
 
         const hideSkeleton = () => {
@@ -142,14 +144,22 @@
 
         iframe.addEventListener("load", hideSkeleton);
 
-        const updateDemoButtonStyles = (selectedBtn) => {
+        const updateDemoButtonStyles = (selectedUrl) => {
             demoBtns.forEach((btn) => {
-                const isActive = btn === selectedBtn;
+                const isActive = btn.getAttribute("data-stage-url") === selectedUrl;
                 btn.setAttribute("aria-pressed", isActive ? "true" : "false");
                 btn.classList.toggle("bg-[#0C66E4]", isActive);
                 btn.classList.toggle("text-white", isActive);
+                btn.classList.toggle("font-semibold", isActive);
                 btn.classList.toggle("text-[#44546F]", !isActive);
+                btn.classList.toggle("font-medium", !isActive);
                 btn.classList.toggle("hover:text-[#172B4D]", !isActive);
+            });
+
+            a1Cards.forEach((card) => {
+                const isActive = card.getAttribute("data-a1-card") === selectedUrl;
+                card.classList.toggle("border-[#0C66E4]", isActive);
+                card.classList.toggle("border-[#DFE1E6]", !isActive);
             });
         };
 
@@ -172,7 +182,7 @@
             if (activeViewport === "mobile") {
                 frame.dataset.baseWidth = "390";
                 frame.dataset.baseHeight = "844";
-                frame.classList.remove("max-w-5xl", "aspect-[16/10]", "rounded-[16px]", "border-[#DFE1E6]");
+                frame.classList.remove("max-w-5xl", "aspect-[16/10]", "rounded-lg", "border-[#DFE1E6]");
                 frame.classList.add(
                     "max-w-[300px]",
                     "sm:max-w-[330px]",
@@ -192,7 +202,7 @@
                     "border-[6px]",
                     "border-[#172B4D]"
                 );
-                frame.classList.add("max-w-5xl", "aspect-[16/10]", "rounded-[16px]", "border-[#DFE1E6]");
+                frame.classList.add("max-w-5xl", "aspect-[16/10]", "rounded-lg", "border-[#DFE1E6]");
             }
 
             if (typeof frame._rescale === "function") {
@@ -200,19 +210,33 @@
             }
         };
 
-        demoBtns.forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const targetUrl = btn.getAttribute("data-stage-url");
-                if (!targetUrl || targetUrl === activeSrc) {
-                    return;
-                }
+        const selectStageUrl = (targetUrl, shouldScroll) => {
+            if (!targetUrl) {
+                return;
+            }
+            if (targetUrl !== activeSrc) {
                 activeSrc = targetUrl;
-                updateDemoButtonStyles(btn);
+                updateDemoButtonStyles(targetUrl);
                 showSkeleton();
                 iframe.setAttribute("src", targetUrl);
                 if (fullscreenLink) {
                     fullscreenLink.setAttribute("href", targetUrl);
                 }
+            }
+            if (shouldScroll && window.lenis) {
+                window.lenis.scrollTo(stage, { offset: -96 });
+            }
+        };
+
+        demoBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                selectStageUrl(btn.getAttribute("data-stage-url"), false);
+            });
+        });
+
+        cardPreviewBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                selectStageUrl(btn.getAttribute("data-load-stage-url"), true);
             });
         });
 
@@ -477,8 +501,6 @@
                     if (otherBtn && otherBody) {
                         otherBtn.setAttribute("aria-expanded", "false");
                         otherBody.classList.add("hidden");
-                        other.classList.remove("border-[#0C66E4]/50", "bg-[#F4F8FE]/45");
-                        other.classList.add("border-[#DFE1E6]", "bg-white");
                         if (otherIcon) {
                             otherIcon.classList.remove("rotate-45", "text-[#0C66E4]");
                         }
@@ -488,13 +510,52 @@
                 if (willOpen) {
                     btn.setAttribute("aria-expanded", "true");
                     body.classList.remove("hidden");
-                    item.classList.remove("border-[#DFE1E6]", "bg-white");
-                    item.classList.add("border-[#0C66E4]/50", "bg-[#F4F8FE]/45");
                     if (icon) {
                         icon.classList.add("rotate-45", "text-[#0C66E4]");
                     }
                 }
             });
+        });
+    };
+
+    const initUspShowcase = () => {
+        const tabs = document.querySelectorAll("[data-usp-tab]");
+        const panels = document.querySelectorAll("[data-usp-panel]");
+        if (tabs.length === 0 || panels.length === 0) {
+            return;
+        }
+
+        const activateUsp = (idx, animate) => {
+            tabs.forEach((tab, tIdx) => {
+                const isActive = tIdx === idx;
+                tab.setAttribute("aria-selected", isActive ? "true" : "false");
+                tab.classList.toggle("border-[#0C66E4]", isActive);
+                tab.classList.toggle("bg-[#F4F8FE]/55", isActive);
+                tab.classList.toggle("border-transparent", !isActive);
+                tab.classList.toggle("bg-white", !isActive);
+
+                const num = tab.querySelector(".font-editorial");
+                if (num) {
+                    num.classList.toggle("text-[#0C66E4]", isActive);
+                    num.classList.toggle("text-[#44546F]", !isActive);
+                }
+            });
+
+            panels.forEach((panel, pIdx) => {
+                const isActive = pIdx === idx;
+                panel.classList.toggle("hidden", !isActive);
+                if (isActive && animate && !prefersReducedMotion) {
+                    gsap.fromTo(
+                        panel,
+                        { y: 12, opacity: 0 },
+                        { y: 0, opacity: 1, duration: 0.35, ease: "power2.out", clearProps: "transform,opacity" }
+                    );
+                }
+            });
+        };
+
+        tabs.forEach((tab, idx) => {
+            tab.addEventListener("click", () => activateUsp(idx, true));
         });
     };
 
@@ -513,6 +574,7 @@
         bindPlanSelection();
         bindLeadForm();
         initFaqAccordion();
+        initUspShowcase();
 
         if (prefersReducedMotion) {
             setFinalStatValues();
@@ -561,136 +623,6 @@
                             start: "top 82%",
                             end: "top 48%",
                             scrub: true
-                        }
-                    });
-                });
-            }
-
-            // Chapter 02: Editorial Phone Scrollytelling + Vertical Progress Rail
-            const ch2Grid = document.getElementById("chapter-2-grid");
-            const ch2Progress = document.getElementById("ch2-progress-line");
-            if (ch2Grid && ch2Progress) {
-                gsap.fromTo(
-                    ch2Progress,
-                    { scaleY: 0 },
-                    {
-                        scaleY: 1,
-                        ease: "none",
-                        scrollTrigger: {
-                            trigger: ch2Grid,
-                            start: "top 65%",
-                            end: "bottom 65%",
-                            scrub: true
-                        }
-                    }
-                );
-            }
-
-            const stagePanels = gsap.utils.toArray("[data-stage-panel]");
-            const stageFloats = gsap.utils.toArray("[data-stage-float]");
-            const stageBeats = gsap.utils.toArray("[data-stage-beat]");
-            const stageDots = gsap.utils.toArray("[data-stage-dot]");
-            const ch2ZaloToast = document.getElementById("ch2-zalo-toast");
-            const ch2BtnHighlight = document.getElementById("ch2-btn-highlight");
-            if (stagePanels.length > 0 && stageBeats.length > 0) {
-                let currentStage = -1;
-
-                const activateStage = (idx) => {
-                    if (idx === currentStage) {
-                        return;
-                    }
-                    currentStage = idx;
-
-                    stagePanels.forEach((panel, pIdx) => {
-                        const isActive = pIdx === idx;
-                        panel.classList.toggle("pointer-events-none", !isActive);
-                        gsap.to(panel, {
-                            opacity: isActive ? 1 : 0,
-                            y: isActive ? 0 : 18,
-                            scale: isActive ? 1 : 0.97,
-                            duration: 0.5,
-                            ease: "power3.out",
-                            overwrite: "auto"
-                        });
-                    });
-
-                    stageFloats.forEach((badge) => {
-                        const floatIdx = Number(badge.getAttribute("data-stage-float"));
-                        const isActive = floatIdx === idx;
-                        gsap.to(badge, {
-                            opacity: isActive ? 1 : 0,
-                            y: isActive ? 0 : 14,
-                            scale: isActive ? 1 : 0.94,
-                            duration: isActive ? 0.52 : 0.3,
-                            delay: isActive ? 0.12 : 0,
-                            ease: isActive ? "back.out(1.4)" : "power2.out",
-                            overwrite: "auto"
-                        });
-                    });
-
-                    if (ch2ZaloToast && idx === 2) {
-                        gsap.fromTo(
-                            ch2ZaloToast,
-                            { y: -14, opacity: 0 },
-                            { y: 0, opacity: 1, duration: 0.5, delay: 0.14, ease: "power3.out", overwrite: "auto" }
-                        );
-                    }
-
-                    if (ch2BtnHighlight && idx === 1) {
-                        gsap.fromTo(
-                            ch2BtnHighlight,
-                            { scale: 0.95 },
-                            { scale: 1, duration: 0.45, delay: 0.16, ease: "power2.out", overwrite: "auto" }
-                        );
-                    }
-
-                    stageBeats.forEach((beat, bIdx) => {
-                        const isActive = bIdx === idx;
-                        beat.classList.toggle("border-[#0C66E4]", isActive);
-                        beat.classList.toggle("bg-white", isActive);
-                        beat.classList.toggle("shadow-[0_14px_34px_rgba(12,102,228,0.10)]", isActive);
-                        beat.classList.toggle("border-[#DFE1E6]", !isActive);
-                        beat.classList.toggle("bg-[#F7F8F9]/75", !isActive);
-                        gsap.to(beat, {
-                            opacity: isActive ? 1 : 0.6,
-                            duration: 0.35,
-                            ease: "power2.out",
-                            overwrite: "auto"
-                        });
-                    });
-
-                    stageDots.forEach((dot, dIdx) => {
-                        const isActive = dIdx === idx;
-                        dot.setAttribute("aria-pressed", isActive ? "true" : "false");
-                        dot.classList.toggle("bg-[#0C66E4]", isActive);
-                        dot.classList.toggle("text-white", isActive);
-                        dot.classList.toggle("shadow-xs", isActive);
-                        dot.classList.toggle("bg-white", !isActive);
-                        dot.classList.toggle("text-[#44546F]", !isActive);
-                    });
-                };
-
-                activateStage(0);
-
-                stageBeats.forEach((beat, idx) => {
-                    beat.addEventListener("click", () => {
-                        activateStage(idx);
-                    });
-
-                    ScrollTrigger.create({
-                        trigger: beat,
-                        start: "top 58%",
-                        end: "bottom 42%",
-                        onEnter: () => activateStage(idx),
-                        onEnterBack: () => activateStage(idx)
-                    });
-                });
-
-                stageDots.forEach((dot, idx) => {
-                    dot.addEventListener("click", () => {
-                        activateStage(idx);
-                        if (window.lenis && stageBeats[idx]) {
-                            window.lenis.scrollTo(stageBeats[idx], { offset: -120 });
                         }
                     });
                 });
