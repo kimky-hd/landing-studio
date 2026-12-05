@@ -42,3 +42,4 @@ build/
 .env
 .env.*
 src/main/resources/db.local.properties
+src/main/resources/media.local.properties
