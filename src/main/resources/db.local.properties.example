@@ -1,0 +1,5 @@
+# Copy this file to src/main/resources/db.local.properties for local development only.
+# db.local.properties is ignored by Git so credentials are never pushed to remote repositories.
+DB_URL=jdbc:mysql://localhost:3306/landingleadgateway?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+DB_USER=root
+DB_PASS=
