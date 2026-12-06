@@ -649,7 +649,7 @@
 
                 const featEl = card.querySelector('[data-pkg-field="features"]');
                 if (featEl && Array.isArray(feats)) {
-                    featEl.innerHTML = feats.map((f) => "<li>- " + escapeDynamicHtml(f) + "</li>").join("");
+                    featEl.innerHTML = feats.map((f) => '<li class="flex items-start gap-2.5"><span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]/75" aria-hidden="true"></span><span>' + escapeDynamicHtml(f) + '</span></li>').join("");
                 }
 
                 if (pkg.packageType === "DESIGN") {
@@ -670,6 +670,7 @@
                         const yearlyLabel = formatPackagePrice(pkg.yearlyPriceVnd != null ? pkg.yearlyPriceVnd : pkg.priceVnd, isEn) + unit;
                         careBtn.setAttribute("data-price-monthly-label", monthlyLabel);
                         careBtn.setAttribute("data-price-yearly-label", yearlyLabel);
+                        careBtn.textContent = (isEn ? "Select " : "Chọn ") + name;
                     }
                 }
             });
@@ -981,7 +982,7 @@
         bindLeadForm();
         initFaqAccordion();
         initUspShowcase();
-        initHeroArtboard();
+        initHeroStudioFilm();
 
         if (prefersReducedMotion || !hasGsap) {
             setFinalStatValues();
@@ -1127,22 +1128,52 @@
         });
     };
 
-    function initHeroArtboard() {
+    function initHeroStudioFilm() {
+        const heroSection = document.getElementById("hero-section");
+        const cursorStage = document.getElementById("hero-cursor-stage");
+        const cursorCopy = document.getElementById("hero-cursor-copy");
+        const cursorDesign = document.getElementById("hero-cursor-design");
+        const cursorLayout = document.getElementById("hero-cursor-layout");
+        const cursorGrowth = document.getElementById("hero-cursor-growth");
+        const headlineFrame = document.getElementById("hero-headline-frame");
+        const titleWrap = document.getElementById("hero-title-wrap");
+        const titleLive = document.getElementById("hero-title-live");
+        const subtitleFrame = document.getElementById("hero-subtitle-frame");
+        const subtitleWrap = document.getElementById("hero-subtitle-wrap");
+        const subtitleLive = document.getElementById("hero-subtitle-live");
+        const ctaGroup = document.getElementById("hero-cta-group");
+        const ctaPrimaryWrap = document.getElementById("hero-cta-primary-wrap");
+        const ctaSecondaryWrap = document.getElementById("hero-cta-secondary-wrap");
+
         const artboard = document.getElementById("hero-artboard");
         const nodes = [
             document.getElementById("node-1"),
             document.getElementById("node-2"),
             document.getElementById("node-3")
         ];
+        const node2Wrap = document.getElementById("node-2-title-wrap");
+        const node2Live = document.getElementById("node-2-live");
         const wire12 = document.getElementById("wire-1-2");
         const wire23 = document.getElementById("wire-2-3");
         const guideH = document.getElementById("guide-h");
         const guideV = document.getElementById("guide-v");
-        const resetBtn = document.getElementById("reset-board");
+        const toggleBtn = document.getElementById("hero-film-toggle");
+        const replayBtn = document.getElementById("hero-film-replay");
+        const progressBar = document.getElementById("hero-film-progress");
+        const progressTrack = document.getElementById("hero-film-progress-track");
+        const filmDot = document.getElementById("hero-film-dot");
 
-        if (!artboard || nodes.some((n) => !n) || !wire12 || !wire23) {
+        if (!heroSection || !artboard || nodes.some((n) => !n) || !wire12 || !wire23) {
             return;
         }
+
+        const escapeHtml = (str) =>
+            String(str == null ? "" : str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
 
         const placeNode = (el, x, y) => {
             el.style.left = Math.round(x) + "px";
@@ -1173,139 +1204,662 @@
             connectBoxes(wire23, nodes[1], nodes[2]);
         };
 
-        const layoutDefaultNodes = () => {
+        const computeFinalNodePositions = () => {
             const bw = artboard.clientWidth;
             const bh = artboard.clientHeight;
             if (bw <= 0 || bh <= 0) {
-                return;
+                return [
+                    { x: 16, y: 80 },
+                    { x: 240, y: 74 },
+                    { x: 460, y: 80 }
+                ];
             }
             if (bw < 620) {
-                placeNode(nodes[0], 12, 42);
-                placeNode(nodes[1], Math.max(12, (bw - nodes[1].offsetWidth) / 2), 134);
-                placeNode(nodes[2], Math.max(12, bw - nodes[2].offsetWidth - 12), 228);
-            } else {
-                const gap = Math.min(56, Math.max(16, (bw - nodes[0].offsetWidth - nodes[1].offsetWidth - nodes[2].offsetWidth) / 4));
-                const totalW = nodes[0].offsetWidth + nodes[1].offsetWidth + nodes[2].offsetWidth + gap * 2;
-                const startX = (bw - totalW) / 2;
-                const centerY = (bh - nodes[0].offsetHeight) / 2 + 10;
-
-                placeNode(nodes[0], startX, centerY);
-                placeNode(nodes[1], startX + nodes[0].offsetWidth + gap, centerY - 6);
-                placeNode(nodes[2], startX + nodes[0].offsetWidth + nodes[1].offsetWidth + gap * 2, centerY);
+                return [
+                    { x: 14, y: 42 },
+                    { x: Math.max(14, Math.round((bw - nodes[1].offsetWidth) / 2)), y: 134 },
+                    { x: Math.max(14, bw - nodes[2].offsetWidth - 14), y: 226 }
+                ];
             }
-            updateWires();
+            const gap = Math.min(56, Math.max(16, (bw - nodes[0].offsetWidth - nodes[1].offsetWidth - nodes[2].offsetWidth) / 4));
+            const totalW = nodes[0].offsetWidth + nodes[1].offsetWidth + nodes[2].offsetWidth + gap * 2;
+            const startX = (bw - totalW) / 2;
+            const centerY = (bh - nodes[0].offsetHeight) / 2 + 10;
+
+            return [
+                { x: startX, y: centerY },
+                { x: startX + nodes[0].offsetWidth + gap, y: centerY - 6 },
+                { x: startX + nodes[0].offsetWidth + nodes[1].offsetWidth + gap * 2, y: centerY }
+            ];
         };
 
-        const selectNode = (target) => {
-            nodes.forEach((n) => {
-                const isTarget = n === target;
-                n.classList.toggle("is-selected", isTarget);
-                n.classList.toggle("bg-blue-50/45", isTarget);
-                n.classList.toggle("bg-white", !isTarget);
-            });
-        };
-
-        let activeDrag = null;
-        let dragOffsetX = 0;
-        let dragOffsetY = 0;
-
-        nodes.forEach((node) => {
-            node.addEventListener("pointerdown", (e) => {
-                e.preventDefault();
-                selectNode(node);
-                activeDrag = node;
-                node.classList.add("is-dragging");
-                try {
-                    node.setPointerCapture(e.pointerId);
-                } catch (err) {
-                    // Ignore capture errors on synthetic pointer events
-                }
-                const boardRect = artboard.getBoundingClientRect();
-                dragOffsetX = e.clientX - boardRect.left - node.offsetLeft;
-                dragOffsetY = e.clientY - boardRect.top - node.offsetTop;
-            });
-
-            node.addEventListener("pointermove", (e) => {
-                if (activeDrag !== node) return;
-
-                const boardRect = artboard.getBoundingClientRect();
-                const pad = 10;
-                let nx = e.clientX - boardRect.left - dragOffsetX;
-                let ny = e.clientY - boardRect.top - dragOffsetY;
-
-                nx = Math.max(pad, Math.min(artboard.clientWidth - node.offsetWidth - pad, nx));
-                ny = Math.max(38, Math.min(artboard.clientHeight - node.offsetHeight - pad, ny));
-
-                let snappedH = false;
-                let snappedV = false;
-                const myCenterY = ny + node.offsetHeight / 2;
-                const myCenterX = nx + node.offsetWidth / 2;
-
-                nodes.forEach((other) => {
-                    if (other === node) return;
-                    const oCenterY = other.offsetTop + other.offsetHeight / 2;
-                    const oCenterX = other.offsetLeft + other.offsetWidth / 2;
-
-                    if (Math.abs(myCenterY - oCenterY) < 7) {
-                        ny = oCenterY - node.offsetHeight / 2;
-                        if (guideH) guideH.style.top = oCenterY + "px";
-                        snappedH = true;
-                    }
-                    if (Math.abs(myCenterX - oCenterX) < 7) {
-                        nx = oCenterX - node.offsetWidth / 2;
-                        if (guideV) guideV.style.left = oCenterX + "px";
-                        snappedV = true;
-                    }
-                });
-
-                if (guideH) guideH.classList.toggle("visible", snappedH);
-                if (guideV) guideV.classList.toggle("visible", snappedV);
-
-                placeNode(node, nx, ny);
-                updateWires();
-            });
-
-            const endDrag = () => {
-                if (activeDrag !== node) return;
-                node.classList.remove("is-dragging");
-                activeDrag = null;
-                if (guideH) guideH.classList.remove("visible");
-                if (guideV) guideV.classList.remove("visible");
+        const computeDraftNodePositions = (finalPos) => {
+            const bw = artboard.clientWidth;
+            const bh = artboard.clientHeight;
+            const pad = 12;
+            const minTop = 38;
+            const clampNode = (idx, dx, dy) => {
+                const nw = nodes[idx].offsetWidth || 150;
+                const nh = nodes[idx].offsetHeight || 72;
+                const maxX = Math.max(pad, bw - nw - pad);
+                const maxY = Math.max(minTop, bh - nh - pad);
+                return {
+                    x: Math.max(pad, Math.min(maxX, finalPos[idx].x + dx)),
+                    y: Math.max(minTop, Math.min(maxY, finalPos[idx].y + dy))
+                };
             };
 
-            node.addEventListener("pointerup", endDrag);
-            node.addEventListener("pointercancel", endDrag);
-        });
+            if (bw < 620) {
+                return [
+                    clampNode(0, 38, 18),
+                    clampNode(1, -38, 16),
+                    clampNode(2, -46, -22)
+                ];
+            }
+            return [
+                clampNode(0, -44, -30),
+                clampNode(1, 26, 38),
+                clampNode(2, -36, -32)
+            ];
+        };
 
-        if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-                nodes.forEach((n) => {
-                    n.style.transition = "left 0.45s cubic-bezier(0.16,1,0.3,1), top 0.45s cubic-bezier(0.16,1,0.3,1)";
-                });
-                layoutDefaultNodes();
-                selectNode(nodes[1]);
-                const start = performance.now();
-                const tick = (now) => {
-                    updateWires();
-                    if (now - start < 480) {
-                        requestAnimationFrame(tick);
+        const applyRestingState = (finalPos) => {
+            finalPos.forEach((pos, idx) => {
+                placeNode(nodes[idx], pos.x, pos.y);
+                nodes[idx].style.opacity = "1";
+                nodes[idx].classList.toggle("is-selected", idx === 1);
+                nodes[idx].classList.toggle("bg-blue-50/45", idx === 1);
+                nodes[idx].classList.toggle("bg-white", idx !== 1);
+            });
+            updateWires();
+            wire12.style.opacity = "1";
+            wire23.style.opacity = "1";
+            if (guideH) guideH.classList.remove("visible");
+            if (guideV) guideV.classList.remove("visible");
+            if (headlineFrame) headlineFrame.classList.remove("is-active-frame");
+            if (subtitleFrame) subtitleFrame.classList.remove("is-active-frame");
+            if (titleWrap) titleWrap.classList.remove("is-typing");
+            if (subtitleWrap) subtitleWrap.classList.remove("is-typing");
+            if (node2Wrap) node2Wrap.classList.remove("is-typing");
+            if (ctaPrimaryWrap) {
+                ctaPrimaryWrap.classList.remove("is-selected");
+                if (typeof gsap !== "undefined") {
+                    gsap.set(ctaPrimaryWrap, { clearProps: "transform,opacity" });
+                }
+            }
+            if (ctaSecondaryWrap) {
+                ctaSecondaryWrap.classList.remove("is-selected");
+                if (typeof gsap !== "undefined") {
+                    gsap.set(ctaSecondaryWrap, { clearProps: "transform,opacity" });
+                }
+            }
+        };
+
+        // Fallback cleanly to finished state if user prefers reduced motion or GSAP is missing
+        if (prefersReducedMotion || !hasGsap || !cursorStage || !cursorCopy || !cursorDesign || !cursorLayout || !cursorGrowth) {
+            if (cursorStage) cursorStage.classList.add("hidden");
+            if (toggleBtn) toggleBtn.classList.add("hidden");
+            if (replayBtn) replayBtn.classList.add("hidden");
+            if (progressTrack) progressTrack.classList.add("hidden");
+
+            const syncStatic = () => applyRestingState(computeFinalNodePositions());
+            syncStatic();
+            window.addEventListener("resize", syncStatic, { passive: true });
+            document.addEventListener("landingstudio:langchange", () => requestAnimationFrame(syncStatic));
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(syncStatic);
+            }
+            return;
+        }
+
+        let masterTl = null;
+        let userPaused = false;
+        let isInViewport = true;
+        let isHoveringCta = false;
+        let resizeTimer = null;
+
+        const allCursors = [cursorCopy, cursorDesign, cursorLayout, cursorGrowth];
+
+        const updateToggleUi = () => {
+            if (toggleBtn) {
+                toggleBtn.textContent = userPaused
+                    ? t("board.play", "Phát tiếp")
+                    : t("board.pause", "Tạm dừng");
+            }
+            if (filmDot) {
+                filmDot.classList.toggle("is-paused", userPaused);
+            }
+        };
+
+        const syncPlaybackState = () => {
+            if (!masterTl) return;
+            if (userPaused || !isInViewport || isHoveringCta) {
+                masterTl.pause();
+            } else {
+                masterTl.resume();
+            }
+        };
+
+        const selectSingleNode = (selectedIdx) => {
+            nodes.forEach((n, idx) => {
+                const isSel = idx === selectedIdx;
+                n.classList.toggle("is-selected", isSel);
+                n.classList.toggle("bg-blue-50/45", isSel);
+                n.classList.toggle("bg-white", !isSel);
+            });
+        };
+
+        const showCaretReady = (tl, targetWrap, liveEl, atTime) => {
+            if (!targetWrap || !liveEl) return;
+            tl.call(() => {
+                targetWrap.classList.add("is-typing");
+                liveEl.innerHTML = '<span class="hero-caret" aria-hidden="true"></span>';
+            }, null, atTime);
+        };
+
+        const addTypingStep = (tl, targetWrap, liveEl, getStrings, duration, atTime) => {
+            if (!targetWrap || !liveEl) return;
+            const state = { p: 0 };
+            tl.call(() => {
+                targetWrap.classList.add("is-typing");
+                liveEl.innerHTML = '<span class="hero-caret" aria-hidden="true"></span>';
+            }, null, atTime);
+
+            tl.to(state, {
+                p: 1,
+                duration,
+                ease: "none",
+                onUpdate: () => {
+                    const parts = getStrings();
+                    const l1 = parts.line1 || "";
+                    const l2 = parts.line2 || "";
+                    const total = l1.length + (l2 ? 1 + l2.length : 0);
+                    const count = Math.max(0, Math.min(total, Math.floor(state.p * total)));
+
+                    const caret = '<span class="hero-caret" aria-hidden="true"></span>';
+                    if (!l2) {
+                        liveEl.innerHTML = escapeHtml(l1.slice(0, count)) + caret;
+                    } else if (count <= l1.length) {
+                        liveEl.innerHTML = '<span class="sm:whitespace-nowrap">' + escapeHtml(l1.slice(0, count)) + caret + "</span>";
                     } else {
-                        nodes.forEach((n) => {
-                            n.style.transition = "";
-                        });
+                        const rem = Math.max(0, count - l1.length - 1);
+                        liveEl.innerHTML = '<span class="sm:whitespace-nowrap">' + escapeHtml(l1) + '</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap">' + escapeHtml(l2.slice(0, rem)) + caret + "</span>";
                     }
+                },
+                onComplete: () => {
+                    const parts = getStrings();
+                    const l1 = parts.line1 || "";
+                    const l2 = parts.line2 || "";
+                    liveEl.innerHTML = l2
+                        ? '<span class="sm:whitespace-nowrap">' + escapeHtml(l1) + '</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap">' + escapeHtml(l2) + "</span>"
+                        : escapeHtml(l1);
+                }
+            }, atTime);
+        };
+
+        const buildFilmTimeline = () => {
+            if (masterTl) {
+                masterTl.kill();
+                masterTl = null;
+            }
+
+            if (ctaPrimaryWrap) gsap.set(ctaPrimaryWrap, { clearProps: "transform,opacity" });
+            if (ctaSecondaryWrap) gsap.set(ctaSecondaryWrap, { clearProps: "transform,opacity" });
+            gsap.set(allCursors, { clearProps: "transform,opacity" });
+            if (progressBar) gsap.set(progressBar, { scaleX: 0 });
+
+            const finalPos = computeFinalNodePositions();
+            const draftPos = computeDraftNodePositions(finalPos);
+            applyRestingState(finalPos);
+
+            const secRect = heroSection.getBoundingClientRect();
+            const boardRect = artboard.getBoundingClientRect();
+            if (secRect.width <= 0 || boardRect.width <= 0) {
+                return;
+            }
+
+            const clampSecX = (x) => Math.max(12, Math.min(secRect.width - 110, x));
+            const clampSecY = (y) => Math.max(12, Math.min(secRect.height - 34, y));
+            const relPoint = (el, rx, ry) => {
+                if (!el) return { x: secRect.width / 2, y: 120 };
+                const r = el.getBoundingClientRect();
+                return {
+                    x: clampSecX(r.left - secRect.left + r.width * rx),
+                    y: clampSecY(r.top - secRect.top + r.height * ry)
                 };
-                requestAnimationFrame(tick);
+            };
+
+            // 4 dramatic outer corner anchor points (clipped cleanly by #hero-cursor-stage)
+            const cornerTL = { x: -16, y: -8 };
+            const cornerTR = { x: secRect.width - 44, y: -8 };
+            const cornerBL = { x: -16, y: secRect.height - 20 };
+            const cornerBR = { x: secRect.width - 44, y: secRect.height - 20 };
+
+            const boardOffX = boardRect.left - secRect.left;
+            const boardOffY = boardRect.top - secRect.top;
+            const nodeAnchorInSec = (pos, idx, rx, ry) => ({
+                x: clampSecX(boardOffX + pos[idx].x + nodes[idx].offsetWidth * rx),
+                y: clampSecY(boardOffY + pos[idx].y + nodes[idx].offsetHeight * ry)
+            });
+
+            const headStart = relPoint(headlineFrame, 0.12, 0.34);
+            const headMid = relPoint(headlineFrame, 0.56, 0.52);
+            const headEnd = relPoint(headlineFrame, 0.88, 0.68);
+            const subStart = relPoint(subtitleFrame, 0.14, 0.52);
+            const subEnd = relPoint(subtitleFrame, 0.86, 0.56);
+
+            const cta1Rest = relPoint(ctaPrimaryWrap, 0.58, 0.56);
+            const cta2Rest = relPoint(ctaSecondaryWrap, 0.58, 0.56);
+            const isMobile = secRect.width < 640;
+            const dx1 = isMobile ? -22 : -72;
+            const dy1 = isMobile ? 18 : 30;
+            const dx2 = isMobile ? 22 : 72;
+            const dy2 = isMobile ? 20 : 32;
+
+            const n1DraftAnchor = nodeAnchorInSec(draftPos, 0, 0.56, 0.55);
+            const n1FinalAnchor = nodeAnchorInSec(finalPos, 0, 0.56, 0.55);
+            const n2DraftAnchor = nodeAnchorInSec(draftPos, 1, 0.54, 0.58);
+            const n2FinalAnchor = nodeAnchorInSec(finalPos, 1, 0.54, 0.58);
+            const n2TypeStart = nodeAnchorInSec(finalPos, 1, 0.22, 0.56);
+            const n2TypeEnd = nodeAnchorInSec(finalPos, 1, 0.84, 0.58);
+            const n3DraftAnchor = nodeAnchorInSec(draftPos, 2, 0.56, 0.55);
+            const n3FinalAnchor = nodeAnchorInSec(finalPos, 2, 0.56, 0.55);
+
+            const resetFrameZero = () => {
+                if (titleWrap) titleWrap.classList.add("is-typing");
+                if (titleLive) titleLive.innerHTML = "";
+                if (subtitleWrap) subtitleWrap.classList.add("is-typing");
+                if (subtitleLive) subtitleLive.innerHTML = "";
+                if (node2Wrap) node2Wrap.classList.add("is-typing");
+                if (node2Live) node2Live.innerHTML = "";
+                if (headlineFrame) headlineFrame.classList.remove("is-active-frame");
+                if (subtitleFrame) subtitleFrame.classList.remove("is-active-frame");
+
+                if (!isHoveringCta) {
+                    if (ctaPrimaryWrap) {
+                        ctaPrimaryWrap.classList.remove("is-selected");
+                        gsap.set(ctaPrimaryWrap, { x: dx1, y: dy1, opacity: 0.3 });
+                    }
+                    if (ctaSecondaryWrap) {
+                        ctaSecondaryWrap.classList.remove("is-selected");
+                        gsap.set(ctaSecondaryWrap, { x: dx2, y: dy2, opacity: 0.3 });
+                    }
+                }
+
+                nodes.forEach((n, idx) => {
+                    placeNode(n, draftPos[idx].x, draftPos[idx].y);
+                    n.style.opacity = "0.45";
+                    n.classList.remove("is-selected", "bg-blue-50/45");
+                    n.classList.add("bg-white");
+                });
+                wire12.style.opacity = "0";
+                wire23.style.opacity = "0";
+                if (guideH) guideH.classList.remove("visible");
+                if (guideV) guideV.classList.remove("visible");
+                updateWires();
+
+                allCursors.forEach((c) => c.classList.remove("is-grabbing"));
+                gsap.set(cursorCopy, { x: cornerTL.x, y: cornerTL.y, opacity: 0 });
+                gsap.set(cursorDesign, { x: cornerTR.x, y: cornerTR.y, opacity: 0 });
+                gsap.set(cursorLayout, { x: cornerBL.x, y: cornerBL.y, opacity: 0 });
+                gsap.set(cursorGrowth, { x: cornerBR.x, y: cornerBR.y, opacity: 0 });
+                if (progressBar) gsap.set(progressBar, { scaleX: 0 });
+            };
+
+            masterTl = gsap.timeline({
+                repeat: -1,
+                repeatDelay: 5.0,
+                onStart: resetFrameZero,
+                onRepeat: resetFrameZero
+            });
+
+            // Smooth cinematic progress bar across the 12.75s active film
+            if (progressBar) {
+                masterTl.to(progressBar, { scaleX: 1, duration: 12.75, ease: "none" }, 0);
+            }
+
+            // ------------------------------------------------------------
+            // ACT 1 (0.00s - 5.82s): Top-Left Cursor ("Biên tập") types H1 & Subtitle
+            // ------------------------------------------------------------
+            masterTl.to(cursorCopy, {
+                x: headStart.x,
+                y: headStart.y,
+                opacity: 1,
+                duration: 0.90,
+                ease: "power2.out"
+            }, 0);
+
+            masterTl.call(() => {
+                if (headlineFrame) headlineFrame.classList.add("is-active-frame");
+            }, null, 0.90);
+
+            showCaretReady(masterTl, titleWrap, titleLive, 0.90);
+
+            addTypingStep(
+                masterTl,
+                titleWrap,
+                titleLive,
+                () => ({
+                    line1: t("hero.titleLine1", "Thiết kế có chủ đích."),
+                    line2: t("hero.titleLine2", "Chuyển đổi có chiều sâu.")
+                }),
+                2.43,
+                1.12
+            );
+
+            masterTl.to(cursorCopy, { x: headMid.x, y: headMid.y, duration: 1.22, ease: "power1.inOut" }, 1.12);
+            masterTl.to(cursorCopy, { x: headEnd.x, y: headEnd.y, duration: 1.21, ease: "power1.inOut" }, 2.34);
+
+            masterTl.call(() => {
+                if (headlineFrame) headlineFrame.classList.remove("is-active-frame");
+                if (subtitleFrame) subtitleFrame.classList.add("is-active-frame");
+            }, null, 3.82);
+
+            masterTl.to(cursorCopy, {
+                x: subStart.x,
+                y: subStart.y,
+                duration: 0.38,
+                ease: "power2.inOut"
+            }, 3.82);
+
+            showCaretReady(masterTl, subtitleWrap, subtitleLive, 4.16);
+
+            addTypingStep(
+                masterTl,
+                subtitleWrap,
+                subtitleLive,
+                () => ({
+                    line1: t("hero.subtitle", "Mỗi thương hiệu xứng đáng một khung hình độc bản."),
+                    line2: ""
+                }),
+                1.42,
+                4.22
+            );
+
+            masterTl.to(cursorCopy, { x: subEnd.x, y: subEnd.y, duration: 1.42, ease: "power1.inOut" }, 4.22);
+
+            masterTl.call(() => {
+                if (subtitleFrame) subtitleFrame.classList.remove("is-active-frame");
+            }, null, 5.82);
+
+            // ------------------------------------------------------------
+            // ACT 2 (3.15s - 7.36s): Top-Right Cursor ("Thiết kế") drags & drops CTAs
+            // ------------------------------------------------------------
+            if (ctaPrimaryWrap && ctaSecondaryWrap) {
+                masterTl.to(cursorDesign, {
+                    x: clampSecX(cta1Rest.x + dx1),
+                    y: clampSecY(cta1Rest.y + dy1),
+                    opacity: 1,
+                    duration: 0.95,
+                    ease: "power2.out"
+                }, 3.15);
+
+                masterTl.call(() => {
+                    cursorDesign.classList.add("is-grabbing");
+                    ctaPrimaryWrap.classList.add("is-selected");
+                }, null, 4.20);
+
+                masterTl.to(ctaPrimaryWrap, {
+                    x: 0,
+                    y: 0,
+                    opacity: 1,
+                    duration: 1.05,
+                    ease: "power2.inOut"
+                }, 4.35);
+
+                masterTl.to(cursorDesign, {
+                    x: cta1Rest.x,
+                    y: cta1Rest.y,
+                    duration: 1.05,
+                    ease: "power2.inOut"
+                }, 4.35);
+
+                masterTl.call(() => {
+                    cursorDesign.classList.remove("is-grabbing");
+                    ctaPrimaryWrap.classList.remove("is-selected");
+                }, null, 5.48);
+
+                masterTl.to(cursorDesign, {
+                    x: clampSecX(cta2Rest.x + dx2),
+                    y: clampSecY(cta2Rest.y + dy2),
+                    duration: 0.45,
+                    ease: "power2.inOut"
+                }, 5.65);
+
+                masterTl.call(() => {
+                    cursorDesign.classList.add("is-grabbing");
+                    ctaSecondaryWrap.classList.add("is-selected");
+                }, null, 6.15);
+
+                masterTl.to(ctaSecondaryWrap, {
+                    x: 0,
+                    y: 0,
+                    opacity: 1,
+                    duration: 1.00,
+                    ease: "power2.inOut"
+                }, 6.28);
+
+                masterTl.to(cursorDesign, {
+                    x: cta2Rest.x,
+                    y: cta2Rest.y,
+                    duration: 1.00,
+                    ease: "power2.inOut"
+                }, 6.28);
+
+                masterTl.call(() => {
+                    cursorDesign.classList.remove("is-grabbing");
+                    ctaSecondaryWrap.classList.remove("is-selected");
+                }, null, 7.36);
+            }
+
+            // ------------------------------------------------------------
+            // ACT 3 (5.85s - 11.55s): Bottom-Left ("Bố cục"), Bottom-Right ("Chuyển đổi") & Top-Left ("Biên tập")
+            // ------------------------------------------------------------
+            const animateNodeDrag = (
+                cursorEl,
+                idx,
+                draftAnchor,
+                finalAnchor,
+                entryStartAt,
+                entryDur,
+                fadeInCursor,
+                grabAt,
+                dragStartAt,
+                dragDur,
+                releaseAt,
+                showVerticalGuide
+            ) => {
+                const nodeEl = nodes[idx];
+                const nodeState = { x: draftPos[idx].x, y: draftPos[idx].y };
+
+                const entryVars = {
+                    x: draftAnchor.x,
+                    y: draftAnchor.y,
+                    duration: entryDur,
+                    ease: fadeInCursor ? "power2.out" : "power2.inOut"
+                };
+                if (fadeInCursor) {
+                    entryVars.opacity = 1;
+                }
+                masterTl.to(cursorEl, entryVars, entryStartAt);
+
+                masterTl.call(() => {
+                    cursorEl.classList.add("is-grabbing");
+                    selectSingleNode(idx);
+                    nodeEl.style.opacity = "1";
+                }, null, grabAt);
+
+                masterTl.to(nodeState, {
+                    x: finalPos[idx].x,
+                    y: finalPos[idx].y,
+                    duration: dragDur,
+                    ease: "power2.inOut",
+                    onUpdate: () => {
+                        placeNode(nodeEl, nodeState.x, nodeState.y);
+                        updateWires();
+                    }
+                }, dragStartAt);
+
+                masterTl.to(cursorEl, {
+                    x: finalAnchor.x,
+                    y: finalAnchor.y,
+                    duration: dragDur,
+                    ease: "power2.inOut"
+                }, dragStartAt);
+
+                const snapAt = dragStartAt + dragDur - 0.14;
+                masterTl.call(() => {
+                    if (guideH) {
+                        guideH.style.top = Math.round(finalPos[idx].y + nodeEl.offsetHeight / 2) + "px";
+                        guideH.classList.add("visible");
+                    }
+                    if (showVerticalGuide && guideV) {
+                        guideV.style.left = Math.round(finalPos[idx].x + nodeEl.offsetWidth / 2) + "px";
+                        guideV.classList.add("visible");
+                    }
+                }, null, snapAt);
+
+                masterTl.call(() => {
+                    cursorEl.classList.remove("is-grabbing");
+                    if (guideH) guideH.classList.remove("visible");
+                    if (guideV) guideV.classList.remove("visible");
+                }, null, releaseAt);
+            };
+
+            // Bottom-Left ("Bố cục"): Node 01 -> Node 02
+            animateNodeDrag(cursorLayout, 0, n1DraftAnchor, n1FinalAnchor, 5.85, 0.95, true, 6.86, 6.95, 1.10, 8.18, false);
+            animateNodeDrag(cursorLayout, 1, n2DraftAnchor, n2FinalAnchor, 8.32, 0.46, false, 8.82, 8.94, 1.10, 10.18, true);
+            masterTl.to(wire12, { opacity: 1, duration: 0.45, ease: "power1.out" }, 9.95);
+
+            // Bottom-Right ("Chuyển đổi"): sweeps in simultaneously for Node 03
+            animateNodeDrag(cursorGrowth, 2, n3DraftAnchor, n3FinalAnchor, 7.55, 1.05, true, 8.66, 8.75, 1.15, 10.05, false);
+            masterTl.to(wire23, { opacity: 1, duration: 0.45, ease: "power1.out" }, 10.12);
+
+            // Top-Left ("Biên tập") glides leisurely down to Node 02 and types "Chế tác độc bản"
+            masterTl.to(cursorCopy, {
+                x: n2TypeStart.x,
+                y: n2TypeStart.y,
+                duration: 0.65,
+                ease: "power2.inOut"
+            }, 9.65);
+
+            showCaretReady(masterTl, node2Wrap, node2Live, 10.30);
+
+            addTypingStep(
+                masterTl,
+                node2Wrap,
+                node2Live,
+                () => ({
+                    line1: t("board.n2", "Chế tác độc bản"),
+                    line2: ""
+                }),
+                1.05,
+                10.45
+            );
+
+            masterTl.to(cursorCopy, {
+                x: n2TypeEnd.x,
+                y: n2TypeEnd.y,
+                duration: 1.05,
+                ease: "power1.inOut"
+            }, 10.45);
+
+            // ------------------------------------------------------------
+            // FINALE (11.65s - 12.75s): Clean resting focus & 4-corner exit
+            // ------------------------------------------------------------
+            masterTl.call(() => {
+                selectSingleNode(1);
+                if (titleWrap) titleWrap.classList.remove("is-typing");
+                if (subtitleWrap) subtitleWrap.classList.remove("is-typing");
+                if (node2Wrap) node2Wrap.classList.remove("is-typing");
+                updateWires();
+            }, null, 11.65);
+
+            masterTl.to(cursorCopy, { x: cornerTL.x, y: cornerTL.y, opacity: 0, duration: 1.00, ease: "power2.inOut" }, 11.75);
+            masterTl.to(cursorDesign, { x: cornerTR.x, y: cornerTR.y, opacity: 0, duration: 1.00, ease: "power2.inOut" }, 11.75);
+            masterTl.to(cursorLayout, { x: cornerBL.x, y: cornerBL.y, opacity: 0, duration: 1.00, ease: "power2.inOut" }, 11.75);
+            masterTl.to(cursorGrowth, { x: cornerBR.x, y: cornerBR.y, opacity: 0, duration: 1.00, ease: "power2.inOut" }, 11.75);
+
+            if (userPaused || !isInViewport || isHoveringCta) {
+                masterTl.pause();
+            }
+        };
+
+        // Interactive Controls
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", () => {
+                userPaused = !userPaused;
+                updateToggleUi();
+                syncPlaybackState();
             });
         }
 
-        layoutDefaultNodes();
-        window.addEventListener("resize", layoutDefaultNodes, { passive: true });
+        if (replayBtn) {
+            replayBtn.addEventListener("click", () => {
+                userPaused = false;
+                updateToggleUi();
+                if (masterTl) {
+                    masterTl.restart(true);
+                    masterTl.resume();
+                } else {
+                    buildFilmTimeline();
+                }
+            });
+        }
+
+        // CTA Hover / Focus Safety Guard so buttons stay stationary and clickable when hovered
+        if (ctaGroup) {
+            ctaGroup.addEventListener("mouseenter", () => {
+                isHoveringCta = true;
+                if (ctaPrimaryWrap) gsap.to(ctaPrimaryWrap, { x: 0, y: 0, opacity: 1, duration: 0.2, overwrite: "auto" });
+                if (ctaSecondaryWrap) gsap.to(ctaSecondaryWrap, { x: 0, y: 0, opacity: 1, duration: 0.2, overwrite: "auto" });
+                syncPlaybackState();
+            });
+            ctaGroup.addEventListener("mouseleave", () => {
+                isHoveringCta = false;
+                syncPlaybackState();
+            });
+            ctaGroup.addEventListener("focusin", () => {
+                isHoveringCta = true;
+                if (ctaPrimaryWrap) gsap.set(ctaPrimaryWrap, { x: 0, y: 0, opacity: 1 });
+                if (ctaSecondaryWrap) gsap.set(ctaSecondaryWrap, { x: 0, y: 0, opacity: 1 });
+                syncPlaybackState();
+            });
+            ctaGroup.addEventListener("focusout", () => {
+                isHoveringCta = false;
+                syncPlaybackState();
+            });
+        }
+
+        // Auto-pause when Hero is scrolled out of view
+        if ("IntersectionObserver" in window) {
+            const heroObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    isInViewport = entry.isIntersecting;
+                    syncPlaybackState();
+                });
+            }, { threshold: 0.15 });
+            heroObserver.observe(heroSection);
+        }
+
+        // Initial launch + debounced resize + language swap rebuild
+        updateToggleUi();
+        requestAnimationFrame(buildFilmTimeline);
+
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(buildFilmTimeline, 200);
+        }, { passive: true });
+
         document.addEventListener("landingstudio:langchange", () => {
-            requestAnimationFrame(updateWires);
+            updateToggleUi();
+            requestAnimationFrame(buildFilmTimeline);
         });
+
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(layoutDefaultNodes);
+            document.fonts.ready.then(() => {
+                requestAnimationFrame(buildFilmTimeline);
+            });
         }
     }
 

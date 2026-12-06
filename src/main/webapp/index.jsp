@@ -44,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261206-1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261206-10">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -284,62 +284,122 @@
 </header>
 
 <main>
-    <!-- Hero Section (#FFFFFF + .bg-stitch-dots + Interactive Drag-and-Drop Artboard) -->
+    <!-- Hero Section (#FFFFFF + .bg-stitch-dots + Full-Hero Collaborative Timelapse) -->
     <section id="hero-section" class="relative flex min-h-[calc(100svh-61px)] flex-col justify-center overflow-hidden bg-[#FFFFFF] py-10 sm:py-14 md:py-16">
         <div class="bg-stitch-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
+        <!-- Full-Hero Collaborative Studio Cursors Stage (4 Corners Entry) -->
+        <div id="hero-cursor-stage" class="pointer-events-none absolute inset-0 z-40 overflow-hidden" aria-hidden="true">
+            <!-- Cursor 1: Copywriter (Top-Left) -->
+            <div id="hero-cursor-copy" class="studio-cursor studio-cursor-copy">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" class="shrink-0 drop-shadow-sm">
+                    <path d="M2.5 2L14.8 8.2L9.3 9.9L7.1 15.5L2.5 2Z" fill="#0C66E4" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="hero.cursorCopy" class="studio-cursor-pill bg-[#0C66E4] text-white">Biên tập</span>
+            </div>
+            <!-- Cursor 2: UI Designer (Top-Right) -->
+            <div id="hero-cursor-design" class="studio-cursor studio-cursor-design">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" class="shrink-0 drop-shadow-sm">
+                    <path d="M2.5 2L14.8 8.2L9.3 9.9L7.1 15.5L2.5 2Z" fill="#172B4D" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="hero.cursorDesign" class="studio-cursor-pill bg-[#172B4D] text-white">Thiết kế</span>
+            </div>
+            <!-- Cursor 3: Art Director (Bottom-Left) -->
+            <div id="hero-cursor-layout" class="studio-cursor studio-cursor-layout">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" class="shrink-0 drop-shadow-sm">
+                    <path d="M2.5 2L14.8 8.2L9.3 9.9L7.1 15.5L2.5 2Z" fill="#059669" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="hero.cursorLayout" class="studio-cursor-pill bg-[#059669] text-white">Bố cục</span>
+            </div>
+            <!-- Cursor 4: Conversion Specialist (Bottom-Right) -->
+            <div id="hero-cursor-growth" class="studio-cursor studio-cursor-growth">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" class="shrink-0 drop-shadow-sm">
+                    <path d="M2.5 2L14.8 8.2L9.3 9.9L7.1 15.5L2.5 2Z" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="hero.cursorGrowth" class="studio-cursor-pill bg-[#7C3AED] text-white">Chuyển đổi</span>
+            </div>
+        </div>
+
         <div class="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
-            <div class="mx-auto max-w-2xl text-center">
-                <div class="hero-anim">
-                    <div class="headline-frame">
+            <div class="mx-auto max-w-4xl text-center">
+                <div>
+                    <div id="hero-headline-frame" class="headline-frame">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
-                        <h1 class="text-[32px] font-bold leading-[1.12] tracking-[-0.035em] text-[#172B4D] sm:text-5xl sm:leading-[1.08] md:text-[58px]">
-                            <span class="hero-line block">
-                                <span data-i18n="hero.titleLine1">Thiết kế có chủ đích.</span><br class="hidden sm:block"> <span data-i18n="hero.titleLine2">Chuyển đổi có chiều sâu.</span>
+                        <h1 id="hero-title-wrap" class="hero-type-wrap relative text-[32px] font-bold leading-[1.12] tracking-[-0.035em] text-[#172B4D] sm:text-5xl sm:leading-[1.08] md:text-[58px]">
+                            <span class="hero-type-ghost block">
+                                <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine1">Thiết kế có chủ đích.</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine2">Chuyển đổi có chiều sâu.</span>
                             </span>
+                            <span id="hero-title-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                         </h1>
                     </div>
                 </div>
 
-                <p data-i18n="hero.subtitle"
-                   class="hero-anim mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-[#44546F] sm:mt-5 sm:text-base">
-                    Mỗi thương hiệu xứng đáng một khung hình độc bản.
-                </p>
+                <div id="hero-subtitle-frame" class="subtitle-frame mx-auto mt-4 max-w-md sm:mt-5">
+                    <span class="handle handle-tl" aria-hidden="true"></span>
+                    <span class="handle handle-tr" aria-hidden="true"></span>
+                    <span class="handle handle-bl" aria-hidden="true"></span>
+                    <span class="handle handle-br" aria-hidden="true"></span>
+                    <p id="hero-subtitle-wrap" class="hero-type-wrap relative text-[15px] leading-relaxed text-[#44546F] sm:text-base">
+                        <span class="hero-type-ghost block" data-i18n="hero.subtitle">Mỗi thương hiệu xứng đáng một khung hình độc bản.</span>
+                        <span id="hero-subtitle-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
+                    </p>
+                </div>
 
-                <div class="hero-anim mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-3.5">
-                    <button type="button"
-                            onclick="lenis.scrollTo('#register-form')"
-                            data-i18n="hero.ctaPrimary"
-                            class="min-h-[46px] rounded-full bg-[#172B4D] px-6 py-3 text-[13.5px] font-medium text-white transition-colors duration-200 hover:bg-[#0C66E4]">
-                        Nhận tư vấn miễn phí
-                    </button>
-                    <button type="button"
-                            onclick="lenis.scrollTo('#chapter-2')"
-                            data-i18n="hero.ctaSecondary"
-                            class="min-h-[46px] rounded-full border border-[#DFE1E6] bg-white px-6 py-3 text-[13.5px] font-medium text-[#172B4D] transition-colors duration-200 hover:border-[#172B4D]">
-                        Xem hành trình
-                    </button>
+                <div id="hero-cta-group" class="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-3.5">
+                    <div id="hero-cta-primary-wrap" class="cta-drag-wrap w-full sm:w-auto">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+                        <button type="button"
+                                onclick="lenis.scrollTo('#register-form')"
+                                data-i18n="hero.ctaPrimary"
+                                class="min-h-[46px] w-full rounded-full bg-[#172B4D] px-6 py-3 text-[13.5px] font-medium text-white transition-colors duration-200 hover:bg-[#0C66E4] sm:w-auto">
+                            Nhận tư vấn miễn phí
+                        </button>
+                    </div>
+                    <div id="hero-cta-secondary-wrap" class="cta-drag-wrap w-full sm:w-auto">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+                        <button type="button"
+                                onclick="lenis.scrollTo('#chapter-2')"
+                                data-i18n="hero.ctaSecondary"
+                                class="min-h-[46px] w-full rounded-full border border-[#DFE1E6] bg-white px-6 py-3 text-[13.5px] font-medium text-[#172B4D] transition-colors duration-200 hover:border-[#172B4D] sm:w-auto">
+                            Xem hành trình
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Interactive Drag-and-Drop Blueprint Artboard -->
-            <div class="hero-anim mx-auto mt-10 max-w-4xl sm:mt-12">
+            <!-- Automated Studio Timelapse Blueprint Artboard -->
+            <div class="mx-auto mt-10 max-w-4xl sm:mt-12">
                 <div id="hero-artboard"
                      class="relative h-[328px] w-full overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 backdrop-blur-[2px] sm:h-[250px]">
 
                     <div class="pointer-events-none absolute left-4 right-4 top-3.5 z-20 flex items-center justify-between">
-                        <span data-i18n="board.hint" class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#64748B]">
-                            Kéo khung để sắp xếp
+                        <span class="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#64748B]">
+                            <span id="hero-film-dot" class="film-live-dot" aria-hidden="true"></span>
+                            <span data-i18n="board.hint">Mô phỏng chế tác</span>
                         </span>
-                        <button id="reset-board"
-                                type="button"
-                                data-i18n="board.reset"
-                                class="pointer-events-auto font-mono text-[10.5px] text-[#64748B] transition-colors hover:text-[#0C66E4]">
-                            Căn lại
-                        </button>
+                        <div class="pointer-events-auto flex items-center gap-3">
+                            <button id="hero-film-toggle"
+                                    type="button"
+                                    data-i18n="board.pause"
+                                    class="font-mono text-[10.5px] text-[#64748B] transition-colors hover:text-[#0C66E4]">
+                                Tạm dừng
+                            </button>
+                            <button id="hero-film-replay"
+                                    type="button"
+                                    data-i18n="board.replay"
+                                    class="font-mono text-[10.5px] text-[#64748B] transition-colors hover:text-[#0C66E4]">
+                                Phát lại
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Smart Alignment Guides -->
@@ -358,7 +418,7 @@
                     </svg>
 
                     <!-- Node 01 -->
-                    <div id="node-1" class="drag-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="1">
+                    <div id="node-1" class="studio-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="1">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
@@ -371,24 +431,17 @@
                         </div>
                     </div>
 
-                    <!-- Node 02 (Active Selected Frame + Studio Cursor) -->
-                    <div id="node-2" class="drag-node is-selected z-20 w-[146px] rounded-xl border border-dashed border-[#0C66E4] bg-blue-50/45 p-3.5 sm:w-[206px] sm:p-4" data-node="2">
+                    <!-- Node 02 (Active Selected Frame + Live Typing Copy) -->
+                    <div id="node-2" class="studio-node is-selected z-20 w-[146px] rounded-xl border border-dashed border-[#0C66E4] bg-blue-50/45 p-3.5 sm:w-[206px] sm:p-4" data-node="2">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
-
-                        <div id="studio-cursor" class="pointer-events-none absolute -bottom-3 -right-3 flex items-start gap-1" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="#0C66E4" class="shrink-0 drop-shadow-sm">
-                                <path d="M2 1.5L13.5 7.5L8.2 9.1L6.2 14.5L2 1.5Z" />
-                            </svg>
-                            <span class="mt-2 whitespace-nowrap rounded-full border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#172B4D] shadow-sm">
-                                landingstudio.
-                            </span>
-                        </div>
-
                         <span class="mb-1 block font-mono text-[10px] text-[#0C66E4]">02</span>
-                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n2">Chế tác độc bản</p>
+                        <p id="node-2-title-wrap" class="hero-type-wrap relative text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]">
+                            <span class="hero-type-ghost block" data-i18n="board.n2">Chế tác độc bản</span>
+                            <span id="node-2-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
+                        </p>
                         <div class="mt-2.5 flex gap-1.5" aria-hidden="true">
                             <span class="h-1 w-10 rounded-full bg-[#0C66E4]/35"></span>
                             <span class="h-1 w-5 rounded-full bg-[#0C66E4]/15"></span>
@@ -396,7 +449,7 @@
                     </div>
 
                     <!-- Node 03 -->
-                    <div id="node-3" class="drag-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="3">
+                    <div id="node-3" class="studio-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="3">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
@@ -407,6 +460,11 @@
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0C66E4]"></span>
                             <span class="h-1 w-9 rounded-full bg-slate-200"></span>
                         </div>
+                    </div>
+
+                    <!-- Video Progress Bar -->
+                    <div id="hero-film-progress-track" class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 h-[2px] bg-[#E2E8F0]/70" aria-hidden="true">
+                        <div id="hero-film-progress" class="h-full w-full origin-left scale-x-0 bg-[#0C66E4]/80"></div>
                     </div>
                 </div>
             </div>
@@ -848,10 +906,10 @@
                         BẢNG GIÁ THIẾT KẾ TRỌN GÓI
                     </p>
                     <h2 data-i18n="pricing.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl">
-                        Chi phí một lần, sử dụng lâu dài.
+                        Chi phí một lần, sở hữu lâu dài.
                     </h2>
                     <p data-i18n="pricing.subtitle" class="mt-2 text-sm text-[#44546F]">
-                        Giá làm một lần, phân tách rõ quyền theo dõi dữ liệu để bạn chọn đúng nhu cầu.
+                        Chọn gói phù hợp để điền nhanh xuống mục liên hệ bên dưới.
                     </p>
                 </div>
 
@@ -901,7 +959,7 @@
                             <% } %>
                             <ul data-pkg-field="features" class="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
                                 <% for (int f = 0; f < featsVi.size(); f++) { %>
-                                <li>- <%= PricingPackageService.escapeHtml(featsVi.get(f)) %></li>
+                                <li class="flex items-start gap-2.5"><span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]/75" aria-hidden="true"></span><span><%= PricingPackageService.escapeHtml(featsVi.get(f)) %></span></li>
                                 <% } %>
                             </ul>
                         </div>
@@ -925,13 +983,13 @@
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
             <div class="mx-auto mb-8 sm:mb-10 max-w-2xl text-center">
                 <p data-i18n="care.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    04 - CHĂM SÓC &amp; BẢO TRÌ
+                    04 - CHĂM SÓC &amp; VẬN HÀNH SAU BÀN GIAO
                 </p>
                 <h2 data-i18n="care.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
-                    Giữ trang luôn mượt, đổi ưu đãi nhanh khi chiến dịch thay đổi.
+                    Bạn tập trung bán hàng, kỹ thuật để chúng tôi lo.
                 </h2>
                 <p data-i18n="care.freeNote" class="mt-3 text-sm font-medium text-[#0C66E4]">
-                    Tặng 3 tháng vận hành cơ bản cho mọi trang thiết kế mới.
+                    Miễn phí tháng đầu Gói An Tâm, hoặc trừ thẳng 490.000đ khi chọn gói cao hơn.
                 </p>
             </div>
 
@@ -965,6 +1023,8 @@
                         String nameVi = PricingPackageService.escapeHtml(pkg.get("nameVi"));
                         String nameEn = PricingPackageService.escapeHtml(pkg.get("nameEn"));
                         String badgeVi = PricingPackageService.escapeHtml(pkg.get("badgeVi"));
+                        String timeVi = PricingPackageService.escapeHtml(pkg.get("deliveryTimeVi"));
+                        String descVi = PricingPackageService.escapeHtml(pkg.get("descriptionVi"));
                         long monthlyVnd = ((Number) pkg.get("priceVnd")).longValue();
                         Object yearlyObj = pkg.get("yearlyPriceVnd");
                         long yearlyVnd = (yearlyObj instanceof Number) ? ((Number) yearlyObj).longValue() : monthlyVnd;
@@ -1001,22 +1061,28 @@
                         <p data-care-cycle-note data-i18n="care.monthlyNote" class="mt-1 text-xs text-[#44546F]">
                             Đóng linh hoạt từng tháng
                         </p>
+                        <% if (!timeVi.isEmpty()) { %>
+                        <p data-pkg-field="time" class="mt-2.5 inline-flex items-center rounded-md bg-[#E9F2FF] px-2.5 py-1 text-xs font-medium text-[#0C66E4]"><%= timeVi %></p>
+                        <% } %>
+                        <% if (!descVi.isEmpty()) { %>
+                        <p data-pkg-field="desc" class="mt-2.5 text-sm text-[#44546F]"><%= descVi %></p>
+                        <% } %>
                         <ul data-pkg-field="features" class="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
                             <% for (int f = 0; f < featsVi.size(); f++) { %>
-                            <li>- <%= PricingPackageService.escapeHtml(featsVi.get(f)) %></li>
+                            <li class="flex items-start gap-2.5"><span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]/75" aria-hidden="true"></span><span><%= PricingPackageService.escapeHtml(featsVi.get(f)) %></span></li>
                             <% } %>
                         </ul>
                     </div>
                     <button type="button"
                             data-care-plan
+                            data-pkg-field="btn"
                             data-care-name-vi="<%= nameVi %>"
                             data-care-name-en="<%= nameEn %>"
                             data-price-monthly-label="<%= monthlyFormatted %>/tháng"
                             data-price-yearly-label="<%= yearlyFormatted %>/tháng"
                             data-select-plan="<%= nameVi %>"
-                            data-i18n="care.btn"
                             class="mt-7 sm:mt-8 min-h-[48px] w-full rounded-full <%= isFeatured ? "bg-[#0C66E4] text-white hover:bg-[#0055CC]" : "border border-[#DFE1E6] bg-white text-[#172B4D] hover:border-[#0C66E4] hover:text-[#0C66E4]" %> px-5 py-3 text-sm font-semibold transition-colors duration-200">
-                        Đăng ký gói này
+                        Chọn <%= nameVi %>
                     </button>
                 </article>
                 <% } %>
@@ -1035,7 +1101,7 @@
                     Chuyện thật sau khi lên trang, trích lại từ tin nhắn của khách.
                 </h2>
                 <p data-i18n="fb.subtitle" class="mt-3 text-[15px] leading-relaxed text-[#44546F] sm:text-base">
-                    Không có câu khen hoa mỹ hay số liệu phóng đại — chỉ là vài dòng trao đổi đời thường sau khi các anh chị nhận trang và bắt đầu chạy quảng cáo.
+                    Không có câu khen hoa mỹ hay số liệu phóng đại, chỉ là vài dòng trao đổi đời thường sau khi các anh chị nhận trang và bắt đầu chạy quảng cáo.
                 </p>
             </div>
 
@@ -1331,7 +1397,7 @@
 <script>
     window.__LS_PACKAGES__ = <%= packagesJson %>;
 </script>
-<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261206-8"></script>
-<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261206-8"></script>
+<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261206-12"></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261206-12"></script>
 </body>
 </html>
