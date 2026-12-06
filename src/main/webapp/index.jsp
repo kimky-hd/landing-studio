@@ -1,9 +1,27 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.google.gson.Gson" %>
+<%@ page import="com.studio.gateway.service.PricingPackageService" %>
+<%@ page import="java.util.Collections" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
+<%
+    PricingPackageService pkgService = new PricingPackageService();
+    Map<String, List<Map<String, Object>>> groupedPackages = pkgService.listActivePackagesGroupedSafe();
+    List<Map<String, Object>> designPackages = groupedPackages.get("design");
+    if (designPackages == null) {
+        designPackages = Collections.emptyList();
+    }
+    List<Map<String, Object>> carePackages = groupedPackages.get("care");
+    if (carePackages == null) {
+        carePackages = Collections.emptyList();
+    }
+    String packagesJson = new Gson().toJson(groupedPackages);
+%>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>landingstudio. - Thiết Kế Landing Page Độc Bản, Lọc Số Ảo &amp; Báo Zalo Telegram</title>
     <meta name="description" content="Dịch vụ thiết kế Landing Page độc bản không dùng mẫu kéo thả rập khuôn. Tích hợp sẵn lọc số điện thoại ảo, ghi nhận nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.">
     <meta name="keywords" content="thiết kế landing page theo yêu cầu, thiết kế landing page độc bản, landing page chạy quảng cáo, lọc số điện thoại ảo, báo lead zalo telegram">
@@ -25,7 +43,8 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFFFF' stroke='%23DFE1E6' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans,Inter,sans-serif' font-size='28' letter-spacing='-1'%3E%3Ctspan font-weight='700' fill='%230C66E4'%3El%3C/tspan%3E%3Ctspan font-weight='400' fill='%23172B4D'%3Es.%3C/tspan%3E%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261206-1">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -37,43 +56,13 @@
                 extend: {
                     fontFamily: {
                         sans: ["'Plus Jakarta Sans'", "sans-serif"],
-                        editorial: ["'Newsreader'", "serif"]
+                        editorial: ["'Newsreader'", "serif"],
+                        mono: ["'JetBrains Mono'", "monospace"]
                     }
                 }
             }
         };
     </script>
-    <style>
-        .bg-stitch-dots {
-            background-color: #FFFFFF;
-            background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
-            background-size: 24px 24px;
-            -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
-            mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
-        }
-        .canvas-dashed-frame {
-            border: 1.5px dashed #7C8DB5;
-        }
-        .dashed-arrow-line {
-            stroke-dasharray: 4 4;
-            animation: dashFlow 1.4s linear infinite;
-        }
-        .dashed-marquee-rect {
-            stroke-dasharray: 6 5;
-            animation: dashFlow 1.1s linear infinite;
-        }
-        @keyframes dashFlow {
-            to {
-                stroke-dashoffset: -24;
-            }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .dashed-arrow-line,
-            .dashed-marquee-rect {
-                animation: none;
-            }
-        }
-    </style>
 
     <!-- Structured Data: ProfessionalService + FAQPage -->
     <script type="application/ld+json">
@@ -198,12 +187,12 @@
     }
     </script>
 </head>
-<body class="bg-[#FFFFFF] font-sans text-[#172B4D] antialiased selection:bg-[#E9F2FF] selection:text-[#0C66E4]">
+<body class="overflow-x-clip bg-[#FFFFFF] font-sans text-[#172B4D] antialiased selection:bg-[#E9F2FF] selection:text-[#0C66E4]">
 
 <!-- Minimalist Navbar -->
-<header class="sticky top-0 z-50 border-b border-[#DFE1E6] bg-white/88 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-        <a href="${pageContext.request.contextPath}/" class="inline-flex items-baseline text-[20px] tracking-[-0.035em] select-none group">
+<header class="sticky top-0 z-50 border-b border-[#DFE1E6] bg-white/92 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
+        <a href="${pageContext.request.contextPath}/" class="inline-flex shrink-0 items-baseline text-[19px] sm:text-[20px] tracking-[-0.035em] select-none group">
             <span class="font-bold text-[#0C66E4] transition-colors duration-200 group-hover:text-[#0055CC]">landing</span>
             <span class="font-normal text-[#172B4D]">studio.</span>
         </a>
@@ -218,19 +207,22 @@
             <button type="button" onclick="lenis.scrollTo('#pricing')" data-i18n="nav.pricing" class="transition-colors duration-200 hover:text-[#0C66E4]">
                 Bảng giá
             </button>
+            <button type="button" onclick="lenis.scrollTo('#client-feedback')" data-i18n="nav.feedback" class="transition-colors duration-200 hover:text-[#0C66E4]">
+                Phản hồi
+            </button>
             <button type="button" onclick="lenis.scrollTo('#faq')" data-i18n="nav.faq" class="transition-colors duration-200 hover:text-[#0C66E4]">
                 Hỏi đáp
             </button>
         </nav>
 
-        <div class="flex items-center gap-3">
-            <div class="inline-flex items-center rounded-full border border-[#DFE1E6] bg-[#F7F8F9] p-1" role="group" aria-label="Chuyển đổi ngôn ngữ">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="inline-flex items-center rounded-full border border-[#DFE1E6] bg-[#F7F8F9] p-0.5 sm:p-1" role="group" aria-label="Chuyển đổi ngôn ngữ">
                 <button type="button" data-lang-btn="vi"
-                        class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#0C66E4] shadow-xs transition-colors duration-200">
+                        class="rounded-full bg-white px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#0C66E4] shadow-xs transition-colors duration-200">
                     VI
                 </button>
                 <button type="button" data-lang-btn="en"
-                        class="rounded-full px-2.5 py-1 text-xs font-medium text-[#44546F] transition-colors duration-200">
+                        class="rounded-full px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium text-[#44546F] transition-colors duration-200">
                     EN
                 </button>
             </div>
@@ -238,144 +230,182 @@
             <button type="button"
                     onclick="lenis.scrollTo('#register-form')"
                     data-i18n="nav.cta"
-                    class="rounded-full bg-[#0C66E4] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#0055CC]">
+                    class="rounded-full bg-[#0C66E4] px-3.5 py-1.5 text-xs font-medium text-white transition-colors duration-200 hover:bg-[#0055CC] sm:px-5 sm:py-2 sm:text-sm">
                 Liên hệ
             </button>
+
+            <button type="button"
+                    id="mobile-nav-btn"
+                    aria-expanded="false"
+                    aria-controls="mobile-nav-drawer"
+                    aria-label="Mở menu điều hướng"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DFE1E6] bg-[#F7F8F9] text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] md:hidden">
+                <svg id="mobile-nav-icon-open" class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/>
+                </svg>
+                <svg id="mobile-nav-icon-close" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/>
+                </svg>
+            </button>
         </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden border-t border-[#DFE1E6] bg-white px-4 pb-5 pt-2 shadow-lg md:hidden">
+        <nav aria-label="Điều hướng di động" class="divide-y divide-[#DFE1E6]">
+            <button type="button" data-mobile-nav-target="#chapter-2" data-i18n="nav.story"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Sứ mệnh
+            </button>
+            <button type="button" data-mobile-nav-target="#chapter-3" data-i18n="nav.demos"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Tham khảo
+            </button>
+            <button type="button" data-mobile-nav-target="#pricing" data-i18n="nav.pricing"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Bảng giá
+            </button>
+            <button type="button" data-mobile-nav-target="#client-feedback" data-i18n="nav.feedback"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Phản hồi
+            </button>
+            <button type="button" data-mobile-nav-target="#faq" data-i18n="nav.faq"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Hỏi đáp
+            </button>
+        </nav>
+        <button type="button"
+                data-mobile-nav-target="#register-form"
+                data-i18n="hero.ctaPrimary"
+                class="mt-3 flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#0C66E4] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC]">
+            Nhận tư vấn miễn phí
+        </button>
     </div>
 </header>
 
 <main>
-    <!-- Hero Section (#FFFFFF + .bg-stitch-dots) -->
-    <section id="hero-section" class="relative overflow-hidden bg-[#FFFFFF] pb-24 pt-20 md:pb-28 md:pt-28">
+    <!-- Hero Section (#FFFFFF + .bg-stitch-dots + Interactive Drag-and-Drop Artboard) -->
+    <section id="hero-section" class="relative flex min-h-[calc(100svh-61px)] flex-col justify-center overflow-hidden bg-[#FFFFFF] py-10 sm:py-14 md:py-16">
         <div class="bg-stitch-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-        <div class="relative mx-auto max-w-6xl px-6">
-            <div class="mx-auto max-w-3xl text-center">
-                <p data-i18n="hero.eyebrow" class="hero-anim text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    DỊCH VỤ THIẾT KẾ LANDING PAGE THEO YÊU CẦU
-                </p>
-
-                <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-[-0.035em] text-[#172B4D] sm:text-5xl md:text-[60px]">
-                    <span class="hero-line block">
-                        <span data-i18n="hero.titlePrefix">Thiết kế Landing Page </span><span class="font-editorial font-medium italic tracking-[-0.01em] text-[#0C66E4]" data-i18n="hero.titleItalic">độc bản</span><span data-i18n="hero.titleSuffix">, biến lượt xem quảng cáo thành đơn hàng thật.</span>
-                    </span>
-                </h1>
+        <div class="relative mx-auto w-full max-w-5xl px-4 sm:px-6">
+            <div class="mx-auto max-w-2xl text-center">
+                <div class="hero-anim">
+                    <div class="headline-frame">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+                        <h1 class="text-[32px] font-bold leading-[1.12] tracking-[-0.035em] text-[#172B4D] sm:text-5xl sm:leading-[1.08] md:text-[58px]">
+                            <span class="hero-line block">
+                                <span data-i18n="hero.titleLine1">Thiết kế có chủ đích.</span><br class="hidden sm:block"> <span data-i18n="hero.titleLine2">Chuyển đổi có chiều sâu.</span>
+                            </span>
+                        </h1>
+                    </div>
+                </div>
 
                 <p data-i18n="hero.subtitle"
-                   class="hero-anim mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#44546F] sm:text-lg">
-                    Không dùng mẫu kéo thả rập khuôn. landingstudio. thiết kế giao diện riêng theo thương hiệu của bạn, lọc sẵn số điện thoại ảo, ghi nhận nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.
+                   class="hero-anim mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-[#44546F] sm:mt-5 sm:text-base">
+                    Mỗi thương hiệu xứng đáng một khung hình độc bản.
                 </p>
 
-                <div class="hero-anim mt-10 flex flex-wrap items-center justify-center gap-4">
+                <div class="hero-anim mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-3.5">
                     <button type="button"
                             onclick="lenis.scrollTo('#register-form')"
                             data-i18n="hero.ctaPrimary"
-                            class="rounded-full bg-[#0C66E4] px-7 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC]">
+                            class="min-h-[46px] rounded-full bg-[#172B4D] px-6 py-3 text-[13.5px] font-medium text-white transition-colors duration-200 hover:bg-[#0C66E4]">
                         Nhận tư vấn miễn phí
                     </button>
                     <button type="button"
-                            onclick="lenis.scrollTo('#chapter-3')"
+                            onclick="lenis.scrollTo('#chapter-2')"
                             data-i18n="hero.ctaSecondary"
-                            class="rounded-full border border-[#DFE1E6] bg-white px-7 py-3.5 text-sm font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
-                        Xem chuẩn thẩm mỹ
+                            class="min-h-[46px] rounded-full border border-[#DFE1E6] bg-white px-6 py-3 text-[13.5px] font-medium text-[#172B4D] transition-colors duration-200 hover:border-[#172B4D]">
+                        Xem hành trình
                     </button>
                 </div>
             </div>
 
-            <!-- Interactive Blueprint Lead System Stage -->
-            <div class="mx-auto mt-16 max-w-5xl md:mt-20">
-                <div id="hero-canvas-stage"
-                     class="canvas-dashed-frame relative rounded-2xl bg-white/92 p-6 sm:p-10 md:py-11">
-                    <div class="mb-6 flex items-center justify-between border-b border-[#DFE1E6] pb-3">
-                        <span data-i18n="canvas.label" class="text-[11px] font-semibold uppercase tracking-widest text-[#0C66E4]">
-                            00 - Hệ thống thu khách khép kín
+            <!-- Interactive Drag-and-Drop Blueprint Artboard -->
+            <div class="hero-anim mx-auto mt-10 max-w-4xl sm:mt-12">
+                <div id="hero-artboard"
+                     class="relative h-[328px] w-full overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 backdrop-blur-[2px] sm:h-[250px]">
+
+                    <div class="pointer-events-none absolute left-4 right-4 top-3.5 z-20 flex items-center justify-between">
+                        <span data-i18n="board.hint" class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#64748B]">
+                            Kéo khung để sắp xếp
                         </span>
-                        <span class="text-[11px] font-medium text-[#44546F]">landingstudio.</span>
+                        <button id="reset-board"
+                                type="button"
+                                data-i18n="board.reset"
+                                class="pointer-events-auto font-mono text-[10.5px] text-[#64748B] transition-colors hover:text-[#0C66E4]">
+                            Căn lại
+                        </button>
                     </div>
 
-                    <!-- Actor Cursor 1: Design (Desktop only) -->
-                    <div id="actor-cursor-1"
-                         class="pointer-events-none absolute left-0 top-0 z-30 hidden md:flex items-start gap-1 opacity-0"
-                         aria-hidden="true">
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" fill="#0C66E4" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
-                        </svg>
-                        <div class="mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#DFE1E6] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172B4D] shadow-sm">
+                    <!-- Smart Alignment Guides -->
+                    <div id="guide-h" class="snap-guide snap-guide-h" aria-hidden="true"></div>
+                    <div id="guide-v" class="snap-guide snap-guide-v" aria-hidden="true"></div>
+
+                    <!-- Dynamic SVG Connectors -->
+                    <svg id="board-wires" class="pointer-events-none absolute inset-0 z-10 h-full w-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <marker id="arrow-tool" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#0C66E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </marker>
+                        </defs>
+                        <path id="wire-1-2" fill="none" stroke="#94A3B8" stroke-width="1.25" class="flow-dash" marker-end="url(#arrow-tool)" />
+                        <path id="wire-2-3" fill="none" stroke="#0C66E4" stroke-width="1.25" class="flow-dash" marker-end="url(#arrow-tool)" />
+                    </svg>
+
+                    <!-- Node 01 -->
+                    <div id="node-1" class="drag-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="1">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+                        <span class="mb-1 block font-mono text-[10px] text-[#64748B]">01</span>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n1">Bản sắc riêng</p>
+                        <div class="mt-2.5 flex gap-1.5" aria-hidden="true">
+                            <span class="h-1 w-8 rounded-full bg-slate-200"></span>
+                            <span class="h-1 w-4 rounded-full bg-slate-100"></span>
+                        </div>
+                    </div>
+
+                    <!-- Node 02 (Active Selected Frame + Studio Cursor) -->
+                    <div id="node-2" class="drag-node is-selected z-20 w-[146px] rounded-xl border border-dashed border-[#0C66E4] bg-blue-50/45 p-3.5 sm:w-[206px] sm:p-4" data-node="2">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+
+                        <div id="studio-cursor" class="pointer-events-none absolute -bottom-3 -right-3 flex items-start gap-1" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="#0C66E4" class="shrink-0 drop-shadow-sm">
+                                <path d="M2 1.5L13.5 7.5L8.2 9.1L6.2 14.5L2 1.5Z" />
+                            </svg>
+                            <span class="mt-2 whitespace-nowrap rounded-full border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#172B4D] shadow-sm">
+                                landingstudio.
+                            </span>
+                        </div>
+
+                        <span class="mb-1 block font-mono text-[10px] text-[#0C66E4]">02</span>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n2">Chế tác độc bản</p>
+                        <div class="mt-2.5 flex gap-1.5" aria-hidden="true">
+                            <span class="h-1 w-10 rounded-full bg-[#0C66E4]/35"></span>
+                            <span class="h-1 w-5 rounded-full bg-[#0C66E4]/15"></span>
+                        </div>
+                    </div>
+
+                    <!-- Node 03 -->
+                    <div id="node-3" class="drag-node z-20 w-[138px] rounded-xl border border-[#DFE1E6] bg-white p-3.5 shadow-sm sm:w-[196px] sm:p-4" data-node="3">
+                        <span class="handle handle-tl" aria-hidden="true"></span>
+                        <span class="handle handle-tr" aria-hidden="true"></span>
+                        <span class="handle handle-bl" aria-hidden="true"></span>
+                        <span class="handle handle-br" aria-hidden="true"></span>
+                        <span class="mb-1 block font-mono text-[10px] text-[#64748B]">03</span>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n3">Khách hàng thật</p>
+                        <div class="mt-2.5 flex items-center gap-1.5" aria-hidden="true">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0C66E4]"></span>
-                            <span data-i18n="cursor.heroLeft">Thiết kế - Độc bản</span>
-                        </div>
-                    </div>
-
-                    <!-- Actor Cursor 2: Zalo Alert (Desktop only) -->
-                    <div id="actor-cursor-2"
-                         class="pointer-events-none absolute left-0 top-0 z-30 hidden md:flex items-start gap-1 opacity-0"
-                         aria-hidden="true">
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" fill="#10B981" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
-                        </svg>
-                        <div class="mt-2.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#DFE1E6] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172B4D] shadow-sm">
-                            <span class="h-1.5 w-1.5 rounded-full bg-[#10B981]"></span>
-                            <span data-i18n="cursor.heroRight">Zalo - Đơn mới +1</span>
-                        </div>
-                    </div>
-
-                    <!-- 3 USP Slots -->
-                    <div class="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:gap-3">
-                        <div id="canvas-slot-1" class="relative flex-1">
-                            <div id="canvas-marquee-1" class="pointer-events-none absolute left-0 top-0 z-20 overflow-hidden opacity-0" aria-hidden="true">
-                                <svg class="h-full w-full" preserveAspectRatio="none">
-                                    <rect class="dashed-marquee-rect" x="1" y="1" width="99%" height="98%" rx="12" fill="rgba(12,102,228,0.03)" stroke="#0C66E4" stroke-width="1.5"/>
-                                </svg>
-                            </div>
-                            <div id="canvas-card-1" class="rounded-xl border border-[#DFE1E6] bg-white p-5">
-                                <h3 data-i18n="canvas.flow1Title" class="text-base font-bold text-[#172B4D]">Thiết kế riêng theo ngành</h3>
-                                <p data-i18n="canvas.flow1Desc" class="mt-1 text-xs font-medium text-[#44546F]">Không đụng hàng mẫu kéo thả</p>
-                            </div>
-                        </div>
-
-                        <div id="canvas-arrow-1" class="flex items-center justify-center py-1 md:px-1" aria-hidden="true">
-                            <svg class="h-5 w-9 rotate-90 md:rotate-0" viewBox="0 0 36 16" fill="none">
-                                <line class="dashed-arrow-line" x1="2" y1="8" x2="28" y2="8" stroke="#0C66E4" stroke-width="1.5"/>
-                                <path d="M25 4L31 8L25 12" stroke="#0C66E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-
-                        <div id="canvas-slot-2" class="relative flex-1">
-                            <div id="canvas-marquee-2" class="pointer-events-none absolute inset-0 z-20 opacity-0" aria-hidden="true">
-                                <svg class="h-full w-full" preserveAspectRatio="none">
-                                    <rect class="dashed-marquee-rect" x="1" y="1" width="99%" height="98%" rx="12" fill="rgba(12,102,228,0.03)" stroke="#0C66E4" stroke-width="1.5"/>
-                                </svg>
-                            </div>
-                            <div id="canvas-card-2" class="rounded-xl border border-[#DFE1E6] bg-white p-5">
-                                <h3 class="min-h-[24px] text-base font-bold text-[#172B4D]">
-                                    <span id="canvas-typed-title" data-i18n="canvas.flow2Title">Lọc số ảo và ghi nguồn Ads</span><span id="canvas-typed-caret" class="ml-0.5 inline-block h-4 w-[2px] align-middle bg-[#0C66E4] opacity-0"></span>
-                                </h3>
-                                <p data-i18n="canvas.flow2Desc" class="mt-1 text-xs font-medium text-[#44546F]">Chỉ nhận số điện thoại thật</p>
-                            </div>
-                        </div>
-
-                        <div id="canvas-arrow-2" class="flex items-center justify-center py-1 md:px-1" aria-hidden="true">
-                            <svg class="h-5 w-9 rotate-90 md:rotate-0" viewBox="0 0 36 16" fill="none">
-                                <line class="dashed-arrow-line" x1="2" y1="8" x2="28" y2="8" stroke="#0C66E4" stroke-width="1.5"/>
-                                <path d="M25 4L31 8L25 12" stroke="#0C66E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-
-                        <div id="canvas-slot-3" class="relative flex-1">
-                            <div id="canvas-marquee-3" class="pointer-events-none absolute left-0 top-0 z-20 overflow-hidden opacity-0" aria-hidden="true">
-                                <svg class="h-full w-full" preserveAspectRatio="none">
-                                    <rect class="dashed-marquee-rect" x="1" y="1" width="99%" height="98%" rx="12" fill="rgba(16,185,129,0.04)" stroke="#10B981" stroke-width="1.5"/>
-                                </svg>
-                            </div>
-                            <div id="canvas-card-3" class="relative rounded-xl border border-[#0C66E4]/35 bg-[#F4F8FE] p-5">
-                                <span id="canvas-zalo-ping"
-                                      class="absolute right-4 top-4 text-xs font-bold text-[#10B981]">
-                                    +1
-                                </span>
-                                <h3 data-i18n="canvas.flow3Title" class="text-base font-bold text-[#172B4D]">Báo ngay Zalo và Telegram</h3>
-                                <p data-i18n="canvas.flow3Desc" class="mt-1 text-xs font-semibold text-[#0C66E4]">Đội Sale gọi chốt kịp lúc</p>
-                            </div>
+                            <span class="h-1 w-9 rounded-full bg-slate-200"></span>
                         </div>
                     </div>
                 </div>
@@ -384,19 +414,19 @@
     </section>
 
     <!-- Section 01: Editorial Manifesto + Zero-Clip 3-Tab USP Showcase (#F7F8F9) -->
-    <section id="chapter-2" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-24 md:py-32">
-        <div class="mx-auto max-w-6xl px-6">
+    <section id="chapter-2" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-32">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <!-- Asymmetric Editorial Manifesto -->
-            <div class="mb-14 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            <div class="mb-10 sm:mb-14 grid items-start gap-6 lg:grid-cols-12 lg:gap-12">
                 <div class="lg:col-span-5">
                     <p data-i18n="ch2.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
                         01 - SỨ MỆNH CỦA LANDINGSTUDIO.
                     </p>
-                    <h2 data-i18n="ch2.title" class="mt-3 text-3xl font-bold leading-[1.16] tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
+                    <h2 data-i18n="ch2.title" class="mt-3 text-2xl font-bold leading-[1.18] tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                         Khách hàng đánh giá uy tín doanh nghiệp ngay từ trang đích họ bấm vào.
                     </h2>
                 </div>
-                <div class="space-y-4 text-base leading-relaxed text-[#44546F] lg:col-span-7 lg:pt-6">
+                <div class="space-y-4 text-[15px] leading-relaxed text-[#44546F] sm:text-base lg:col-span-7 lg:pt-6">
                     <p data-i18n="ch2.p1">
                         Nhiều doanh nghiệp chi hàng chục triệu chạy Facebook, Google, TikTok nhưng lại dùng các trang mẫu kéo thả làm sẵn na ná nhau. Khách vào xem thấy thiếu chỉn chu nên đóng ngay, còn khách đã gửi số lại nằm chờ trong bảng tính tới cuối ngày.
                     </p>
@@ -414,7 +444,7 @@
                             data-usp-tab="0"
                             role="tab"
                             aria-selected="true"
-                            class="border-b-2 border-[#0C66E4] bg-[#F4F8FE]/55 px-6 py-5 text-left transition-colors duration-200">
+                            class="border-l-[3px] border-[#0C66E4] bg-[#F4F8FE]/55 px-4 py-3.5 text-left transition-colors duration-200 sm:px-6 sm:py-5 md:border-b-2 md:border-l-0">
                         <span class="font-editorial text-xl font-medium italic text-[#0C66E4]">01</span>
                         <span data-i18n="ch2.tab1.title" class="mt-1 block text-sm font-bold text-[#172B4D]">Thiết kế riêng theo thương hiệu</span>
                         <span data-i18n="ch2.tab1.sub" class="mt-0.5 block text-xs text-[#44546F]">Tạm biệt giao diện kéo thả rập khuôn</span>
@@ -424,7 +454,7 @@
                             data-usp-tab="1"
                             role="tab"
                             aria-selected="false"
-                            class="border-b-2 border-transparent bg-white px-6 py-5 text-left transition-colors duration-200 hover:bg-[#F7F8F9]">
+                            class="border-l-[3px] border-transparent bg-white px-4 py-3.5 text-left transition-colors duration-200 hover:bg-[#F7F8F9] sm:px-6 sm:py-5 md:border-b-2 md:border-l-0">
                         <span class="font-editorial text-xl font-medium italic text-[#44546F]">02</span>
                         <span data-i18n="ch2.tab2.title" class="mt-1 block text-sm font-bold text-[#172B4D]">Lọc số ảo và đo nguồn quảng cáo</span>
                         <span data-i18n="ch2.tab2.sub" class="mt-0.5 block text-xs text-[#44546F]">Chỉ nhận số thật, rõ khách từ kênh nào</span>
@@ -434,7 +464,7 @@
                             data-usp-tab="2"
                             role="tab"
                             aria-selected="false"
-                            class="border-b-2 border-transparent bg-white px-6 py-5 text-left transition-colors duration-200 hover:bg-[#F7F8F9]">
+                            class="border-l-[3px] border-transparent bg-white px-4 py-3.5 text-left transition-colors duration-200 hover:bg-[#F7F8F9] sm:px-6 sm:py-5 md:border-b-2 md:border-l-0">
                         <span class="font-editorial text-xl font-medium italic text-[#44546F]">03</span>
                         <span data-i18n="ch2.tab3.title" class="mt-1 block text-sm font-bold text-[#172B4D]">Báo đơn tức thì về Zalo và Telegram</span>
                         <span data-i18n="ch2.tab3.sub" class="mt-0.5 block text-xs text-[#44546F]">Đội Sale nhận tin ngay khi khách bấm gửi</span>
@@ -442,7 +472,7 @@
                 </div>
 
                 <!-- Panel 0: Custom Brand Design -->
-                <div data-usp-panel="0" class="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+                <div data-usp-panel="0" class="grid items-center gap-6 p-5 sm:gap-8 sm:p-8 lg:grid-cols-12 lg:p-10">
                     <div class="lg:col-span-5">
                         <h3 data-i18n="ch2.u1.title" class="text-2xl font-bold leading-snug tracking-[-0.02em] text-[#172B4D]">
                             Tạo cảm giác thương hiệu lớn ngay lần đầu khách ghé thăm.
@@ -492,7 +522,7 @@
                 </div>
 
                 <!-- Panel 1: Spam Filter & Ad Source Tracking -->
-                <div data-usp-panel="1" class="hidden grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+                <div data-usp-panel="1" class="hidden grid items-center gap-6 p-5 sm:gap-8 sm:p-8 lg:grid-cols-12 lg:p-10">
                     <div class="lg:col-span-5">
                         <h3 data-i18n="ch2.u2.title" class="text-2xl font-bold leading-snug tracking-[-0.02em] text-[#172B4D]">
                             Đội Sale chỉ gọi cho khách thật, chủ doanh nghiệp biết rõ kênh nào ra đơn.
@@ -548,7 +578,7 @@
                 </div>
 
                 <!-- Panel 2: Instant Zalo & Telegram Dispatch -->
-                <div data-usp-panel="2" class="hidden grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+                <div data-usp-panel="2" class="hidden grid items-center gap-6 p-5 sm:gap-8 sm:p-8 lg:grid-cols-12 lg:p-10">
                     <div class="lg:col-span-5">
                         <h3 data-i18n="ch2.u3.title" class="text-2xl font-bold leading-snug tracking-[-0.02em] text-[#172B4D]">
                             Khách vừa điền xong, Zalo và Telegram nhóm Sale ting tin nhắn ngay.
@@ -610,59 +640,47 @@
     </section>
 
     <!-- Section 02: A1.Gallery Design Benchmarks (#FFFFFF) -->
-    <section id="chapter-3" class="border-t border-[#DFE1E6] bg-[#FFFFFF] py-24 md:py-32">
-        <div class="mx-auto max-w-6xl px-6">
-            <div class="mb-12 max-w-3xl">
+    <%
+        String[][] a1Cards = {
+            {"Fruitful", "Tài chính - Kể chuyện tối giản", "https://img.a1.gallery/websites/fruitful/derived/thumb-v2-desktop-full-att389giejl0mDjZi.webp"},
+            {"Duyu Care", "Sức khỏe - Typography thanh lịch", "https://img.a1.gallery/websites/duyu-care/derived/thumb-v2-desktop-full-attIrxts7XQ7JnhLz.webp"},
+            {"Impasto", "Ẩm thực - Chữ lớn và nhiếp ảnh", "https://img.a1.gallery/websites/impasto/derived/thumb-v2-desktop-full-att12u7zvFEck74J8.webp"},
+            {"Markee", "Sáng tạo - Tương phản sắc nét", "https://img.a1.gallery/websites/markee/derived/thumb-v2-desktop-full-atte3jZ71dBEQWc4X.webp"},
+            {"Eessoo", "Thương hiệu - Khoảng trắng thoáng", "https://img.a1.gallery/websites/eessoo/derived/thumb-v2-desktop-full-attSuAZEKF45ueAsr.webp"},
+            {"Creative Giants", "Nghệ thuật & Sự kiện - Nhịp chuyển động", "https://img.a1.gallery/websites/creative-giants/derived/thumb-v2-desktop-full-att39m96SXcR5kaBX.webp"},
+            {"Alleyway Designs", "Thiết kế - Lưới bố cục tinh tế", "https://img.a1.gallery/websites/alleyway-designs/derived/thumb-v2-desktop-full-attsUy2GkHvGY8EFR.webp"},
+            {"Harvey", "Doanh nghiệp & AI - Chuẩn mực uy tín", "https://img.a1.gallery/websites/harvey/derived/thumb-v2-desktop-full-att85tOv6iH5if28R.webp"},
+            {"Enerblock", "Năng lượng - Trình bày hiện đại", "https://img.a1.gallery/websites/enerblock/derived/thumb-v2-desktop-full-att18w7PqKDGq0Zrr.webp"},
+            {"Leandra Isler", "Thương hiệu cá nhân - Tạp chí tinh tế", "https://img.a1.gallery/websites/leandra-isler/derived/thumb-v2-desktop-full-attnArUKLSKmhueEK.webp"},
+            {"Design Theory", "Kiến trúc & Nội thất - Nhịp cuộn chậm", "https://img.a1.gallery/websites/design-theory/derived/thumb-v2-desktop-full-att0OZjod3OcEPTMk.webp"},
+            {"Vast", "Công nghệ cao - Hình ảnh chiều sâu", "https://img.a1.gallery/websites/vast/derived/thumb-v2-desktop-full-attEqen6rJ9wVICw8.webp"}
+        };
+    %>
+    <section id="chapter-3" class="overflow-x-clip border-t border-[#DFE1E6] bg-[#FFFFFF] py-16 sm:py-24 md:py-32">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-8 sm:mb-12 max-w-3xl">
                 <p data-i18n="ch3.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
                     02 - CHUẨN THẨM MỸ THAM KHẢO
                 </p>
-                <h2 data-i18n="ch3.title" class="mt-3 text-3xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
+                <h2 data-i18n="ch3.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Thước đo thẩm mỹ từ các trang web tuyển chọn trên A1.Gallery.
                 </h2>
-                <p data-i18n="ch3.subtitle" class="mt-3 text-base leading-relaxed text-[#44546F]">
+                <p data-i18n="ch3.subtitle" class="mt-3 text-[15px] leading-relaxed text-[#44546F] sm:text-base">
                     Thay vì chạy theo kiểu dàn trang chớp nháy rối mắt, đây là chuẩn mực bố cục, khoảng trắng và kiểu chữ mà chúng tôi áp dụng khi thiết kế cho khách hàng.
                 </p>
             </div>
 
             <!-- Interactive Live Reference Stage -->
-            <div id="live-demo-stage" class="scroll-card canvas-dashed-frame rounded-2xl bg-white p-4 sm:p-6">
-                <div class="mb-4 flex flex-col items-stretch justify-between gap-3 border-b border-[#DFE1E6] pb-4 lg:flex-row lg:items-center">
-                    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chọn trang tham khảo A1.Gallery">
-                        <button type="button"
-                                data-stage-demo
-                                data-stage-url="https://www.fruitful.com/?ref=a1.gallery"
-                                data-i18n="stage.a1_1"
-                                aria-pressed="true"
-                                class="rounded-lg bg-[#0C66E4] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-200">
-                            Fruitful
-                        </button>
-                        <button type="button"
-                                data-stage-demo
-                                data-stage-url="https://duyucare.dops.agency/?ref=a1.gallery"
-                                data-i18n="stage.a1_2"
-                                aria-pressed="false"
-                                class="rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#44546F] transition-colors duration-200 hover:bg-[#F7F8F9] hover:text-[#172B4D]">
-                            Duyu Care
-                        </button>
-                        <button type="button"
-                                data-stage-demo
-                                data-stage-url="https://www.impastofornoantico.com/?ref=a1.gallery"
-                                data-i18n="stage.a1_3"
-                                aria-pressed="false"
-                                class="rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#44546F] transition-colors duration-200 hover:bg-[#F7F8F9] hover:text-[#172B4D]">
-                            Impasto
-                        </button>
-                        <button type="button"
-                                data-stage-demo
-                                data-stage-url="https://markee.gallery/?ref=a1.gallery"
-                                data-i18n="stage.a1_4"
-                                aria-pressed="false"
-                                class="rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#44546F] transition-colors duration-200 hover:bg-[#F7F8F9] hover:text-[#172B4D]">
-                            Markee
-                        </button>
+            <div id="live-demo-stage" class="scroll-card canvas-dashed-frame rounded-2xl bg-white p-3.5 sm:p-6">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-wrap items-center gap-2 rounded-lg border border-[#0C66E4]/25 bg-[#F4F8FE] px-3 py-1.5">
+                        <span id="stage-active-count" class="text-[11px] font-bold tabular-nums text-[#0C66E4]">01 / 12</span>
+                        <span class="text-[#DFE1E6]" aria-hidden="true">|</span>
+                        <span id="stage-active-title" class="text-xs font-bold text-[#172B4D]">Fruitful</span>
+                        <span id="stage-active-tag" class="hidden text-xs text-[#44546F] sm:inline">Tài chính - Kể chuyện tối giản</span>
                     </div>
 
-                    <div class="flex items-center justify-between gap-3 lg:justify-end">
+                    <div class="flex items-center justify-between gap-3 sm:justify-end">
                         <div class="inline-flex items-center rounded-full border border-[#DFE1E6] bg-[#F7F8F9] p-1" role="group" aria-label="Chế độ màn hình">
                             <button type="button"
                                     data-stage-viewport="desktop"
@@ -680,18 +698,31 @@
                             </button>
                         </div>
 
-                        <a id="stage-fullscreen-link"
-                           href="https://www.fruitful.com/?ref=a1.gallery"
-                           target="_blank"
-                           rel="noopener"
-                           data-i18n="stage.fullscreen"
-                           class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
-                            Mở trang gốc ↗
-                        </a>
+                        <span data-i18n="stage.inlineOnly"
+                              class="hidden text-[11px] font-medium text-[#44546F] sm:inline">
+                            Chỉ xem trực tiếp trong khung
+                        </span>
                     </div>
                 </div>
 
-                <div class="rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-3 md:p-5">
+                <!-- 12 Direct Site Selection Pills (Swipe Rail on Mobile, Wrapped on Desktop) -->
+                <div id="stage-pill-rail"
+                     class="no-scrollbar -mx-1 mt-3 mb-3.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-[#DFE1E6] px-1 pb-3.5 md:mx-0 md:mb-4 md:flex-wrap md:overflow-visible md:px-0 md:pb-4"
+                     role="group"
+                     aria-label="Chọn mẫu trang tham khảo từ A1.Gallery">
+                    <% for (int i = 0; i < a1Cards.length; i++) {
+                        boolean isActive = (i == 0);
+                    %>
+                    <button type="button"
+                            data-stage-btn-idx="<%= i %>"
+                            aria-pressed="<%= isActive ? "true" : "false" %>"
+                            class="shrink-0 whitespace-nowrap cursor-pointer rounded-lg border px-3 py-1.5 text-xs transition-colors duration-200 <%= isActive ? "border-[#0C66E4] bg-[#0C66E4] font-semibold text-white" : "border-[#DFE1E6] bg-[#F7F8F9] font-medium text-[#44546F] hover:border-[#0C66E4] hover:text-[#172B4D]" %>">
+                        <%= a1Cards[i][0] %>
+                    </button>
+                    <% } %>
+                </div>
+
+                <div class="rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-2.5 sm:p-3 md:p-5">
                     <div id="stage-frame"
                          data-scaled-host
                          data-base-width="1440"
@@ -709,131 +740,77 @@
                         <iframe id="stage-iframe"
                                 src="https://www.fruitful.com/?ref=a1.gallery"
                                 title="Khung xem trước trang web tham khảo từ A1.Gallery"
+                                sandbox="allow-scripts allow-same-origin allow-forms"
                                 referrerpolicy="no-referrer-when-downgrade"
                                 class="block border-0"
                                 loading="eager"></iframe>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- 4 Clean A1.Gallery Editorial Cards -->
-            <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <article data-a1-card="https://www.fruitful.com/?ref=a1.gallery"
-                         class="scroll-card flex flex-col justify-between rounded-xl border border-[#0C66E4] bg-white p-3.5 transition-colors duration-200">
-                    <div>
-                        <div class="aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9]">
-                            <img src="https://img.a1.gallery/websites/fruitful/derived/thumb-v2-desktop-full-att389giejl0mDjZi.webp"
-                                 alt="Fruitful - Mẫu tham khảo thiết kế tối giản trên A1.Gallery"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover object-top">
-                        </div>
-                        <h3 data-i18n="a1.c1.title" class="mt-3.5 text-sm font-bold text-[#172B4D]">Fruitful</h3>
-                        <p data-i18n="a1.c1.tag" class="mt-0.5 text-xs text-[#44546F]">Tài chính - Kể chuyện tối giản</p>
+        <!-- 12 A1.Gallery Editorial Cards — Full-Bleed Horizontal Seamless Marquee (SSR, In-Page Preview Only) -->
+        <div class="mt-9 w-full sm:mt-12">
+            <div class="a1-marquee-viewport py-1">
+                <div id="a1-marquee-track" class="a1-marquee-track">
+                    <% for (int g = 0; g < 2; g++) {
+                        boolean isClone = (g == 1);
+                    %>
+                    <div class="a1-marquee-group"<%= isClone ? " aria-hidden=\"true\"" : "" %>>
+                        <% for (int i = 0; i < a1Cards.length; i++) {
+                            boolean isActive = (i == 0);
+                        %>
+                        <article data-a1-card-idx="<%= i %>"
+                                 class="flex w-[205px] shrink-0 flex-col justify-between rounded-xl border <%= isActive ? "border-[#0C66E4] shadow-sm" : "border-[#DFE1E6]" %> bg-white p-3 transition-colors duration-200 hover:border-[#0C66E4] sm:w-[245px] sm:p-3.5 md:w-[255px]">
+                            <div>
+                                <button type="button"
+                                        data-load-stage-idx="<%= i %>"
+                                        aria-label="<%= a1Cards[i][0] %>"
+                                        <%= isClone ? "tabindex=\"-1\"" : "" %>
+                                        class="block aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9] text-left cursor-pointer">
+                                    <img src="<%= a1Cards[i][2] %>"
+                                         alt="<%= a1Cards[i][0] %> - A1.Gallery"
+                                         loading="lazy"
+                                         class="h-full w-full object-cover object-top">
+                                </button>
+                                <h3 class="mt-3 text-sm font-bold text-[#172B4D] sm:mt-3.5"><%= a1Cards[i][0] %></h3>
+                                <p data-a1-card-tag="<%= i %>" class="mt-0.5 text-xs text-[#44546F]"><%= a1Cards[i][1] %></p>
+                            </div>
+                            <div class="mt-3 border-t border-[#DFE1E6] pt-2.5">
+                                <button type="button"
+                                        data-load-stage-idx="<%= i %>"
+                                        data-a1-card-action="<%= i %>"
+                                        <%= isClone ? "tabindex=\"-1\"" : "" %>
+                                        class="w-full cursor-pointer text-left text-xs font-semibold <%= isActive ? "text-[#107E3E]" : "text-[#0C66E4]" %> transition-colors duration-200 hover:text-[#0055CC]">
+                                    <%= isActive ? "Đang xem trong khung" : "Xem thử trong khung" %>
+                                </button>
+                            </div>
+                        </article>
+                        <% } %>
                     </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-[#DFE1E6] pt-2.5">
-                        <button type="button" data-load-stage-url="https://www.fruitful.com/?ref=a1.gallery" data-i18n="a1.previewBtn"
-                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
-                            Xem thử
-                        </button>
-                        <a href="https://www.fruitful.com/?ref=a1.gallery" target="_blank" rel="noopener"
-                           class="text-xs font-medium text-[#44546F] transition-colors duration-200 hover:text-[#172B4D]">
-                            ↗
-                        </a>
-                    </div>
-                </article>
-
-                <article data-a1-card="https://duyucare.dops.agency/?ref=a1.gallery"
-                         class="scroll-card flex flex-col justify-between rounded-xl border border-[#DFE1E6] bg-white p-3.5 transition-colors duration-200 hover:border-[#0C66E4]">
-                    <div>
-                        <div class="aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9]">
-                            <img src="https://img.a1.gallery/websites/duyu-care/derived/thumb-v2-desktop-full-attIrxts7XQ7JnhLz.webp"
-                                 alt="Duyu Care - Mẫu tham khảo chăm sóc sức khỏe trên A1.Gallery"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover object-top">
-                        </div>
-                        <h3 data-i18n="a1.c2.title" class="mt-3.5 text-sm font-bold text-[#172B4D]">Duyu Care</h3>
-                        <p data-i18n="a1.c2.tag" class="mt-0.5 text-xs text-[#44546F]">Sức khỏe - Typography thanh lịch</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-[#DFE1E6] pt-2.5">
-                        <button type="button" data-load-stage-url="https://duyucare.dops.agency/?ref=a1.gallery" data-i18n="a1.previewBtn"
-                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
-                            Xem thử
-                        </button>
-                        <a href="https://duyucare.dops.agency/?ref=a1.gallery" target="_blank" rel="noopener"
-                           class="text-xs font-medium text-[#44546F] transition-colors duration-200 hover:text-[#172B4D]">
-                            ↗
-                        </a>
-                    </div>
-                </article>
-
-                <article data-a1-card="https://www.impastofornoantico.com/?ref=a1.gallery"
-                         class="scroll-card flex flex-col justify-between rounded-xl border border-[#DFE1E6] bg-white p-3.5 transition-colors duration-200 hover:border-[#0C66E4]">
-                    <div>
-                        <div class="aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9]">
-                            <img src="https://img.a1.gallery/websites/impasto/derived/thumb-v2-desktop-full-att12u7zvFEck74J8.webp"
-                                 alt="Impasto - Mẫu tham khảo ẩm thực và thương hiệu trên A1.Gallery"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover object-top">
-                        </div>
-                        <h3 data-i18n="a1.c3.title" class="mt-3.5 text-sm font-bold text-[#172B4D]">Impasto</h3>
-                        <p data-i18n="a1.c3.tag" class="mt-0.5 text-xs text-[#44546F]">Ẩm thực - Chữ lớn và nhiếp ảnh</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-[#DFE1E6] pt-2.5">
-                        <button type="button" data-load-stage-url="https://www.impastofornoantico.com/?ref=a1.gallery" data-i18n="a1.previewBtn"
-                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
-                            Xem thử
-                        </button>
-                        <a href="https://www.impastofornoantico.com/?ref=a1.gallery" target="_blank" rel="noopener"
-                           class="text-xs font-medium text-[#44546F] transition-colors duration-200 hover:text-[#172B4D]">
-                            ↗
-                        </a>
-                    </div>
-                </article>
-
-                <article data-a1-card="https://markee.gallery/?ref=a1.gallery"
-                         class="scroll-card flex flex-col justify-between rounded-xl border border-[#DFE1E6] bg-white p-3.5 transition-colors duration-200 hover:border-[#0C66E4]">
-                    <div>
-                        <div class="aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9]">
-                            <img src="https://img.a1.gallery/websites/markee/derived/thumb-v2-desktop-full-atte3jZ71dBEQWc4X.webp"
-                                 alt="Markee - Mẫu tham khảo thiết kế tương phản sắc nét trên A1.Gallery"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover object-top">
-                        </div>
-                        <h3 data-i18n="a1.c4.title" class="mt-3.5 text-sm font-bold text-[#172B4D]">Markee</h3>
-                        <p data-i18n="a1.c4.tag" class="mt-0.5 text-xs text-[#44546F]">Sáng tạo - Tương phản sắc nét</p>
-                    </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-[#DFE1E6] pt-2.5">
-                        <button type="button" data-load-stage-url="https://markee.gallery/?ref=a1.gallery" data-i18n="a1.previewBtn"
-                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
-                            Xem thử
-                        </button>
-                        <a href="https://markee.gallery/?ref=a1.gallery" target="_blank" rel="noopener"
-                           class="text-xs font-medium text-[#44546F] transition-colors duration-200 hover:text-[#172B4D]">
-                            ↗
-                        </a>
-                    </div>
-                </article>
+                    <% } %>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Section 03: Open Process + Turnkey Pricing (#F7F8F9) -->
-    <section id="chapter-4" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-24 md:py-32">
-        <div class="mx-auto max-w-6xl px-6">
-            <div class="mb-12 max-w-2xl">
+    <section id="chapter-4" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-32">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-10 sm:mb-12 max-w-2xl">
                 <p data-i18n="ch4.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
                     03 - QUY TRÌNH VÀ BẢNG GIÁ
                 </p>
-                <h2 data-i18n="ch4.title" class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
+                <h2 data-i18n="ch4.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Làm gọn qua 4 bước, chi phí rõ ràng ngay từ đầu.
                 </h2>
             </div>
 
             <!-- Open 4-Step Editorial Hairline Strip -->
-            <div class="grid gap-8 border-t border-[#DFE1E6] pt-10 md:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-6 border-t border-[#DFE1E6] pt-8 sm:gap-8 sm:pt-10 md:grid-cols-2 lg:grid-cols-4">
                 <article class="scroll-card">
                     <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">01</span>
-                    <h3 data-i18n="process.s1.title" class="mt-3 text-base font-bold text-[#172B4D]">01 - Chốt thông điệp bán hàng</h3>
+                    <h3 data-i18n="process.s1.title" class="mt-2.5 sm:mt-3 text-base font-bold text-[#172B4D]">01 - Chốt thông điệp bán hàng</h3>
                     <p data-i18n="process.s1.desc" class="mt-2 text-sm leading-relaxed text-[#44546F]">
                         Tìm ra điểm đắt giá nhất của sản phẩm và lời hứa khiến khách muốn liên hệ ngay.
                     </p>
@@ -841,7 +818,7 @@
 
                 <article class="scroll-card">
                     <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">02</span>
-                    <h3 data-i18n="process.s2.title" class="mt-3 text-base font-bold text-[#172B4D]">02 - Thiết kế giao diện riêng</h3>
+                    <h3 data-i18n="process.s2.title" class="mt-2.5 sm:mt-3 text-base font-bold text-[#172B4D]">02 - Thiết kế giao diện riêng</h3>
                     <p data-i18n="process.s2.desc" class="mt-2 text-sm leading-relaxed text-[#44546F]">
                         Dựng bố cục, phông chữ và hình ảnh mang bản sắc riêng của thương hiệu bạn.
                     </p>
@@ -849,7 +826,7 @@
 
                 <article class="scroll-card">
                     <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">03</span>
-                    <h3 data-i18n="process.s3.title" class="mt-3 text-base font-bold text-[#172B4D]">03 - Nối Zalo, Telegram và lọc số ảo</h3>
+                    <h3 data-i18n="process.s3.title" class="mt-2.5 sm:mt-3 text-base font-bold text-[#172B4D]">03 - Nối Zalo, Telegram và lọc số ảo</h3>
                     <p data-i18n="process.s3.desc" class="mt-2 text-sm leading-relaxed text-[#44546F]">
                         Tích hợp kiểm tra số điện thoại Việt Nam, chặn đơn rác và báo khách về đội Sale.
                     </p>
@@ -857,7 +834,7 @@
 
                 <article class="scroll-card">
                     <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">04</span>
-                    <h3 data-i18n="process.s4.title" class="mt-3 text-base font-bold text-[#172B4D]">04 - Nghiệm thu và chạy quảng cáo</h3>
+                    <h3 data-i18n="process.s4.title" class="mt-2.5 sm:mt-3 text-base font-bold text-[#172B4D]">04 - Nghiệm thu và chạy quảng cáo</h3>
                     <p data-i18n="process.s4.desc" class="mt-2 text-sm leading-relaxed text-[#44546F]">
                         Gắn sẵn mã theo dõi chiến dịch, kiểm tra thực tế trên điện thoại và bàn giao từ A - Z.
                     </p>
@@ -865,8 +842,8 @@
             </div>
 
             <!-- Turnkey Design Pricing -->
-            <div id="pricing" class="pt-24">
-                <div class="mb-12 max-w-2xl">
+            <div id="pricing" class="pt-16 sm:pt-20 md:pt-24">
+                <div class="mb-8 sm:mb-12 max-w-2xl">
                     <p data-i18n="pricing.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
                         BẢNG GIÁ THIẾT KẾ TRỌN GÓI
                     </p>
@@ -874,121 +851,91 @@
                         Chi phí một lần, sử dụng lâu dài.
                     </h2>
                     <p data-i18n="pricing.subtitle" class="mt-2 text-sm text-[#44546F]">
-                        Chọn gói phù hợp để tự động điền xuống mục liên hệ bên dưới.
+                        Giá làm một lần, phân tách rõ quyền theo dõi dữ liệu để bạn chọn đúng nhu cầu.
                     </p>
                 </div>
 
-                <div class="grid gap-6 lg:grid-cols-3">
-                    <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white p-8">
-                        <div>
-                            <div class="flex items-baseline justify-between">
-                                <h3 data-i18n="pricing.p1.name" class="text-lg font-bold text-[#172B4D]">Studio Start</h3>
-                                <span data-i18n="pricing.p1.time" class="text-xs font-medium text-[#44546F]">3 ngày</span>
-                            </div>
-                            <div data-i18n="pricing.p1.price" class="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-[#172B4D]">
-                                3.900.000đ
-                            </div>
-                            <p data-i18n="pricing.p1.desc" class="mt-2 text-sm text-[#44546F]">
-                                Hợp với sản phẩm mới ra mắt hoặc chiến dịch cần lên trang nhanh.
-                            </p>
-                            <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                                <li data-i18n="pricing.p1.f1">- Giao diện thiết kế gọn gàng, không dùng mẫu kéo thả</li>
-                                <li data-i18n="pricing.p1.f2">- Form đăng ký có kiểm tra số điện thoại và chặn spam</li>
-                                <li data-i18n="pricing.p1.f3">- Tự động ghi nhận nguồn chiến dịch quảng cáo</li>
-                                <li data-i18n="pricing.p1.f4">- Lưu danh sách khách hàng an toàn về hệ thống</li>
-                            </ul>
-                        </div>
-                        <button type="button"
-                                data-select-plan="Studio Start (3.900.000đ)"
-                                data-i18n="pricing.p1.btn"
-                                class="mt-8 w-full rounded-full border border-[#DFE1E6] bg-white px-5 py-3 text-sm font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
-                            Chọn Studio Start
-                        </button>
-                    </article>
-
-                    <!-- Studio Growth inside Animated Dashed SVG Outline -->
-                    <article class="scroll-card relative flex flex-col justify-between rounded-2xl bg-white p-8 shadow-[0_12px_32px_rgba(12,102,228,0.06)]">
+                <div id="pricing-cards-grid" class="grid gap-5 sm:gap-6 lg:grid-cols-3">
+                    <%
+                        for (int idx = 0; idx < designPackages.size(); idx++) {
+                            Map<String, Object> pkg = designPackages.get(idx);
+                            long pkgId = ((Number) pkg.get("id")).longValue();
+                            String nameVi = PricingPackageService.escapeHtml(pkg.get("nameVi"));
+                            String badgeVi = PricingPackageService.escapeHtml(pkg.get("badgeVi"));
+                            String timeVi = PricingPackageService.escapeHtml(pkg.get("deliveryTimeVi"));
+                            String descVi = PricingPackageService.escapeHtml(pkg.get("descriptionVi"));
+                            long priceVnd = ((Number) pkg.get("priceVnd")).longValue();
+                            String formattedPrice = PricingPackageService.formatVnd(priceVnd, true);
+                            boolean isFeatured = Boolean.TRUE.equals(pkg.get("isFeatured"));
+                            @SuppressWarnings("unchecked")
+                            List<String> featsVi = (List<String>) pkg.get("featuresVi");
+                            if (featsVi == null) {
+                                featsVi = Collections.emptyList();
+                            }
+                            String selectPlanVal = nameVi + " (" + formattedPrice + ")";
+                    %>
+                    <article data-pkg-card-id="<%= pkgId %>"
+                             class="scroll-card <%= isFeatured ? "relative shadow-[0_12px_32px_rgba(12,102,228,0.06)]" : "border border-[#DFE1E6]" %> flex flex-col justify-between rounded-2xl bg-white p-6 sm:p-8">
+                        <% if (isFeatured) { %>
                         <svg class="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
                             <rect class="dashed-marquee-rect" x="1" y="1" width="99%" height="99%" rx="16" fill="none" stroke="#0C66E4" stroke-width="1.6"/>
                         </svg>
+                        <% } %>
                         <div>
                             <div class="flex items-baseline justify-between gap-2">
-                                <h3 data-i18n="pricing.p2.name" class="text-lg font-bold text-[#172B4D]">Studio Growth</h3>
-                                <span data-i18n="pricing.p2.badge" class="text-xs font-semibold text-[#0C66E4]">
-                                    Phổ biến nhất
-                                </span>
+                                <h3 data-pkg-field="name" class="text-lg font-bold text-[#172B4D]"><%= nameVi %></h3>
+                                <% if (!badgeVi.isEmpty()) { %>
+                                <span data-pkg-field="badge" class="text-xs font-semibold text-[#0C66E4]"><%= badgeVi %></span>
+                                <% } else if (!timeVi.isEmpty()) { %>
+                                <span data-pkg-field="time" class="text-xs font-medium text-[#44546F]"><%= timeVi %></span>
+                                <% } %>
                             </div>
-                            <div class="mt-5 flex items-baseline gap-2.5">
-                                <span data-i18n="pricing.p2.price" class="text-3xl font-extrabold tracking-[-0.03em] text-[#0C66E4]">6.900.000đ</span>
-                                <span data-i18n="pricing.p2.time" class="text-xs font-medium text-[#44546F]">5 ngày</span>
+                            <div class="mt-4 sm:mt-5 flex items-baseline gap-2.5">
+                                <span data-pkg-field="price" class="text-3xl font-extrabold tracking-[-0.03em] tabular-nums <%= isFeatured ? "text-[#0C66E4]" : "text-[#172B4D]" %>"><%= formattedPrice %></span>
+                                <% if (!badgeVi.isEmpty() && !timeVi.isEmpty()) { %>
+                                <span data-pkg-field="time" class="text-xs font-medium text-[#44546F]"><%= timeVi %></span>
+                                <% } %>
                             </div>
-                            <p data-i18n="pricing.p2.desc" class="mt-2 text-sm text-[#44546F]">
-                                Dành cho doanh nghiệp chạy quảng cáo thường xuyên, cần tối ưu chốt đơn.
-                            </p>
-                            <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                                <li data-i18n="pricing.p2.f1">- Thiết kế riêng theo ngành với hiệu ứng cuộn trang tinh tế</li>
-                                <li data-i18n="pricing.p2.f2">- Báo khách đăng ký mới về ngay Zalo và nhóm Telegram</li>
-                                <li data-i18n="pricing.p2.f3">- Lọc số điện thoại ảo và ghi rõ nguồn Facebook, Google, TikTok</li>
-                                <li data-i18n="pricing.p2.f4">- Cấu trúc tiêu đề chuẩn SEO hỗ trợ tìm kiếm Google</li>
+                            <% if (!descVi.isEmpty()) { %>
+                            <p data-pkg-field="desc" class="mt-2 text-sm text-[#44546F]"><%= descVi %></p>
+                            <% } %>
+                            <ul data-pkg-field="features" class="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
+                                <% for (int f = 0; f < featsVi.size(); f++) { %>
+                                <li>- <%= PricingPackageService.escapeHtml(featsVi.get(f)) %></li>
+                                <% } %>
                             </ul>
                         </div>
                         <button type="button"
-                                data-select-plan="Studio Growth (6.900.000đ)"
-                                data-i18n="pricing.p2.btn"
-                                class="mt-8 w-full rounded-full bg-[#0C66E4] px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC]">
-                            Chọn Studio Growth
+                                data-pkg-field="btn"
+                                data-select-plan="<%= selectPlanVal %>"
+                                class="mt-7 sm:mt-8 min-h-[48px] w-full rounded-full <%= isFeatured ? "bg-[#0C66E4] text-white hover:bg-[#0055CC]" : "border border-[#DFE1E6] bg-white text-[#172B4D] hover:border-[#0C66E4] hover:text-[#0C66E4]" %> px-5 py-3 text-sm font-semibold transition-colors duration-200">
+                            Chọn <%= nameVi %>
                         </button>
                     </article>
-
-                    <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white p-8">
-                        <div>
-                            <div class="flex items-baseline justify-between">
-                                <h3 data-i18n="pricing.p3.name" class="text-lg font-bold text-[#172B4D]">Studio Signature</h3>
-                                <span data-i18n="pricing.p3.time" class="text-xs font-medium text-[#44546F]">7 ngày</span>
-                            </div>
-                            <div data-i18n="pricing.p3.price" class="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-[#172B4D]">
-                                11.900.000đ
-                            </div>
-                            <p data-i18n="pricing.p3.desc" class="mt-2 text-sm text-[#44546F]">
-                                Thiết kế độc bản cho dự án bất động sản, thẩm mỹ viện hoặc sự kiện lớn.
-                            </p>
-                            <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                                <li data-i18n="pricing.p3.f1">- Giao diện độc bản toàn diện, hỗ trợ song ngữ Anh - Việt</li>
-                                <li data-i18n="pricing.p3.f2">- Quản lý tập trung nhiều Landing Page cho từng sản phẩm</li>
-                                <li data-i18n="pricing.p3.f3">- Báo khách đa kênh Zalo, Telegram và phần mềm bán hàng</li>
-                                <li data-i18n="pricing.p3.f4">- Cài đặt hoàn chỉnh và bảo hành kỹ thuật 12 tháng</li>
-                            </ul>
-                        </div>
-                        <button type="button"
-                                data-select-plan="Studio Signature (11.900.000đ)"
-                                data-i18n="pricing.p3.btn"
-                                class="mt-8 w-full rounded-full border border-[#DFE1E6] bg-white px-5 py-3 text-sm font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
-                            Chọn Studio Signature
-                        </button>
-                    </article>
+                    <% } %>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Section 04: Care Plans (#FFFFFF + .bg-stitch-dots) -->
-    <section id="care-plans" class="relative overflow-hidden border-t border-[#DFE1E6] bg-[#FFFFFF] py-24 md:py-28">
+    <section id="care-plans" class="relative overflow-hidden border-t border-[#DFE1E6] bg-[#FFFFFF] py-16 sm:py-24 md:py-28">
         <div class="bg-stitch-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-        <div class="relative mx-auto max-w-6xl px-6">
-            <div class="mx-auto mb-10 max-w-2xl text-center">
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mx-auto mb-8 sm:mb-10 max-w-2xl text-center">
                 <p data-i18n="care.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    04 - CHĂM SÓC SAU BÀN GIAO
+                    04 - CHĂM SÓC &amp; BẢO TRÌ
                 </p>
-                <h2 data-i18n="care.title" class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
-                    Hoặc để chúng tôi lo vận hành và cập nhật giúp bạn.
+                <h2 data-i18n="care.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
+                    Giữ trang luôn mượt, đổi ưu đãi nhanh khi chiến dịch thay đổi.
                 </h2>
                 <p data-i18n="care.freeNote" class="mt-3 text-sm font-medium text-[#0C66E4]">
-                    Tặng miễn phí 3 tháng đầu cho mọi dự án thiết kế mới.
+                    Tặng 3 tháng vận hành cơ bản cho mọi trang thiết kế mới.
                 </p>
             </div>
 
-            <div class="mb-12 flex justify-center">
+            <div class="mb-9 sm:mb-12 flex justify-center">
                 <div id="care-billing-toggle"
                      class="inline-flex items-center rounded-full border border-[#DFE1E6] bg-[#F7F8F9] p-1"
                      role="group"
@@ -997,136 +944,231 @@
                             data-care-cycle="monthly"
                             data-i18n="care.monthly"
                             aria-pressed="true"
-                            class="rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#0C66E4] transition-colors duration-200">
+                            class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0C66E4] transition-colors duration-200 sm:px-5">
                         Theo Tháng
                     </button>
                     <button type="button"
                             data-care-cycle="yearly"
                             data-i18n="care.yearly"
                             aria-pressed="false"
-                            class="rounded-full px-5 py-2 text-xs font-medium text-[#44546F] transition-colors duration-200">
+                            class="rounded-full px-4 py-2 text-xs font-medium text-[#44546F] transition-colors duration-200 sm:px-5">
                         Theo Năm -20%
                     </button>
                 </div>
             </div>
 
-            <div class="grid gap-6 lg:grid-cols-3">
-                <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white/95 p-8">
-                    <div>
-                        <h3 data-i18n="care.c1.name" class="text-lg font-bold text-[#172B4D]">Gói An Tâm</h3>
-                        <div class="mt-5 flex items-baseline gap-1">
-                            <span class="care-price-value text-3xl font-extrabold tracking-[-0.03em] text-[#172B4D]"
-                                  data-monthly="490000"
-                                  data-yearly="390000"
-                                  data-current-price="490000">490.000đ</span>
-                            <span data-i18n="care.perMonth" class="text-sm font-medium text-[#44546F]">/tháng</span>
-                        </div>
-                        <p data-care-cycle-note data-i18n="care.monthlyNote" class="mt-1 text-xs text-[#44546F]">
-                            Đóng linh hoạt từng tháng
-                        </p>
-                        <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                            <li data-i18n="care.c1.f1">- Duy trì máy chủ ổn định và bảo mật 24/7</li>
-                            <li data-i18n="care.c1.f2">- Sao lưu dữ liệu khách hàng định kỳ hàng tuần</li>
-                            <li data-i18n="care.c1.f3">- Theo dõi luồng báo khách Zalo và Telegram liên tục</li>
-                            <li data-i18n="care.c1.f4">- Hỗ trợ sửa chữ, ảnh, bảng giá 2 lần mỗi tháng</li>
-                        </ul>
-                    </div>
-                    <button type="button"
-                            data-care-plan
-                            data-care-name-vi="Gói An Tâm"
-                            data-care-name-en="Care Basic"
-                            data-price-monthly-label="490.000đ/tháng"
-                            data-price-yearly-label="390.000đ/tháng"
-                            data-select-plan="Gói An Tâm"
-                            data-i18n="care.btn"
-                            class="mt-8 w-full rounded-full border border-[#DFE1E6] bg-white px-5 py-3 text-sm font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
-                        Đăng ký gói này
-                    </button>
-                </article>
-
-                <article class="scroll-card relative flex flex-col justify-between rounded-2xl bg-white p-8 shadow-[0_12px_32px_rgba(12,102,228,0.06)]">
+            <div id="care-cards-grid" class="grid gap-5 sm:gap-6 lg:grid-cols-3">
+                <%
+                    for (int idx = 0; idx < carePackages.size(); idx++) {
+                        Map<String, Object> pkg = carePackages.get(idx);
+                        long pkgId = ((Number) pkg.get("id")).longValue();
+                        String nameVi = PricingPackageService.escapeHtml(pkg.get("nameVi"));
+                        String nameEn = PricingPackageService.escapeHtml(pkg.get("nameEn"));
+                        String badgeVi = PricingPackageService.escapeHtml(pkg.get("badgeVi"));
+                        long monthlyVnd = ((Number) pkg.get("priceVnd")).longValue();
+                        Object yearlyObj = pkg.get("yearlyPriceVnd");
+                        long yearlyVnd = (yearlyObj instanceof Number) ? ((Number) yearlyObj).longValue() : monthlyVnd;
+                        String monthlyFormatted = PricingPackageService.formatVnd(monthlyVnd, true);
+                        String yearlyFormatted = PricingPackageService.formatVnd(yearlyVnd, true);
+                        boolean isFeatured = Boolean.TRUE.equals(pkg.get("isFeatured"));
+                        @SuppressWarnings("unchecked")
+                        List<String> featsVi = (List<String>) pkg.get("featuresVi");
+                        if (featsVi == null) {
+                            featsVi = Collections.emptyList();
+                        }
+                %>
+                <article data-pkg-card-id="<%= pkgId %>"
+                         class="scroll-card <%= isFeatured ? "relative bg-white shadow-[0_12px_32px_rgba(12,102,228,0.06)]" : "border border-[#DFE1E6] bg-white/95" %> flex flex-col justify-between rounded-2xl p-6 sm:p-8">
+                    <% if (isFeatured) { %>
                     <svg class="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
                         <rect class="dashed-marquee-rect" x="1" y="1" width="99%" height="99%" rx="16" fill="none" stroke="#0C66E4" stroke-width="1.6"/>
                     </svg>
+                    <% } %>
                     <div>
                         <div class="flex items-baseline justify-between gap-2">
-                            <h3 data-i18n="care.c2.name" class="text-lg font-bold text-[#172B4D]">Gói Đồng Hành</h3>
-                            <span data-i18n="care.c2.badge" class="text-xs font-semibold text-[#0C66E4]">Khuyên dùng</span>
+                            <h3 data-pkg-field="name" class="text-lg font-bold text-[#172B4D]"><%= nameVi %></h3>
+                            <% if (!badgeVi.isEmpty()) { %>
+                            <span data-pkg-field="badge" class="text-xs font-semibold text-[#0C66E4]"><%= badgeVi %></span>
+                            <% } %>
                         </div>
-                        <div class="mt-5 flex items-baseline gap-1">
-                            <span class="care-price-value text-3xl font-extrabold tracking-[-0.03em] text-[#0C66E4]"
-                                  data-monthly="990000"
-                                  data-yearly="790000"
-                                  data-current-price="990000">990.000đ</span>
+                        <div class="mt-4 sm:mt-5 flex items-baseline gap-1">
+                            <span class="care-price-value text-3xl font-extrabold tracking-[-0.03em] tabular-nums <%= isFeatured ? "text-[#0C66E4]" : "text-[#172B4D]" %>"
+                                  data-monthly="<%= monthlyVnd %>"
+                                  data-yearly="<%= yearlyVnd %>"
+                                  data-current-price="<%= monthlyVnd %>"><%= monthlyFormatted %></span>
                             <span data-i18n="care.perMonth" class="text-sm font-medium text-[#44546F]">/tháng</span>
                         </div>
                         <p data-care-cycle-note data-i18n="care.monthlyNote" class="mt-1 text-xs text-[#44546F]">
                             Đóng linh hoạt từng tháng
                         </p>
-                        <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                            <li data-i18n="care.c2.f1">- Bao gồm toàn bộ quyền lợi của Gói An Tâm</li>
-                            <li data-i18n="care.c2.f2">- Đổi banner, ưu đãi không giới hạn trong 4 giờ</li>
-                            <li data-i18n="care.c2.f3">- Tặng 1 trang nhân bản theo chiến dịch mới mỗi tháng</li>
-                            <li data-i18n="care.c2.f4">- Tổng hợp nguồn khách hàng hiệu quả cuối mỗi tháng</li>
+                        <ul data-pkg-field="features" class="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
+                            <% for (int f = 0; f < featsVi.size(); f++) { %>
+                            <li>- <%= PricingPackageService.escapeHtml(featsVi.get(f)) %></li>
+                            <% } %>
                         </ul>
                     </div>
                     <button type="button"
                             data-care-plan
-                            data-care-name-vi="Gói Đồng Hành"
-                            data-care-name-en="Care Growth"
-                            data-price-monthly-label="990.000đ/tháng"
-                            data-price-yearly-label="790.000đ/tháng"
-                            data-select-plan="Gói Đồng Hành"
+                            data-care-name-vi="<%= nameVi %>"
+                            data-care-name-en="<%= nameEn %>"
+                            data-price-monthly-label="<%= monthlyFormatted %>/tháng"
+                            data-price-yearly-label="<%= yearlyFormatted %>/tháng"
+                            data-select-plan="<%= nameVi %>"
                             data-i18n="care.btn"
-                            class="mt-8 w-full rounded-full bg-[#0C66E4] px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC]">
+                            class="mt-7 sm:mt-8 min-h-[48px] w-full rounded-full <%= isFeatured ? "bg-[#0C66E4] text-white hover:bg-[#0055CC]" : "border border-[#DFE1E6] bg-white text-[#172B4D] hover:border-[#0C66E4] hover:text-[#0C66E4]" %> px-5 py-3 text-sm font-semibold transition-colors duration-200">
                         Đăng ký gói này
                     </button>
                 </article>
-
-                <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white/95 p-8">
-                    <div>
-                        <h3 data-i18n="care.c3.name" class="text-lg font-bold text-[#172B4D]">Gói Tăng Trưởng</h3>
-                        <div class="mt-5 flex items-baseline gap-1">
-                            <span class="care-price-value text-3xl font-extrabold tracking-[-0.03em] text-[#172B4D]"
-                                  data-monthly="1990000"
-                                  data-yearly="1590000"
-                                  data-current-price="1990000">1.990.000đ</span>
-                            <span data-i18n="care.perMonth" class="text-sm font-medium text-[#44546F]">/tháng</span>
-                        </div>
-                        <p data-care-cycle-note data-i18n="care.monthlyNote" class="mt-1 text-xs text-[#44546F]">
-                            Đóng linh hoạt từng tháng
-                        </p>
-                        <ul class="mt-6 space-y-3 border-t border-[#DFE1E6] pt-5 text-sm text-[#172B4D]">
-                            <li data-i18n="care.c3.f1">- Phù hợp bên chạy ngân sách quảng cáo lớn quanh năm</li>
-                            <li data-i18n="care.c3.f2">- Làm mới giao diện theo từng mùa chiến dịch</li>
-                            <li data-i18n="care.c3.f3">- Thử nghiệm tiêu đề và nút đăng ký để tăng tỷ lệ chốt đơn</li>
-                            <li data-i18n="care.c3.f4">- Hỗ trợ ưu tiên trực tiếp 24/7 qua Zalo và Telegram</li>
-                        </ul>
-                    </div>
-                    <button type="button"
-                            data-care-plan
-                            data-care-name-vi="Gói Tăng Trưởng"
-                            data-care-name-en="Care Scale"
-                            data-price-monthly-label="1.990.000đ/tháng"
-                            data-price-yearly-label="1.590.000đ/tháng"
-                            data-select-plan="Gói Tăng Trưởng"
-                            data-i18n="care.btn"
-                            class="mt-8 w-full rounded-full border border-[#DFE1E6] bg-white px-5 py-3 text-sm font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
-                        Đăng ký gói này
-                    </button>
-                </article>
+                <% } %>
             </div>
         </div>
     </section>
 
-    <!-- Section 05: Clean Hairline FAQ (#F7F8F9) -->
-    <section id="faq" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-24 md:py-28">
-        <div class="mx-auto max-w-3xl px-6">
-            <div class="mb-10">
-                <p data-i18n="faq.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    05 - HỎI ĐÁP
+    <!-- Section 05: Candid Client Feedback (#F7F8F9) -->
+    <section id="client-feedback" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-28">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-9 sm:mb-12 max-w-3xl">
+                <p data-i18n="fb.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
+                    05 - KHÁCH HÀNG NHẮN GÌ
                 </p>
-                <h2 data-i18n="faq.title" class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
+                <h2 data-i18n="fb.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
+                    Chuyện thật sau khi lên trang, trích lại từ tin nhắn của khách.
+                </h2>
+                <p data-i18n="fb.subtitle" class="mt-3 text-[15px] leading-relaxed text-[#44546F] sm:text-base">
+                    Không có câu khen hoa mỹ hay số liệu phóng đại — chỉ là vài dòng trao đổi đời thường sau khi các anh chị nhận trang và bắt đầu chạy quảng cáo.
+                </p>
+            </div>
+
+            <div class="columns-1 gap-4 space-y-4 sm:gap-5 sm:space-y-5 md:columns-2 lg:columns-3">
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f1.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Qua Zalo · sau 10 ngày chạy Ads
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Growth</span>
+                    </div>
+                    <p data-i18n="fb.f1.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Hôm nay bên anh mới để ý, từ bữa đổi sang trang mới khách để lại số ít bị mấy số linh tinh hẳn. Mấy bạn lễ tân thích nhất cái vụ khách vừa điền là Zalo nổ liền, gọi lại luôn nên đỡ bị khách quên như hồi trước cứ cuối ngày mới xuất file.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9F2FF] text-xs font-bold text-[#0C66E4]">H</span>
+                        <div>
+                            <p data-i18n="fb.f1.name" class="text-sm font-bold text-[#172B4D]">Anh Hưng</p>
+                            <p data-i18n="fb.f1.role" class="text-xs text-[#44546F]">Phòng khám Nha khoa (Cầu Giấy)</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f2.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Gửi sau buổi nghiệm thu
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Start</span>
+                    </div>
+                    <p data-i18n="fb.f2.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Thật ra lúc đầu chị hơi ngại làm riêng vì sợ lâu với đắt hơn mấy bên kéo thả, mà chốt lại làm xong nhìn trên điện thoại ưng thật em ạ. Nhìn nó nhẹ nhàng đúng kiểu phòng tập của chị, không bị sến hay chữ nhảy loạn lên. Mấy chị khách vào đặt lịch thử khen trang dễ nhìn.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F8F9] border border-[#DFE1E6] text-xs font-bold text-[#172B4D]">T</span>
+                        <div>
+                            <p data-i18n="fb.f2.name" class="text-sm font-bold text-[#172B4D]">Chị Trang</p>
+                            <p data-i18n="fb.f2.role" class="text-xs text-[#44546F]">Tiệm Pilates (Tây Hồ)</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f3.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Nhóm Telegram · cuối tháng đầu
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Growth</span>
+                    </div>
+                    <p data-i18n="fb.f3.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Cái ghi nguồn chiến dịch ok phết ông ạ. Trước chạy 3 nhóm quảng cáo lẫn lộn chẳng biết khách gọi từ bài nào, giờ cứ ting tin nhắn Telegram là hiện luôn tên chiến dịch, tối về tắt mấy nhóm đốt tiền dễ hơn nhiều.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9F2FF] text-xs font-bold text-[#0C66E4]">K</span>
+                        <div>
+                            <p data-i18n="fb.f3.name" class="text-sm font-bold text-[#172B4D]">Minh Khôi</p>
+                            <p data-i18n="fb.f3.role" class="text-xs text-[#44546F]">Chạy Ads BĐS khu Đông</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f4.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Nhắn Zalo · tuần thứ 3
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Gói Đồng Hành</span>
+                    </div>
+                    <p data-i18n="fb.f4.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Em ơi nay chị muốn đổi lại chương trình ưu đãi tháng mới với thêm 2 tấm ảnh mới chụp, gửi qua đây em sửa giúp chị nhé. Công nhận có gói chăm sóc đỡ đau đầu hẳn, chị không rành máy tính nên cứ nhắn là có người xử lý liền trong buổi.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F8F9] border border-[#DFE1E6] text-xs font-bold text-[#172B4D]">D</span>
+                        <div>
+                            <p data-i18n="fb.f4.name" class="text-sm font-bold text-[#172B4D]">Chị Duyên</p>
+                            <p data-i18n="fb.f4.role" class="text-xs text-[#44546F]">Spa chăm sóc da (Quận 3)</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f5.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Sau đợt mở bán vé
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Start</span>
+                    </div>
+                    <p data-i18n="fb.f5.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Hôm trước mở bán vé sợ đông người bấm vào điện thoại load chậm, may mà chạy mượt từ đầu tới cuối. Form gọn nên tỷ lệ người điền hết cao hơn đợt trước mình tự kéo trang. Đợt sau làm khóa mới anh lại nhờ làm thêm 1 trang nữa nhé.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9F2FF] text-xs font-bold text-[#0C66E4]">Đ</span>
+                        <div>
+                            <p data-i18n="fb.f5.name" class="text-sm font-bold text-[#172B4D]">Anh Đức</p>
+                            <p data-i18n="fb.f5.role" class="text-xs text-[#44546F]">Workshop tài chính cá nhân</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="fb.f6.meta" class="rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-2.5 py-1 text-[11px] font-medium text-[#44546F]">
+                            Qua Zalo · sau 1 tháng
+                        </span>
+                        <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Signature</span>
+                    </div>
+                    <p data-i18n="fb.f6.quote" class="mt-4 text-sm leading-relaxed text-[#172B4D]">
+                        “Điểm chị đánh giá cao nhất là lúc góp ý sửa chữ sửa màu em làm kỹ, không bị khó chịu khi chị đổi đi đổi lại mấy chỗ tiêu đề. Giao diện nhìn đàng hoàng nên phụ huynh với học viên đi làm vào xem cũng tin tưởng hơn.”
+                    </p>
+                    <div class="mt-5 flex items-center gap-3 border-t border-[#DFE1E6] pt-4">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F8F9] border border-[#DFE1E6] text-xs font-bold text-[#172B4D]">L</span>
+                        <div>
+                            <p data-i18n="fb.f6.name" class="text-sm font-bold text-[#172B4D]">Chị Lan Anh</p>
+                            <p data-i18n="fb.f6.role" class="text-xs text-[#44546F]">Trung tâm IELTS người đi làm</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <p data-i18n="fb.footnote" class="mt-6 sm:mt-8 text-xs text-[#44546F]">
+                Trích lại từ tin nhắn Zalo và nhóm trao đổi dự án (đã xin phép khách hàng ẩn thông tin cá nhân).
+            </p>
+        </div>
+    </section>
+
+    <!-- Section 06: Clean Hairline FAQ (#FFFFFF) -->
+    <section id="faq" class="border-t border-[#DFE1E6] bg-[#FFFFFF] py-16 sm:py-24 md:py-28">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6">
+            <div class="mb-8 sm:mb-10">
+                <p data-i18n="faq.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
+                    06 - HỎI ĐÁP
+                </p>
+                <h2 data-i18n="faq.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Câu hỏi thường gặp khi thiết kế Landing Page.
                 </h2>
             </div>
@@ -1135,12 +1177,12 @@
                 <article data-faq-item>
                     <h3>
                         <button type="button" data-faq-btn aria-expanded="true"
-                                class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#172B4D]">
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
                             <span data-i18n="faq.q1">Thiết kế Landing Page tại landingstudio. khác gì với tự làm bằng công cụ kéo thả?</span>
                             <span data-faq-icon class="shrink-0 text-xl font-normal text-[#0C66E4] rotate-45 transition-transform duration-200">+</span>
                         </button>
                     </h3>
-                    <div data-faq-body class="pb-5 pr-8 text-sm leading-relaxed text-[#44546F]">
+                    <div data-faq-body class="pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
                         <p data-i18n="faq.a1">Giao diện được thiết kế riêng theo đúng nhận diện thương hiệu của bạn nên không bị trùng lặp. Ngoài ra trang được tích hợp sẵn bộ lọc số điện thoại ảo và hệ thống báo khách về Zalo, Telegram mà bạn không cần trả thêm tiền thuê nhiều ứng dụng rời rạc.</p>
                     </div>
                 </article>
@@ -1148,12 +1190,12 @@
                 <article data-faq-item>
                     <h3>
                         <button type="button" data-faq-btn aria-expanded="false"
-                                class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#172B4D]">
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
                             <span data-i18n="faq.q2">Tính năng lọc số ảo và báo khách về Zalo, Telegram hoạt động ra sao?</span>
                             <span data-faq-icon class="shrink-0 text-xl font-normal text-[#44546F] transition-transform duration-200">+</span>
                         </button>
                     </h3>
-                    <div data-faq-body class="hidden pb-5 pr-8 text-sm leading-relaxed text-[#44546F]">
+                    <div data-faq-body class="hidden pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
                         <p data-i18n="faq.a2">Khi khách bấm gửi, hệ thống kiểm tra đúng đầu số di động Việt Nam và chặn các lượt spam tự động. Đơn hợp lệ sẽ được lưu lại kèm tên chiến dịch quảng cáo và gửi tin nhắn ngay tới Zalo của bạn hoặc nhóm Telegram cho đội Sale gọi chốt.</p>
                     </div>
                 </article>
@@ -1161,12 +1203,12 @@
                 <article data-faq-item>
                     <h3>
                         <button type="button" data-faq-btn aria-expanded="false"
-                                class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#172B4D]">
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
                             <span data-i18n="faq.q3">Thời gian hoàn thành một Landing Page là bao lâu?</span>
                             <span data-faq-icon class="shrink-0 text-xl font-normal text-[#44546F] transition-transform duration-200">+</span>
                         </button>
                     </h3>
-                    <div data-faq-body class="hidden pb-5 pr-8 text-sm leading-relaxed text-[#44546F]">
+                    <div data-faq-body class="hidden pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
                         <p data-i18n="faq.a3">Tùy theo gói bạn chọn, thời gian thiết kế và kết nối hệ thống từ 3 đến 7 ngày làm việc kể từ lúc hai bên chốt thông điệp và hình ảnh sản phẩm.</p>
                     </div>
                 </article>
@@ -1174,12 +1216,12 @@
                 <article data-faq-item>
                     <h3>
                         <button type="button" data-faq-btn aria-expanded="false"
-                                class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#172B4D]">
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
                             <span data-i18n="faq.q4">Sau này tôi muốn thay chữ hay cập nhật khuyến mãi thì làm thế nào?</span>
                             <span data-faq-icon class="shrink-0 text-xl font-normal text-[#44546F] transition-transform duration-200">+</span>
                         </button>
                     </h3>
-                    <div data-faq-body class="hidden pb-5 pr-8 text-sm leading-relaxed text-[#44546F]">
+                    <div data-faq-body class="hidden pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
                         <p data-i18n="faq.a4">Bạn sẽ nhận hướng dẫn đầy đủ để tự thay đổi nội dung cơ bản, hoặc chỉ cần nhắn qua Zalo trong thời gian bảo hành hay gói chăm sóc để đội ngũ hỗ trợ cập nhật giúp bạn.</p>
                     </div>
                 </article>
@@ -1187,12 +1229,12 @@
                 <article data-faq-item>
                     <h3>
                         <button type="button" data-faq-btn aria-expanded="false"
-                                class="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#172B4D]">
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
                             <span data-i18n="faq.q5">Chi phí thiết kế trọn gói đã bao gồm gắn mã đo lường quảng cáo chưa?</span>
                             <span data-faq-icon class="shrink-0 text-xl font-normal text-[#44546F] transition-transform duration-200">+</span>
                         </button>
                     </h3>
-                    <div data-faq-body class="hidden pb-5 pr-8 text-sm leading-relaxed text-[#44546F]">
+                    <div data-faq-body class="hidden pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
                         <p data-i18n="faq.a5">Đã bao gồm đầy đủ. Chúng tôi hỗ trợ gắn mã theo dõi chuyển đổi cho Facebook, Google, TikTok và tối ưu các thẻ tiêu đề chuẩn SEO trước khi bàn giao.</p>
                     </div>
                 </article>
@@ -1200,27 +1242,27 @@
         </div>
     </section>
 
-    <!-- Section 06: Contact Split & Dashed Blueprint Form (#FFFFFF) -->
-    <section id="register-form" class="border-t border-[#DFE1E6] bg-[#FFFFFF] py-24 md:py-32">
-        <div class="mx-auto grid max-w-6xl items-start gap-12 px-6 lg:grid-cols-12">
+    <!-- Section 07: Contact Split & Dashed Blueprint Form (#F7F8F9) -->
+    <section id="register-form" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-32">
+        <div class="mx-auto grid max-w-6xl items-start gap-8 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12">
             <div class="lg:col-span-5">
                 <p data-i18n="form.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    06 - LIÊN HỆ
+                    07 - LIÊN HỆ
                 </p>
-                <h2 data-i18n="form.title" class="mt-3 text-3xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-4xl">
+                <h2 data-i18n="form.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Sẵn sàng cho một Landing Page xứng tầm thương hiệu của bạn?
                 </h2>
-                <p data-i18n="form.subtitle" class="mt-4 text-base leading-relaxed text-[#44546F]">
+                <p data-i18n="form.subtitle" class="mt-3 sm:mt-4 text-[15px] sm:text-base leading-relaxed text-[#44546F]">
                     Để lại số điện thoại, mình sẽ nhắn Zalo hoặc gọi trao đổi trực tiếp phương án thiết kế và báo khách phù hợp nhất cho bạn.
                 </p>
             </div>
 
             <div class="lg:col-span-7">
-                <div class="canvas-dashed-frame rounded-2xl bg-white p-7 sm:p-10">
+                <div class="canvas-dashed-frame rounded-2xl bg-white p-5 sm:p-8 md:p-10">
                     <form id="lead-capture-form"
                           data-endpoint="${pageContext.request.contextPath}/api/v1/leads"
                           data-theme="light"
-                          class="space-y-5"
+                          class="space-y-4 sm:space-y-5"
                           novalidate>
                         <div class="hidden" aria-hidden="true">
                             <label for="website_url">Website URL</label>
@@ -1231,20 +1273,20 @@
                             <label for="fullName" class="mb-2 block text-sm font-semibold text-[#172B4D]">
                                 <span data-i18n="form.nameLabel">Họ và tên</span> <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" id="fullName" name="fullName" required
+                            <input type="text" id="fullName" name="fullName" required autocomplete="name"
                                    data-i18n-placeholder="form.namePlaceholder"
                                    placeholder="Ví dụ: Nguyễn Văn An"
-                                   class="w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-sm text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15">
+                                   class="min-h-[48px] w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm">
                         </div>
 
                         <div>
                             <label for="phone" class="mb-2 block text-sm font-semibold text-[#172B4D]">
                                 <span data-i18n="form.phoneLabel">Số điện thoại</span> <span class="text-rose-500">*</span>
                             </label>
-                            <input type="tel" id="phone" name="phone" required
+                            <input type="tel" id="phone" name="phone" required inputmode="tel" autocomplete="tel"
                                    data-i18n-placeholder="form.phonePlaceholder"
                                    placeholder="Ví dụ: 0912345678"
-                                   class="w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-sm text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15">
+                                   class="min-h-[48px] w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base tabular-nums text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm">
                         </div>
 
                         <div>
@@ -1254,11 +1296,11 @@
                             <textarea id="note" name="note" rows="3"
                                       data-i18n-placeholder="form.notePlaceholder"
                                       placeholder="Ví dụ: Mình muốn thiết kế Landing Page chạy Ads cho nha khoa..."
-                                      class="w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-sm text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15"></textarea>
+                                      class="w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm"></textarea>
                         </div>
 
                         <button type="submit" id="submit-btn"
-                                class="flex w-full items-center justify-center rounded-full bg-[#0C66E4] px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC] disabled:cursor-not-allowed disabled:opacity-60">
+                                class="flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#0C66E4] px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC] disabled:cursor-not-allowed disabled:opacity-60">
                             <span id="submit-btn-text" data-i18n="form.submit">Gửi yêu cầu tư vấn</span>
                         </button>
 
@@ -1270,9 +1312,9 @@
     </section>
 </main>
 
-<!-- Minimalist Footer (#F7F8F9) -->
-<footer class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-10">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
+<!-- Minimalist Footer (#FFFFFF) -->
+<footer class="border-t border-[#DFE1E6] bg-[#FFFFFF] px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:gap-4 sm:text-left">
         <a href="${pageContext.request.contextPath}/" class="inline-flex items-baseline text-[18px] tracking-[-0.035em] select-none group">
             <span class="font-bold text-[#0C66E4] transition-colors duration-200 group-hover:text-[#0055CC]">landing</span>
             <span class="font-normal text-[#172B4D]">studio.</span>
@@ -1286,7 +1328,10 @@
     </div>
 </footer>
 
-<script src="${pageContext.request.contextPath}/assets/js/i18n.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/motion-core.js"></script>
+<script>
+    window.__LS_PACKAGES__ = <%= packagesJson %>;
+</script>
+<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261206-8"></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261206-8"></script>
 </body>
 </html>

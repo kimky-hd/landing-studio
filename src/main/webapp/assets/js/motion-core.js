@@ -7,11 +7,10 @@
         demoBar.classList.add("hidden");
     }
 
-    if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
-        return;
+    const hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
+    if (hasGsap) {
+        gsap.registerPlugin(ScrollTrigger);
     }
-
-    gsap.registerPlugin(ScrollTrigger);
 
     const prefersReducedMotion =
         window.matchMedia &&
@@ -42,7 +41,7 @@
         }
     });
 
-    if (!prefersReducedMotion && typeof Lenis !== "undefined") {
+    if (!prefersReducedMotion && typeof Lenis !== "undefined" && hasGsap) {
         const lenis = new Lenis({
             lerp: 0.09,
             smoothWheel: true
@@ -102,24 +101,137 @@
         });
     };
 
+    const A1_REFERENCES = [
+        {
+            id: "fruitful",
+            title: "Fruitful",
+            url: "https://www.fruitful.com/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/fruitful/derived/thumb-v2-desktop-full-att389giejl0mDjZi.webp",
+            tagVi: "Tài chính - Kể chuyện tối giản",
+            tagEn: "Finance - Minimal Scrollytelling"
+        },
+        {
+            id: "duyu-care",
+            title: "Duyu Care",
+            url: "https://duyucare.dops.agency/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/duyu-care/derived/thumb-v2-desktop-full-attIrxts7XQ7JnhLz.webp",
+            tagVi: "Sức khỏe - Typography thanh lịch",
+            tagEn: "Health - Editorial Typography"
+        },
+        {
+            id: "impasto",
+            title: "Impasto",
+            url: "https://www.impastofornoantico.com/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/impasto/derived/thumb-v2-desktop-full-att12u7zvFEck74J8.webp",
+            tagVi: "Ẩm thực - Chữ lớn và nhiếp ảnh",
+            tagEn: "Food - Bold Type and Photo"
+        },
+        {
+            id: "markee",
+            title: "Markee",
+            url: "https://markee.gallery/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/markee/derived/thumb-v2-desktop-full-atte3jZ71dBEQWc4X.webp",
+            tagVi: "Sáng tạo - Tương phản sắc nét",
+            tagEn: "Creative - High Contrast"
+        },
+        {
+            id: "eessoo",
+            title: "Eessoo",
+            url: "https://eessoo.co/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/eessoo/derived/thumb-v2-desktop-full-attSuAZEKF45ueAsr.webp",
+            tagVi: "Thương hiệu - Khoảng trắng thoáng",
+            tagEn: "Brand Studio - Airy Whitespace"
+        },
+        {
+            id: "creative-giants",
+            title: "Creative Giants",
+            url: "https://creativegiants.art/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/creative-giants/derived/thumb-v2-desktop-full-att39m96SXcR5kaBX.webp",
+            tagVi: "Nghệ thuật & Sự kiện - Nhịp chuyển động",
+            tagEn: "Art & Events - Expressive Flow"
+        },
+        {
+            id: "alleyway-designs",
+            title: "Alleyway Designs",
+            url: "https://alleywaydesigns.com/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/alleyway-designs/derived/thumb-v2-desktop-full-attsUy2GkHvGY8EFR.webp",
+            tagVi: "Thiết kế - Lưới bố cục tinh tế",
+            tagEn: "Design Studio - Crisp Grid"
+        },
+        {
+            id: "harvey",
+            title: "Harvey",
+            url: "https://www.harvey.ai/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/harvey/derived/thumb-v2-desktop-full-att85tOv6iH5if28R.webp",
+            tagVi: "Doanh nghiệp & AI - Chuẩn mực uy tín",
+            tagEn: "Enterprise & AI - Executive Trust"
+        },
+        {
+            id: "enerblock",
+            title: "Enerblock",
+            url: "https://enerblock.net/en/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/enerblock/derived/thumb-v2-desktop-full-att18w7PqKDGq0Zrr.webp",
+            tagVi: "Năng lượng - Trình bày hiện đại",
+            tagEn: "Clean Energy - Structured Layout"
+        },
+        {
+            id: "leandra-isler",
+            title: "Leandra Isler",
+            url: "https://www.leandra-isler.ch/en/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/leandra-isler/derived/thumb-v2-desktop-full-attnArUKLSKmhueEK.webp",
+            tagVi: "Thương hiệu cá nhân - Tạp chí tinh tế",
+            tagEn: "Personal Brand - Editorial Magazine"
+        },
+        {
+            id: "design-theory",
+            title: "Design Theory",
+            url: "https://www.designtheory.com.au/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/design-theory/derived/thumb-v2-desktop-full-att0OZjod3OcEPTMk.webp",
+            tagVi: "Kiến trúc & Nội thất - Nhịp cuộn chậm",
+            tagEn: "Interior Architecture - Calm Pacing"
+        },
+        {
+            id: "vast",
+            title: "Vast",
+            url: "https://www.vastspace.com/?ref=a1.gallery",
+            thumb: "https://img.a1.gallery/websites/vast/derived/thumb-v2-desktop-full-attEqen6rJ9wVICw8.webp",
+            tagVi: "Công nghệ cao - Hình ảnh chiều sâu",
+            tagEn: "Deep Tech - Immersive Visuals"
+        }
+    ];
+
     const initLiveDemoStage = () => {
         const stage = document.getElementById("live-demo-stage");
         const frame = document.getElementById("stage-frame");
         const iframe = document.getElementById("stage-iframe");
         const skeleton = document.getElementById("stage-skeleton");
-        const fullscreenLink = document.getElementById("stage-fullscreen-link");
-        const demoBtns = document.querySelectorAll("[data-stage-demo]");
-        const cardPreviewBtns = document.querySelectorAll("[data-load-stage-url]");
-        const a1Cards = document.querySelectorAll("[data-a1-card]");
+        const stageBtns = document.querySelectorAll("[data-stage-btn-idx]");
+        const pillRail = document.getElementById("stage-pill-rail");
+        const activeCountEl = document.getElementById("stage-active-count");
+        const activeTitleEl = document.getElementById("stage-active-title");
+        const activeTagEl = document.getElementById("stage-active-tag");
+        const marqueeTrack = document.getElementById("a1-marquee-track");
         const viewportBtns = document.querySelectorAll("[data-stage-viewport]");
 
         if (!stage || !frame || !iframe) {
             return;
         }
 
-        let activeSrc = iframe.getAttribute("src") || "";
+        let activeIndex = 0;
+        let activeSrc = iframe.getAttribute("src") || (A1_REFERENCES[0] ? A1_REFERENCES[0].url : "");
         let activeViewport = "desktop";
         let skeletonFallbackTimer = null;
+
+        const isEnglish = () =>
+            Boolean(window.landingStudioI18n && window.landingStudioI18n.getLanguage() === "en");
+
+        const getLocalizedTag = (item) => (isEnglish() ? item.tagEn : item.tagVi);
+
+        const formatCounter = (idx) => {
+            const num = String(idx + 1).padStart(2, "0");
+            const total = String(A1_REFERENCES.length).padStart(2, "0");
+            return num + " / " + total;
+        };
 
         const showSkeleton = () => {
             if (!skeleton) {
@@ -144,23 +256,166 @@
 
         iframe.addEventListener("load", hideSkeleton);
 
-        const updateDemoButtonStyles = (selectedUrl) => {
-            demoBtns.forEach((btn) => {
-                const isActive = btn.getAttribute("data-stage-url") === selectedUrl;
+        const buildCardElement = (item, idx, isClone) => {
+            const card = document.createElement("article");
+            card.setAttribute("data-a1-card-idx", String(idx));
+            card.className =
+                "flex w-[235px] sm:w-[255px] shrink-0 flex-col justify-between rounded-xl border border-[#DFE1E6] bg-white p-3.5 transition-colors duration-200 hover:border-[#0C66E4]";
+
+            const topWrap = document.createElement("div");
+
+            const thumbBtn = document.createElement("button");
+            thumbBtn.type = "button";
+            thumbBtn.setAttribute("data-load-stage-idx", String(idx));
+            thumbBtn.setAttribute("aria-label", item.title);
+            if (isClone) {
+                thumbBtn.tabIndex = -1;
+            }
+            thumbBtn.className =
+                "block aspect-[4/5] w-full overflow-hidden rounded-lg border border-[#DFE1E6] bg-[#F7F8F9] text-left cursor-pointer";
+
+            const img = document.createElement("img");
+            img.src = item.thumb;
+            img.alt = item.title + " - A1.Gallery";
+            img.loading = "lazy";
+            img.className = "h-full w-full object-cover object-top";
+            thumbBtn.appendChild(img);
+
+            const titleEl = document.createElement("h3");
+            titleEl.className = "mt-3.5 text-sm font-bold text-[#172B4D]";
+            titleEl.textContent = item.title;
+
+            const tagEl = document.createElement("p");
+            tagEl.setAttribute("data-a1-card-tag", String(idx));
+            tagEl.className = "mt-0.5 text-xs text-[#44546F]";
+            tagEl.textContent = getLocalizedTag(item);
+
+            topWrap.appendChild(thumbBtn);
+            topWrap.appendChild(titleEl);
+            topWrap.appendChild(tagEl);
+
+            const footerWrap = document.createElement("div");
+            footerWrap.className = "mt-3 border-t border-[#DFE1E6] pt-2.5";
+
+            const actionBtn = document.createElement("button");
+            actionBtn.type = "button";
+            actionBtn.setAttribute("data-load-stage-idx", String(idx));
+            actionBtn.setAttribute("data-a1-card-action", String(idx));
+            if (isClone) {
+                actionBtn.tabIndex = -1;
+            }
+            actionBtn.className =
+                "w-full text-left text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]";
+            actionBtn.textContent = t("a1.previewBtn", "Xem thử trong khung");
+
+            footerWrap.appendChild(actionBtn);
+            card.appendChild(topWrap);
+            card.appendChild(footerWrap);
+
+            return card;
+        };
+
+        const renderMarqueeCards = () => {
+            if (!marqueeTrack) {
+                return;
+            }
+            if (marqueeTrack.children.length === 0) {
+                [false, true].forEach((isClone) => {
+                    const group = document.createElement("div");
+                    group.className = "a1-marquee-group";
+                    if (isClone) {
+                        group.setAttribute("aria-hidden", "true");
+                    }
+                    A1_REFERENCES.forEach((item, idx) => {
+                        group.appendChild(buildCardElement(item, idx, isClone));
+                    });
+                    marqueeTrack.appendChild(group);
+                });
+            }
+
+            if (marqueeTrack.dataset.bound !== "true") {
+                marqueeTrack.dataset.bound = "true";
+                marqueeTrack.addEventListener("click", (event) => {
+                    const trigger = event.target.closest("[data-load-stage-idx]");
+                    if (!trigger) {
+                        return;
+                    }
+                    const idx = parseInt(trigger.getAttribute("data-load-stage-idx") || "-1", 10);
+                    if (idx >= 0 && idx < A1_REFERENCES.length) {
+                        selectStageIndex(idx, true);
+                    }
+                });
+            }
+        };
+
+        const syncActiveStageMetadata = () => {
+            const item = A1_REFERENCES[activeIndex];
+            if (!item) {
+                return;
+            }
+            if (activeCountEl) {
+                activeCountEl.textContent = formatCounter(activeIndex);
+            }
+            if (activeTitleEl) {
+                activeTitleEl.textContent = item.title;
+            }
+            if (activeTagEl) {
+                activeTagEl.textContent = getLocalizedTag(item);
+            }
+
+            stageBtns.forEach((btn) => {
+                const idx = parseInt(btn.getAttribute("data-stage-btn-idx") || "-1", 10);
+                const isActive = idx === activeIndex;
                 btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+                btn.classList.toggle("border-[#0C66E4]", isActive);
                 btn.classList.toggle("bg-[#0C66E4]", isActive);
                 btn.classList.toggle("text-white", isActive);
                 btn.classList.toggle("font-semibold", isActive);
+                btn.classList.toggle("border-[#DFE1E6]", !isActive);
+                btn.classList.toggle("bg-[#F7F8F9]", !isActive);
                 btn.classList.toggle("text-[#44546F]", !isActive);
                 btn.classList.toggle("font-medium", !isActive);
-                btn.classList.toggle("hover:text-[#172B4D]", !isActive);
+
+                if (isActive && pillRail && window.innerWidth < 768) {
+                    const targetLeft = btn.offsetLeft - (pillRail.clientWidth - btn.clientWidth) / 2;
+                    pillRail.scrollTo({
+                        left: Math.max(0, targetLeft),
+                        behavior: prefersReducedMotion ? "auto" : "smooth"
+                    });
+                }
             });
 
-            a1Cards.forEach((card) => {
-                const isActive = card.getAttribute("data-a1-card") === selectedUrl;
-                card.classList.toggle("border-[#0C66E4]", isActive);
-                card.classList.toggle("border-[#DFE1E6]", !isActive);
-            });
+            if (marqueeTrack) {
+                marqueeTrack.querySelectorAll("[data-a1-card-idx]").forEach((card) => {
+                    const idx = parseInt(card.getAttribute("data-a1-card-idx") || "-1", 10);
+                    const isActive = idx === activeIndex;
+                    card.classList.toggle("border-[#0C66E4]", isActive);
+                    card.classList.toggle("shadow-sm", isActive);
+                    card.classList.toggle("border-[#DFE1E6]", !isActive);
+                });
+
+                marqueeTrack.querySelectorAll("[data-a1-card-action]").forEach((btn) => {
+                    const idx = parseInt(btn.getAttribute("data-a1-card-action") || "-1", 10);
+                    const isActive = idx === activeIndex;
+                    btn.textContent = isActive
+                        ? t("a1.activeLabel", "Đang xem trong khung")
+                        : t("a1.previewBtn", "Xem thử trong khung");
+                    btn.classList.toggle("text-[#107E3E]", isActive);
+                    btn.classList.toggle("text-[#0C66E4]", !isActive);
+                });
+            }
+        };
+
+        const refreshMarqueeTranslations = () => {
+            if (marqueeTrack) {
+                marqueeTrack.querySelectorAll("[data-a1-card-tag]").forEach((el) => {
+                    const idx = parseInt(el.getAttribute("data-a1-card-tag") || "-1", 10);
+                    if (A1_REFERENCES[idx]) {
+                        el.textContent = getLocalizedTag(A1_REFERENCES[idx]);
+                    }
+                });
+            }
+            syncActiveStageMetadata();
         };
 
         const updateViewportButtonStyles = (mode) => {
@@ -184,7 +439,7 @@
                 frame.dataset.baseHeight = "844";
                 frame.classList.remove("max-w-5xl", "aspect-[16/10]", "rounded-lg", "border-[#DFE1E6]");
                 frame.classList.add(
-                    "max-w-[300px]",
+                    "max-w-[280px]",
                     "sm:max-w-[330px]",
                     "aspect-[390/844]",
                     "rounded-[34px]",
@@ -195,7 +450,7 @@
                 frame.dataset.baseWidth = "1440";
                 frame.dataset.baseHeight = "900";
                 frame.classList.remove(
-                    "max-w-[300px]",
+                    "max-w-[280px]",
                     "sm:max-w-[330px]",
                     "aspect-[390/844]",
                     "rounded-[34px]",
@@ -210,33 +465,35 @@
             }
         };
 
-        const selectStageUrl = (targetUrl, shouldScroll) => {
-            if (!targetUrl) {
+        const selectStageIndex = (idx, shouldScroll) => {
+            const item = A1_REFERENCES[idx];
+            if (!item) {
                 return;
             }
-            if (targetUrl !== activeSrc) {
-                activeSrc = targetUrl;
-                updateDemoButtonStyles(targetUrl);
+            activeIndex = idx;
+            if (item.url !== activeSrc) {
+                activeSrc = item.url;
                 showSkeleton();
-                iframe.setAttribute("src", targetUrl);
-                if (fullscreenLink) {
-                    fullscreenLink.setAttribute("href", targetUrl);
-                }
+                iframe.setAttribute("src", item.url);
             }
+            syncActiveStageMetadata();
             if (shouldScroll && window.lenis) {
                 window.lenis.scrollTo(stage, { offset: -96 });
             }
         };
 
-        demoBtns.forEach((btn) => {
-            btn.addEventListener("click", () => {
-                selectStageUrl(btn.getAttribute("data-stage-url"), false);
-            });
-        });
+        renderMarqueeCards();
+        if (window.innerWidth < 768) {
+            applyViewport("mobile");
+        }
+        syncActiveStageMetadata();
 
-        cardPreviewBtns.forEach((btn) => {
+        stageBtns.forEach((btn) => {
             btn.addEventListener("click", () => {
-                selectStageUrl(btn.getAttribute("data-load-stage-url"), true);
+                const idx = parseInt(btn.getAttribute("data-stage-btn-idx") || "-1", 10);
+                if (idx >= 0 && idx < A1_REFERENCES.length) {
+                    selectStageIndex(idx, false);
+                }
             });
         });
 
@@ -248,6 +505,8 @@
                 }
             });
         });
+
+        document.addEventListener("landingstudio:langchange", refreshMarqueeTranslations);
 
         if (iframe.contentDocument && iframe.contentDocument.readyState === "complete") {
             hideSkeleton();
@@ -302,7 +561,7 @@
                 const toVal = parseFloat(cycle === "yearly" ? el.dataset.yearly : el.dataset.monthly);
                 el.dataset.currentPrice = String(toVal);
 
-                if (prefersReducedMotion) {
+                if (prefersReducedMotion || !hasGsap) {
                     el.textContent = formatVnd(toVal);
                     return;
                 }
@@ -338,6 +597,97 @@
         updateCareButtons(currentCycle);
     };
 
+    const escapeDynamicHtml = (str) => {
+        return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    };
+
+    const formatPackagePrice = (amount, isEn) => {
+        const rounded = Math.round(Number(amount || 0));
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, isEn ? "," : ".") + "đ";
+    };
+
+    const initDynamicPackages = () => {
+        const pkgData = window.__LS_PACKAGES__;
+        if (!pkgData || (!Array.isArray(pkgData.design) && !Array.isArray(pkgData.care))) {
+            return;
+        }
+
+        const applyPackageLang = (lang) => {
+            const isEn = lang === "en";
+            const allLists = []
+                .concat(Array.isArray(pkgData.design) ? pkgData.design : [])
+                .concat(Array.isArray(pkgData.care) ? pkgData.care : []);
+
+            allLists.forEach((pkg) => {
+                const card = document.querySelector('[data-pkg-card-id="' + pkg.id + '"]');
+                if (!card) return;
+
+                const name = isEn ? (pkg.nameEn || pkg.nameVi || "") : (pkg.nameVi || "");
+                const badge = isEn ? (pkg.badgeEn || pkg.badgeVi || "") : (pkg.badgeVi || "");
+                const time = isEn ? (pkg.deliveryTimeEn || pkg.deliveryTimeVi || "") : (pkg.deliveryTimeVi || "");
+                const desc = isEn ? (pkg.descriptionEn || pkg.descriptionVi || "") : (pkg.descriptionVi || "");
+                const feats = isEn
+                    ? (Array.isArray(pkg.featuresEn) && pkg.featuresEn.length > 0 ? pkg.featuresEn : (pkg.featuresVi || []))
+                    : (pkg.featuresVi || []);
+
+                const nameEl = card.querySelector('[data-pkg-field="name"]');
+                if (nameEl) nameEl.textContent = name;
+
+                const badgeEl = card.querySelector('[data-pkg-field="badge"]');
+                if (badgeEl) badgeEl.textContent = badge;
+
+                const timeEl = card.querySelector('[data-pkg-field="time"]');
+                if (timeEl) timeEl.textContent = time;
+
+                const descEl = card.querySelector('[data-pkg-field="desc"]');
+                if (descEl) descEl.textContent = desc;
+
+                const featEl = card.querySelector('[data-pkg-field="features"]');
+                if (featEl && Array.isArray(feats)) {
+                    featEl.innerHTML = feats.map((f) => "<li>- " + escapeDynamicHtml(f) + "</li>").join("");
+                }
+
+                if (pkg.packageType === "DESIGN") {
+                    const priceText = formatPackagePrice(pkg.priceVnd, isEn);
+                    const priceEl = card.querySelector('[data-pkg-field="price"]');
+                    if (priceEl) priceEl.textContent = priceText;
+
+                    const btnEl = card.querySelector('[data-pkg-field="btn"]');
+                    if (btnEl) {
+                        btnEl.textContent = (isEn ? "Select " : "Chọn ") + name;
+                        btnEl.setAttribute("data-select-plan", name + " (" + priceText + ")");
+                    }
+                } else {
+                    const careBtn = card.querySelector("[data-care-plan]");
+                    if (careBtn) {
+                        const unit = isEn ? "/mo" : "/tháng";
+                        const monthlyLabel = formatPackagePrice(pkg.priceVnd, isEn) + unit;
+                        const yearlyLabel = formatPackagePrice(pkg.yearlyPriceVnd != null ? pkg.yearlyPriceVnd : pkg.priceVnd, isEn) + unit;
+                        careBtn.setAttribute("data-price-monthly-label", monthlyLabel);
+                        careBtn.setAttribute("data-price-yearly-label", yearlyLabel);
+                    }
+                }
+            });
+        };
+
+        document.addEventListener("landingstudio:langchange", (e) => {
+            const lang = (e && e.detail && e.detail.lang)
+                || (window.landingStudioI18n && window.landingStudioI18n.getLanguage())
+                || "vi";
+            applyPackageLang(lang);
+        });
+
+        const currentLang = (window.landingStudioI18n && window.landingStudioI18n.getLanguage()) || "vi";
+        if (currentLang === "en") {
+            applyPackageLang("en");
+        }
+    };
+
     const bindPlanSelection = () => {
         const noteInput = document.getElementById("note");
         const nameInput = document.getElementById("fullName");
@@ -348,19 +698,26 @@
             noteInput.value = presetNote;
         }
 
-        document.querySelectorAll("[data-select-plan]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const planName = btn.getAttribute("data-select-plan");
-                if (noteInput && planName) {
-                    noteInput.value = t("form.planPrefix", "Tôi muốn đăng ký tư vấn: ") + planName;
-                }
-                if (window.lenis) {
-                    window.lenis.scrollTo("#register-form");
-                }
-                if (nameInput) {
-                    setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
-                }
-            });
+        if (document.body.dataset.planDelegated === "true") {
+            return;
+        }
+        document.body.dataset.planDelegated = "true";
+
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-select-plan]");
+            if (!btn) {
+                return;
+            }
+            const planName = btn.getAttribute("data-select-plan");
+            if (noteInput && planName) {
+                noteInput.value = t("form.planPrefix", "Tôi muốn đăng ký tư vấn: ") + planName;
+            }
+            if (window.lenis) {
+                window.lenis.scrollTo("#register-form");
+            }
+            if (nameInput) {
+                setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+            }
         });
     };
 
@@ -544,7 +901,7 @@
             panels.forEach((panel, pIdx) => {
                 const isActive = pIdx === idx;
                 panel.classList.toggle("hidden", !isActive);
-                if (isActive && animate && !prefersReducedMotion) {
+                if (isActive && animate && !prefersReducedMotion && hasGsap) {
                     gsap.fromTo(
                         panel,
                         { y: 12, opacity: 0 },
@@ -567,16 +924,66 @@
         });
     };
 
+    const initMobileNav = () => {
+        const btn = document.getElementById("mobile-nav-btn");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        const iconOpen = document.getElementById("mobile-nav-icon-open");
+        const iconClose = document.getElementById("mobile-nav-icon-close");
+        if (!btn || !drawer) {
+            return;
+        }
+
+        const setOpen = (open) => {
+            drawer.classList.toggle("hidden", !open);
+            btn.setAttribute("aria-expanded", open ? "true" : "false");
+            if (iconOpen) iconOpen.classList.toggle("hidden", open);
+            if (iconClose) iconClose.classList.toggle("hidden", !open);
+        };
+
+        btn.addEventListener("click", () => {
+            const isCurrentlyOpen = !drawer.classList.contains("hidden");
+            setOpen(!isCurrentlyOpen);
+        });
+
+        drawer.querySelectorAll("[data-mobile-nav-target]").forEach((linkBtn) => {
+            linkBtn.addEventListener("click", () => {
+                const target = linkBtn.getAttribute("data-mobile-nav-target");
+                setOpen(false);
+                if (target && window.lenis) {
+                    window.lenis.scrollTo(target);
+                }
+            });
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !drawer.classList.contains("hidden")) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (drawer.classList.contains("hidden")) {
+                return;
+            }
+            if (!drawer.contains(event.target) && !btn.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+    };
+
     const initMotion = () => {
+        initMobileNav();
         initScaledIframes();
         initLiveDemoStage();
+        initDynamicPackages();
         initCareBillingToggle();
         bindPlanSelection();
         bindLeadForm();
         initFaqAccordion();
         initUspShowcase();
+        initHeroArtboard();
 
-        if (prefersReducedMotion) {
+        if (prefersReducedMotion || !hasGsap) {
             setFinalStatValues();
             return;
         }
@@ -700,201 +1107,8 @@
             });
         });
 
-        // Desktop-only choreographed Hero Canvas ("video-like" drag, dashed marquee & typing) + demo parallax
+        // Desktop-only parallax layers
         mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-            const cleanups = [];
-
-            const stage = document.getElementById("hero-canvas-stage");
-            const cursor1 = document.getElementById("actor-cursor-1");
-            const cursor2 = document.getElementById("actor-cursor-2");
-            const slot1 = document.getElementById("canvas-slot-1");
-            const slot2 = document.getElementById("canvas-slot-2");
-            const slot3 = document.getElementById("canvas-slot-3");
-            const card1 = document.getElementById("canvas-card-1");
-            const card2 = document.getElementById("canvas-card-2");
-            const card3 = document.getElementById("canvas-card-3");
-            const marquee1 = document.getElementById("canvas-marquee-1");
-            const marquee2 = document.getElementById("canvas-marquee-2");
-            const marquee3 = document.getElementById("canvas-marquee-3");
-            const arrow1 = document.getElementById("canvas-arrow-1");
-            const arrow2 = document.getElementById("canvas-arrow-2");
-            const typedTitle = document.getElementById("canvas-typed-title");
-            const typedCaret = document.getElementById("canvas-typed-caret");
-            const zaloPing = document.getElementById("canvas-zalo-ping");
-
-            if (stage && cursor1 && cursor2 && slot1 && slot2 && slot3 && card1 && card2 && card3) {
-                if (typedTitle) {
-                    typedTitle.dataset.fullText = typedTitle.textContent.trim();
-                }
-
-                const onLangChange = () => {
-                    if (typedTitle) {
-                        typedTitle.dataset.fullText = typedTitle.textContent.trim();
-                    }
-                };
-                document.addEventListener("landingstudio:langchange", onLangChange);
-                cleanups.push(() => document.removeEventListener("landingstudio:langchange", onLangChange));
-
-                const rel = (el, fx, fy, ox, oy) => {
-                    const s = stage.getBoundingClientRect();
-                    const r = el.getBoundingClientRect();
-                    return {
-                        x: r.left - s.left + r.width * fx + (ox || 0),
-                        y: r.top - s.top + r.height * fy + (oy || 0)
-                    };
-                };
-
-                const resetElements = () => {
-                    gsap.set(card1, { opacity: 0, scale: 0.94 });
-                    gsap.set(card2, { opacity: 0, x: 26, y: -22 });
-                    gsap.set(card3, { opacity: 0, scale: 0.95 });
-                    if (arrow1) gsap.set(arrow1, { opacity: 0, scaleX: 0.4, transformOrigin: "left center" });
-                    if (arrow2) gsap.set(arrow2, { opacity: 0, scaleX: 0.4, transformOrigin: "left center" });
-                    if (marquee1) gsap.set(marquee1, { width: "0%", height: "0%", opacity: 0 });
-                    if (marquee2) gsap.set(marquee2, { opacity: 0 });
-                    if (marquee3) gsap.set(marquee3, { width: "0%", height: "0%", opacity: 0 });
-                    if (zaloPing) gsap.set(zaloPing, { opacity: 0, scale: 0.6 });
-                    if (typedTitle) typedTitle.textContent = "";
-                    if (typedCaret) gsap.set(typedCaret, { opacity: 0 });
-                };
-
-                resetElements();
-
-                const typingState = { progress: 0 };
-                const tl = gsap.timeline({
-                    repeat: -1,
-                    repeatDelay: 2.4,
-                    delay: 0.5,
-                    onRepeat: () => {
-                        resetElements();
-                        tl.invalidate();
-                    }
-                });
-
-                // Scene 1: Cursor 1 moves to Slot 1 and drags a running dashed marquee box
-                tl.set(cursor1, {
-                    x: () => rel(slot1, 0.0, 0.0, -14, -18).x,
-                    y: () => rel(slot1, 0.0, 0.0, -14, -18).y,
-                    opacity: 0
-                })
-                .set(cursor2, {
-                    x: () => rel(slot3, 0.85, 0.95, 0, 14).x,
-                    y: () => rel(slot3, 0.85, 0.95, 0, 14).y,
-                    opacity: 0
-                })
-                .to(cursor1, { opacity: 1, duration: 0.3, ease: "power2.out" })
-                .to(cursor1, {
-                    x: () => rel(slot1, 0.04, 0.06).x,
-                    y: () => rel(slot1, 0.04, 0.06).y,
-                    duration: 0.45,
-                    ease: "power2.inOut"
-                })
-                .set(marquee1, { opacity: 1 })
-                .to(cursor1, {
-                    x: () => rel(slot1, 0.96, 0.94).x,
-                    y: () => rel(slot1, 0.96, 0.94).y,
-                    duration: 0.75,
-                    ease: "power2.inOut"
-                }, "drag1")
-                .to(marquee1, {
-                    width: "100%",
-                    height: "100%",
-                    duration: 0.75,
-                    ease: "power2.inOut"
-                }, "drag1")
-                .to(card1, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" })
-                .to(marquee1, { opacity: 0, duration: 0.25 }, "-=0.1")
-
-                // Scene 2: Arrow 1 draws in, Cursor 1 drags Card 2 into Slot 2 & types heading
-                .to(arrow1, { opacity: 1, scaleX: 1, duration: 0.35, ease: "power2.out" }, "-=0.1")
-                .to(cursor1, {
-                    x: () => rel(slot2, 0.5, 0.2, 26, -22).x,
-                    y: () => rel(slot2, 0.5, 0.2, 26, -22).y,
-                    duration: 0.5,
-                    ease: "power2.inOut"
-                })
-                .to([card2, marquee2], { opacity: 1, duration: 0.25 })
-                .to(cursor1, {
-                    x: () => rel(slot2, 0.5, 0.2).x,
-                    y: () => rel(slot2, 0.5, 0.2).y,
-                    duration: 0.65,
-                    ease: "power3.out"
-                }, "drag2")
-                .to(card2, {
-                    x: 0,
-                    y: 0,
-                    duration: 0.65,
-                    ease: "power3.out"
-                }, "drag2")
-                .to(marquee2, { opacity: 0, duration: 0.25 })
-                .set(typedCaret, { opacity: 1 })
-                .fromTo(typingState, { progress: 0 }, {
-                    progress: 1,
-                    duration: 0.85,
-                    ease: "none",
-                    onUpdate: () => {
-                        if (!typedTitle) return;
-                        const full = typedTitle.dataset.fullText || "";
-                        const count = Math.round(typingState.progress * full.length);
-                        typedTitle.textContent = full.slice(0, count);
-                    }
-                })
-                .to(typedCaret, { opacity: 0, duration: 0.2 })
-                .to(cursor1, {
-                    x: () => rel(slot1, 0.1, 1.0, 0, 12).x,
-                    y: () => rel(slot1, 0.1, 1.0, 0, 12).y,
-                    duration: 0.45,
-                    ease: "power2.out"
-                })
-
-                // Scene 3: Cursor 2 drags running dashed box around Slot 3 & triggers Zalo +1
-                .to(arrow2, { opacity: 1, scaleX: 1, duration: 0.35, ease: "power2.out" }, "-=0.25")
-                .to(cursor2, {
-                    opacity: 1,
-                    x: () => rel(slot3, 0.04, 0.06).x,
-                    y: () => rel(slot3, 0.04, 0.06).y,
-                    duration: 0.5,
-                    ease: "power2.inOut"
-                })
-                .set(marquee3, { opacity: 1 })
-                .to(cursor2, {
-                    x: () => rel(slot3, 0.96, 0.94).x,
-                    y: () => rel(slot3, 0.96, 0.94).y,
-                    duration: 0.75,
-                    ease: "power2.inOut"
-                }, "drag3")
-                .to(marquee3, {
-                    width: "100%",
-                    height: "100%",
-                    duration: 0.75,
-                    ease: "power2.inOut"
-                }, "drag3")
-                .to(card3, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" })
-                .to(zaloPing, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, "-=0.2")
-                .to(marquee3, { opacity: 0, duration: 0.25 })
-                .to(cursor2, {
-                    x: () => rel(slot3, 0.78, 1.0, 0, 12).x,
-                    y: () => rel(slot3, 0.78, 1.0, 0, 12).y,
-                    duration: 0.45,
-                    ease: "power2.out"
-                });
-
-                cleanups.push(() => {
-                    tl.kill();
-                    gsap.set([card1, card2, card3], { clearProps: "all", opacity: 1 });
-                    if (arrow1) gsap.set(arrow1, { clearProps: "all", opacity: 1 });
-                    if (arrow2) gsap.set(arrow2, { clearProps: "all", opacity: 1 });
-                    if (marquee1) gsap.set(marquee1, { opacity: 0 });
-                    if (marquee2) gsap.set(marquee2, { opacity: 0 });
-                    if (marquee3) gsap.set(marquee3, { opacity: 0 });
-                    if (zaloPing) gsap.set(zaloPing, { clearProps: "all", opacity: 1 });
-                    if (typedTitle && typedTitle.dataset.fullText) {
-                        typedTitle.textContent = typedTitle.dataset.fullText;
-                    }
-                    if (typedCaret) gsap.set(typedCaret, { opacity: 0 });
-                });
-            }
-
             gsap.utils.toArray(".parallax-layer").forEach((layer) => {
                 const speed = parseFloat(layer.dataset.speed || "-15");
                 gsap.to(layer, {
@@ -909,9 +1123,191 @@
                 });
             });
 
-            return () => cleanups.forEach((fn) => fn());
+            return () => {};
         });
     };
+
+    function initHeroArtboard() {
+        const artboard = document.getElementById("hero-artboard");
+        const nodes = [
+            document.getElementById("node-1"),
+            document.getElementById("node-2"),
+            document.getElementById("node-3")
+        ];
+        const wire12 = document.getElementById("wire-1-2");
+        const wire23 = document.getElementById("wire-2-3");
+        const guideH = document.getElementById("guide-h");
+        const guideV = document.getElementById("guide-v");
+        const resetBtn = document.getElementById("reset-board");
+
+        if (!artboard || nodes.some((n) => !n) || !wire12 || !wire23) {
+            return;
+        }
+
+        const placeNode = (el, x, y) => {
+            el.style.left = Math.round(x) + "px";
+            el.style.top = Math.round(y) + "px";
+        };
+
+        const connectBoxes = (pathEl, fromEl, toEl) => {
+            const x1 = fromEl.offsetLeft + fromEl.offsetWidth;
+            const y1 = fromEl.offsetTop + fromEl.offsetHeight / 2;
+            const x2 = toEl.offsetLeft;
+            const y2 = toEl.offsetTop + toEl.offsetHeight / 2;
+
+            if (x2 - x1 < 18) {
+                const cx1 = fromEl.offsetLeft + fromEl.offsetWidth / 2;
+                const cy1 = fromEl.offsetTop + fromEl.offsetHeight;
+                const cx2 = toEl.offsetLeft + toEl.offsetWidth / 2;
+                const cy2 = toEl.offsetTop;
+                const midY = (cy1 + cy2) / 2;
+                pathEl.setAttribute("d", `M ${cx1} ${cy1} C ${cx1} ${midY}, ${cx2} ${midY}, ${cx2} ${cy2 - 4}`);
+            } else {
+                const dx = Math.max(24, (x2 - x1) * 0.45);
+                pathEl.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 4} ${y2}`);
+            }
+        };
+
+        const updateWires = () => {
+            connectBoxes(wire12, nodes[0], nodes[1]);
+            connectBoxes(wire23, nodes[1], nodes[2]);
+        };
+
+        const layoutDefaultNodes = () => {
+            const bw = artboard.clientWidth;
+            const bh = artboard.clientHeight;
+            if (bw <= 0 || bh <= 0) {
+                return;
+            }
+            if (bw < 620) {
+                placeNode(nodes[0], 12, 42);
+                placeNode(nodes[1], Math.max(12, (bw - nodes[1].offsetWidth) / 2), 134);
+                placeNode(nodes[2], Math.max(12, bw - nodes[2].offsetWidth - 12), 228);
+            } else {
+                const gap = Math.min(56, Math.max(16, (bw - nodes[0].offsetWidth - nodes[1].offsetWidth - nodes[2].offsetWidth) / 4));
+                const totalW = nodes[0].offsetWidth + nodes[1].offsetWidth + nodes[2].offsetWidth + gap * 2;
+                const startX = (bw - totalW) / 2;
+                const centerY = (bh - nodes[0].offsetHeight) / 2 + 10;
+
+                placeNode(nodes[0], startX, centerY);
+                placeNode(nodes[1], startX + nodes[0].offsetWidth + gap, centerY - 6);
+                placeNode(nodes[2], startX + nodes[0].offsetWidth + nodes[1].offsetWidth + gap * 2, centerY);
+            }
+            updateWires();
+        };
+
+        const selectNode = (target) => {
+            nodes.forEach((n) => {
+                const isTarget = n === target;
+                n.classList.toggle("is-selected", isTarget);
+                n.classList.toggle("bg-blue-50/45", isTarget);
+                n.classList.toggle("bg-white", !isTarget);
+            });
+        };
+
+        let activeDrag = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        nodes.forEach((node) => {
+            node.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                selectNode(node);
+                activeDrag = node;
+                node.classList.add("is-dragging");
+                try {
+                    node.setPointerCapture(e.pointerId);
+                } catch (err) {
+                    // Ignore capture errors on synthetic pointer events
+                }
+                const boardRect = artboard.getBoundingClientRect();
+                dragOffsetX = e.clientX - boardRect.left - node.offsetLeft;
+                dragOffsetY = e.clientY - boardRect.top - node.offsetTop;
+            });
+
+            node.addEventListener("pointermove", (e) => {
+                if (activeDrag !== node) return;
+
+                const boardRect = artboard.getBoundingClientRect();
+                const pad = 10;
+                let nx = e.clientX - boardRect.left - dragOffsetX;
+                let ny = e.clientY - boardRect.top - dragOffsetY;
+
+                nx = Math.max(pad, Math.min(artboard.clientWidth - node.offsetWidth - pad, nx));
+                ny = Math.max(38, Math.min(artboard.clientHeight - node.offsetHeight - pad, ny));
+
+                let snappedH = false;
+                let snappedV = false;
+                const myCenterY = ny + node.offsetHeight / 2;
+                const myCenterX = nx + node.offsetWidth / 2;
+
+                nodes.forEach((other) => {
+                    if (other === node) return;
+                    const oCenterY = other.offsetTop + other.offsetHeight / 2;
+                    const oCenterX = other.offsetLeft + other.offsetWidth / 2;
+
+                    if (Math.abs(myCenterY - oCenterY) < 7) {
+                        ny = oCenterY - node.offsetHeight / 2;
+                        if (guideH) guideH.style.top = oCenterY + "px";
+                        snappedH = true;
+                    }
+                    if (Math.abs(myCenterX - oCenterX) < 7) {
+                        nx = oCenterX - node.offsetWidth / 2;
+                        if (guideV) guideV.style.left = oCenterX + "px";
+                        snappedV = true;
+                    }
+                });
+
+                if (guideH) guideH.classList.toggle("visible", snappedH);
+                if (guideV) guideV.classList.toggle("visible", snappedV);
+
+                placeNode(node, nx, ny);
+                updateWires();
+            });
+
+            const endDrag = () => {
+                if (activeDrag !== node) return;
+                node.classList.remove("is-dragging");
+                activeDrag = null;
+                if (guideH) guideH.classList.remove("visible");
+                if (guideV) guideV.classList.remove("visible");
+            };
+
+            node.addEventListener("pointerup", endDrag);
+            node.addEventListener("pointercancel", endDrag);
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+                nodes.forEach((n) => {
+                    n.style.transition = "left 0.45s cubic-bezier(0.16,1,0.3,1), top 0.45s cubic-bezier(0.16,1,0.3,1)";
+                });
+                layoutDefaultNodes();
+                selectNode(nodes[1]);
+                const start = performance.now();
+                const tick = (now) => {
+                    updateWires();
+                    if (now - start < 480) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        nodes.forEach((n) => {
+                            n.style.transition = "";
+                        });
+                    }
+                };
+                requestAnimationFrame(tick);
+            });
+        }
+
+        layoutDefaultNodes();
+        window.addEventListener("resize", layoutDefaultNodes, { passive: true });
+        document.addEventListener("landingstudio:langchange", () => {
+            requestAnimationFrame(updateWires);
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(layoutDefaultNodes);
+        }
+    }
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initMotion);
