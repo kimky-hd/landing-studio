@@ -790,15 +790,21 @@
             event.preventDefault();
 
             const params = new URLSearchParams(window.location.search);
+            const trackerAttr = (window.LandingStudioTracker && typeof window.LandingStudioTracker.getAttribution === "function")
+                ? window.LandingStudioTracker.getAttribution()
+                : null;
             const payload = {
                 website_url: (document.getElementById("website_url") || {}).value || "",
                 fullName: ((document.getElementById("fullName") || {}).value || "").trim(),
                 phone: ((document.getElementById("phone") || {}).value || "").trim(),
                 note: ((document.getElementById("note") || {}).value || "").trim(),
-                utm_source: params.get("utm_source") || "",
-                utm_medium: params.get("utm_medium") || "",
-                utm_campaign: params.get("utm_campaign") || "",
-                page_url: window.location.href
+                utm_source: params.get("utm_source") || (trackerAttr && trackerAttr.lastUtm && trackerAttr.lastUtm.utmSource) || "",
+                utm_medium: params.get("utm_medium") || (trackerAttr && trackerAttr.lastUtm && trackerAttr.lastUtm.utmMedium) || "",
+                utm_campaign: params.get("utm_campaign") || (trackerAttr && trackerAttr.lastUtm && trackerAttr.lastUtm.utmCampaign) || "",
+                page_url: window.location.href,
+                sessionId: trackerAttr ? trackerAttr.sessionId : null,
+                visitorId: trackerAttr ? trackerAttr.visitorId : null,
+                journey: trackerAttr
             };
 
             setLoading(true);
@@ -807,11 +813,12 @@
             }
 
             try {
+                const clientKey = (form.dataset.clientKey || "").trim() || "sk_live_3bbf22e8c9cee5645bc466c5";
                 const response = await fetch(endpoint, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-Client-Key": "sk_live_demo_2026_local"
+                        "X-Client-Key": clientKey
                     },
                     body: JSON.stringify(payload)
                 });

@@ -45,6 +45,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261206-10">
+    <script src="${pageContext.request.contextPath}/assets/js/ls-tracker.js?v=20261207" data-api-key="sk_live_3bbf22e8c9cee5645bc466c5" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -1327,6 +1328,7 @@
                 <div class="canvas-dashed-frame rounded-2xl bg-white p-5 sm:p-8 md:p-10">
                     <form id="lead-capture-form"
                           data-endpoint="${pageContext.request.contextPath}/api/v1/leads"
+                          data-client-key="sk_live_3bbf22e8c9cee5645bc466c5"
                           data-theme="light"
                           class="space-y-4 sm:space-y-5"
                           novalidate>
@@ -1398,6 +1400,6 @@
     window.__LS_PACKAGES__ = <%= packagesJson %>;
 </script>
 <script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261206-12"></script>
-<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261206-12"></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261207"></script>
 </body>
 </html>
