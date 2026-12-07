@@ -1,9 +1,13 @@
 package com.studio.gateway.servlet;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 import com.studio.gateway.config.DBContext;
+import com.studio.gateway.service.RealtimeEventBus;
 import com.studio.gateway.service.TelegramService;
 import com.studio.gateway.service.ZaloNotificationService;
 import jakarta.servlet.annotation.WebServlet;
@@ -41,9 +45,9 @@ public class LeadCaptureServlet extends HttpServlet {
                     + "FROM Clients WHERE api_key = ? AND is_active = 1 LIMIT 1";
 
     private static final String INSERT_LEAD_SQL =
-            "INSERT INTO Leads "
-                    + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            "INSERT INTO leads "
+                    + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address, session_id, visitor_id, journey_json) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -102,6 +106,24 @@ public class LeadCaptureServlet extends HttpServlet {
         String utmCampaign = trimToNull(leadRequest.utmCampaign);
         String pageUrl = trimToNull(leadRequest.pageUrl);
         String ipAddress = resolveClientIp(req);
+        String sessionId = truncate(trimToNull(leadRequest.sessionId), 64);
+        String visitorId = truncate(trimToNull(leadRequest.visitorId), 64);
+        JsonObject journeyObj = extractJourneyObject(leadRequest.journey);
+        String journeyJson = serializeJourney(journeyObj);
+
+        if (journeyObj != null) {
+            JsonObject utmFallback = getObject(journeyObj, "lastUtm");
+            if (utmFallback == null) {
+                utmFallback = getObject(journeyObj, "firstUtm");
+            }
+            if (utmFallback != null) {
+                if (utmSource == null) utmSource = trimToNull(getJsonString(utmFallback, "utmSource"));
+                if (utmMedium == null) utmMedium = trimToNull(getJsonString(utmFallback, "utmMedium"));
+                if (utmCampaign == null) utmCampaign = trimToNull(getJsonString(utmFallback, "utmCampaign"));
+            }
+            if (sessionId == null) sessionId = truncate(trimToNull(getJsonString(journeyObj, "sessionId")), 64);
+            if (visitorId == null) visitorId = truncate(trimToNull(getJsonString(journeyObj, "visitorId")), 64);
+        }
 
         try (Connection conn = DBContext.getConnection()) {
             ClientInfo client = findActiveClient(conn, apiKey);
@@ -121,9 +143,22 @@ public class LeadCaptureServlet extends HttpServlet {
                     utmMedium,
                     utmCampaign,
                     pageUrl,
-                    ipAddress
+                    ipAddress,
+                    sessionId,
+                    visitorId,
+                    journeyJson
+            );
+            markSessionHasLead(conn, client.clientId, sessionId);
+            RealtimeEventBus.getInstance().publishLead(
+                    client.clientId,
+                    client.clientName,
+                    fullName,
+                    normalizedPhone,
+                    utmSource,
+                    note
             );
 
+            String journeySummary = buildJourneySummaryText(journeyObj);
             String alertHtml = buildTelegramAlertHtml(
                     client.clientName,
                     fullName,
@@ -134,7 +169,8 @@ public class LeadCaptureServlet extends HttpServlet {
                     utmMedium,
                     utmCampaign,
                     pageUrl,
-                    ipAddress
+                    ipAddress,
+                    journeySummary
             );
             TelegramService.sendLeadAlertAsync(client.telegramBotToken, client.telegramChatId, alertHtml);
 
@@ -211,7 +247,10 @@ public class LeadCaptureServlet extends HttpServlet {
             String utmMedium,
             String utmCampaign,
             String pageUrl,
-            String ipAddress
+            String ipAddress,
+            String sessionId,
+            String visitorId,
+            String journeyJson
     ) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(INSERT_LEAD_SQL)) {
             ps.setInt(1, clientId);
@@ -224,6 +263,25 @@ public class LeadCaptureServlet extends HttpServlet {
             ps.setString(8, utmCampaign);
             ps.setString(9, pageUrl);
             ps.setString(10, ipAddress);
+            ps.setString(11, sessionId);
+            ps.setString(12, visitorId);
+            ps.setString(13, journeyJson);
+            ps.executeUpdate();
+        }
+    }
+
+    public static void markSessionHasLead(Connection conn, int clientId, String sessionId) throws SQLException {
+        if (sessionId == null || sessionId.isBlank()) {
+            return;
+        }
+        String sql = """
+                UPDATE page_sessions
+                SET has_lead = 1, is_engaged = 1, last_seen_at = CURRENT_TIMESTAMP
+                WHERE session_id = ? AND client_id = ?
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, sessionId);
+            ps.setInt(2, clientId);
             ps.executeUpdate();
         }
     }
@@ -238,7 +296,8 @@ public class LeadCaptureServlet extends HttpServlet {
             String utmMedium,
             String utmCampaign,
             String pageUrl,
-            String ipAddress
+            String ipAddress,
+            String journeySummary
     ) {
         StringBuilder sb = new StringBuilder();
         sb.append("<b>Lead mới từ ").append(TelegramService.escapeHtml(defaultText(clientName, "Landing Studio"))).append("</b>\n");
@@ -258,6 +317,9 @@ public class LeadCaptureServlet extends HttpServlet {
                     .append(" / ")
                     .append(TelegramService.escapeHtml(defaultText(utmCampaign, "-")))
                     .append('\n');
+        }
+        if (journeySummary != null) {
+            sb.append("• <b>Hành vi trang:</b> ").append(TelegramService.escapeHtml(journeySummary)).append('\n');
         }
         if (pageUrl != null) {
             sb.append("• <b>URL:</b> ").append(TelegramService.escapeHtml(pageUrl)).append('\n');
@@ -312,6 +374,83 @@ public class LeadCaptureServlet extends HttpServlet {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private static JsonObject extractJourneyObject(JsonElement el) {
+        if (el != null && el.isJsonObject()) {
+            return el.getAsJsonObject();
+        }
+        return null;
+    }
+
+    private static String serializeJourney(JsonObject journeyObj) {
+        if (journeyObj == null) {
+            return null;
+        }
+        String raw = GSON.toJson(journeyObj);
+        return raw.length() <= 4000 ? raw : raw.substring(0, 4000);
+    }
+
+    private static JsonObject getObject(JsonObject obj, String key) {
+        if (obj == null || !obj.has(key)) return null;
+        JsonElement el = obj.get(key);
+        return (el != null && el.isJsonObject()) ? el.getAsJsonObject() : null;
+    }
+
+    private static String getJsonString(JsonObject obj, String key) {
+        if (obj == null || !obj.has(key)) return null;
+        JsonElement el = obj.get(key);
+        return (el != null && el.isJsonPrimitive()) ? el.getAsString() : null;
+    }
+
+    private static int getJsonInt(JsonObject obj, String key, int fallback) {
+        if (obj == null || !obj.has(key)) return fallback;
+        JsonElement el = obj.get(key);
+        if (el != null && el.isJsonPrimitive()) {
+            try {
+                return el.getAsInt();
+            } catch (RuntimeException ignored) {
+                return fallback;
+            }
+        }
+        return fallback;
+    }
+
+    private static String buildJourneySummaryText(JsonObject journey) {
+        if (journey == null) {
+            return null;
+        }
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        int visits = getJsonInt(journey, "visitCount", 0);
+        if (visits > 0) {
+            parts.add("Lần ghé #" + visits);
+        }
+        int engaged = getJsonInt(journey, "engagedSeconds", 0);
+        if (engaged > 0) {
+            parts.add(engaged >= 60 ? ("Đọc " + (engaged / 60) + "p" + (engaged % 60) + "s") : ("Đọc " + engaged + "s"));
+        }
+        int scroll = getJsonInt(journey, "maxScrollPct", 0);
+        if (scroll > 0) {
+            parts.add("Cuộn " + scroll + "%");
+        }
+        if (journey.has("sectionsViewed") && journey.get("sectionsViewed").isJsonArray()) {
+            JsonArray arr = journey.getAsJsonArray("sectionsViewed");
+            java.util.List<String> secs = new java.util.ArrayList<>();
+            for (int i = 0; i < Math.min(arr.size(), 4); i++) {
+                if (arr.get(i).isJsonPrimitive()) {
+                    secs.add(arr.get(i).getAsString());
+                }
+            }
+            if (!secs.isEmpty()) {
+                parts.add("Xem: " + String.join(", ", secs));
+            }
+        }
+        return parts.isEmpty() ? null : String.join(" • ", parts);
+    }
+
+    private static String truncate(String value, int maxLen) {
+        if (value == null) return null;
+        return value.length() <= maxLen ? value : value.substring(0, maxLen);
+    }
+
     private static String defaultText(String value, String fallback) {
         return value != null ? value : fallback;
     }
@@ -331,6 +470,9 @@ public class LeadCaptureServlet extends HttpServlet {
         String utmCampaign;
         @SerializedName("page_url")
         String pageUrl;
+        String sessionId;
+        String visitorId;
+        JsonElement journey;
     }
 
     private static final class ClientInfo {
