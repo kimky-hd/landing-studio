@@ -22,29 +22,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>landingstudio. - Thiết Kế Landing Page Độc Bản, Lọc Số Ảo &amp; Báo Zalo Telegram</title>
-    <meta name="description" content="Dịch vụ thiết kế Landing Page độc bản không dùng mẫu kéo thả rập khuôn. Tích hợp sẵn lọc số điện thoại ảo, ghi nhận nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.">
-    <meta name="keywords" content="thiết kế landing page theo yêu cầu, thiết kế landing page độc bản, landing page chạy quảng cáo, lọc số điện thoại ảo, báo lead zalo telegram">
+    <title>landingstudio. - Thiết Kế Landing Page Làm Riêng, Lọc Số Ảo &amp; Báo Zalo Telegram</title>
+    <meta name="description" content="Hiểu rõ Landing Page là gì, 3 loại trang phổ biến và dịch vụ thiết kế Landing Page làm riêng theo từng ngành. Tích hợp sẵn lọc số ảo và báo khách mới ngay về Zalo, Telegram.">
+    <meta name="keywords" content="landing page là gì, 3 loại landing page, thiết kế landing page làm riêng, landing page chạy quảng cáo, lọc số điện thoại ảo, báo lead zalo telegram">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="${pageContext.request.scheme}://${pageContext.request.serverName}${pageContext.request.contextPath}/">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
-    <meta property="og:title" content="landingstudio. - Thiết Kế Landing Page Độc Bản, Lọc Số Ảo &amp; Báo Zalo Telegram">
-    <meta property="og:description" content="Thiết kế Landing Page riêng theo thương hiệu, lọc sẵn số điện thoại ảo, ghi nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.">
+    <meta property="og:title" content="landingstudio. - Thiết Kế Landing Page Làm Riêng, Lọc Số Ảo &amp; Báo Zalo Telegram">
+    <meta property="og:description" content="Hiểu rõ Landing Page là gì, 3 loại trang phổ biến và dịch vụ thiết kế Landing Page làm riêng theo từng ngành. Tích hợp sẵn lọc số ảo và báo khách mới ngay về Zalo, Telegram.">
     <meta property="og:url" content="${pageContext.request.scheme}://${pageContext.request.serverName}${pageContext.request.contextPath}/">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="landingstudio. - Thiết Kế Landing Page Độc Bản &amp; Báo Khách Zalo Telegram">
-    <meta name="twitter:description" content="Giao diện thiết kế riêng không trùng lặp, lọc sẵn số ảo và tự động báo khách về Zalo, Telegram.">
+    <meta name="twitter:title" content="landingstudio. - Thiết Kế Landing Page Làm Riêng &amp; Báo Khách Zalo Telegram">
+    <meta name="twitter:description" content="Giao diện làm riêng theo từng ngành, lọc sẵn số ảo và tự động báo khách về Zalo, Telegram.">
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFFFF' stroke='%23DFE1E6' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans,Inter,sans-serif' font-size='28' letter-spacing='-1'%3E%3Ctspan font-weight='700' fill='%230C66E4'%3El%3C/tspan%3E%3Ctspan font-weight='400' fill='%23172B4D'%3Es.%3C/tspan%3E%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261206-10">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261223">
     <script src="${pageContext.request.contextPath}/assets/js/ls-tracker.js?v=20261207" data-api-key="sk_live_3bbf22e8c9cee5645bc466c5" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
@@ -73,7 +73,7 @@
         {
           "@type": "ProfessionalService",
           "name": "landingstudio.",
-          "description": "Dịch vụ thiết kế Landing Page độc bản không dùng mẫu kéo thả rập khuôn, tích hợp lọc số điện thoại ảo, ghi nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.",
+          "description": "Dịch vụ thiết kế Landing Page làm riêng theo từng ngành, không dùng mẫu kéo thả rập khuôn. Tích hợp lọc số điện thoại ảo, ghi nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.",
           "url": "https://landingstudio.vn/",
           "areaServed": "VN",
           "telephone": "+84968293081",
@@ -104,7 +104,7 @@
                 "@type": "Offer",
                 "itemOffered": {
                   "@type": "Service",
-                  "name": "Studio Signature - Thiết kế Landing Page độc bản"
+                  "name": "Studio Signature - Thiết kế Landing Page làm riêng"
                 },
                 "price": "11900000",
                 "priceCurrency": "VND"
@@ -181,6 +181,14 @@
                 "@type": "Answer",
                 "text": "Đã bao gồm đầy đủ. Chúng tôi hỗ trợ gắn mã theo dõi chuyển đổi cho Facebook, Google, TikTok và tối ưu các thẻ tiêu đề chuẩn SEO trước khi bàn giao."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Landing Page thường dùng đường dẫn (tên miền) như thế nào?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bạn có thể gắn trực tiếp lên tên miền chính (vd: thuonghieu.vn), tên miền phụ cho từng chiến dịch (vd: uudai.thuonghieu.vn), hoặc thư mục con trên website sẵn có (vd: thuonghieu.vn/uu-dai). Đội kỹ thuật sẽ cấu hình sẵn cho bạn."
+              }
             }
           ]
         }
@@ -198,20 +206,20 @@
             <span class="font-normal text-[#172B4D]">studio.</span>
         </a>
 
-        <nav class="hidden items-center gap-8 text-sm font-medium text-[#44546F] md:flex" aria-label="Điều hướng chính">
-            <button type="button" onclick="lenis.scrollTo('#chapter-2')" data-i18n="nav.story" class="transition-colors duration-200 hover:text-[#0C66E4]">
-                Sứ mệnh
+        <nav class="hidden items-center gap-5 lg:gap-7 text-sm font-medium text-[#44546F] md:flex" aria-label="Điều hướng chính">
+            <button type="button" onclick="lenis.scrollTo('#what-is-lp')" data-i18n="nav.whatIsLp" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+                Landing Page là gì?
             </button>
-            <button type="button" onclick="lenis.scrollTo('#chapter-3')" data-i18n="nav.demos" class="transition-colors duration-200 hover:text-[#0C66E4]">
-                Tham khảo
+            <button type="button" onclick="lenis.scrollTo('#lp-types')" data-i18n="nav.lpTypes" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+                3 loại trang
             </button>
-            <button type="button" onclick="lenis.scrollTo('#pricing')" data-i18n="nav.pricing" class="transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="lenis.scrollTo('#chapter-2')" data-i18n="nav.story" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+                Khác biệt
+            </button>
+            <button type="button" onclick="lenis.scrollTo('#pricing')" data-i18n="nav.pricing" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Bảng giá
             </button>
-            <button type="button" onclick="lenis.scrollTo('#client-feedback')" data-i18n="nav.feedback" class="transition-colors duration-200 hover:text-[#0C66E4]">
-                Phản hồi
-            </button>
-            <button type="button" onclick="lenis.scrollTo('#faq')" data-i18n="nav.faq" class="transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="lenis.scrollTo('#faq')" data-i18n="nav.faq" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Hỏi đáp
             </button>
         </nav>
@@ -254,21 +262,21 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobile-nav-drawer" class="hidden border-t border-[#DFE1E6] bg-white px-4 pb-5 pt-2 shadow-lg md:hidden">
         <nav aria-label="Điều hướng di động" class="divide-y divide-[#DFE1E6]">
+            <button type="button" data-mobile-nav-target="#what-is-lp" data-i18n="nav.whatIsLp"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                Landing Page là gì?
+            </button>
+            <button type="button" data-mobile-nav-target="#lp-types" data-i18n="nav.lpTypes"
+                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
+                3 loại trang
+            </button>
             <button type="button" data-mobile-nav-target="#chapter-2" data-i18n="nav.story"
                     class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
-                Sứ mệnh
-            </button>
-            <button type="button" data-mobile-nav-target="#chapter-3" data-i18n="nav.demos"
-                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
-                Tham khảo
+                Khác biệt
             </button>
             <button type="button" data-mobile-nav-target="#pricing" data-i18n="nav.pricing"
                     class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
                 Bảng giá
-            </button>
-            <button type="button" data-mobile-nav-target="#client-feedback" data-i18n="nav.feedback"
-                    class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
-                Phản hồi
             </button>
             <button type="button" data-mobile-nav-target="#faq" data-i18n="nav.faq"
                     class="flex min-h-[46px] w-full items-center justify-between text-left text-sm font-medium text-[#172B4D]">
@@ -331,20 +339,20 @@
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <h1 id="hero-title-wrap" class="hero-type-wrap relative text-[32px] font-bold leading-[1.12] tracking-[-0.035em] text-[#172B4D] sm:text-5xl sm:leading-[1.08] md:text-[58px]">
                             <span class="hero-type-ghost block">
-                                <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine1">Thiết kế có chủ đích.</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine2">Chuyển đổi có chiều sâu.</span>
+                                <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine1">Landing Page làm riêng.</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine2">Gọn một trang, dễ ra đơn.</span>
                             </span>
                             <span id="hero-title-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                         </h1>
                     </div>
                 </div>
 
-                <div id="hero-subtitle-frame" class="subtitle-frame mx-auto mt-4 max-w-md sm:mt-5">
+                <div id="hero-subtitle-frame" class="subtitle-frame mx-auto mt-4 max-w-xl sm:mt-5">
                     <span class="handle handle-tl" aria-hidden="true"></span>
                     <span class="handle handle-tr" aria-hidden="true"></span>
                     <span class="handle handle-bl" aria-hidden="true"></span>
                     <span class="handle handle-br" aria-hidden="true"></span>
                     <p id="hero-subtitle-wrap" class="hero-type-wrap relative text-[15px] leading-relaxed text-[#44546F] sm:text-base">
-                        <span class="hero-type-ghost block" data-i18n="hero.subtitle">Mỗi thương hiệu xứng đáng một khung hình độc bản.</span>
+                        <span class="hero-type-ghost block" data-i18n="hero.subtitle">Một trang web tập trung vào đúng 1 sản phẩm, lọc sẵn số ảo và báo khách ngay về Zalo, Telegram.</span>
                         <span id="hero-subtitle-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                     </p>
                 </div>
@@ -368,10 +376,10 @@
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <button type="button"
-                                onclick="lenis.scrollTo('#chapter-2')"
+                                onclick="lenis.scrollTo('#what-is-lp')"
                                 data-i18n="hero.ctaSecondary"
                                 class="min-h-[46px] w-full rounded-full border border-[#DFE1E6] bg-white px-6 py-3 text-[13.5px] font-medium text-[#172B4D] transition-colors duration-200 hover:border-[#172B4D] sm:w-auto">
-                            Xem hành trình
+                            Landing Page là gì?
                         </button>
                     </div>
                 </div>
@@ -385,7 +393,7 @@
                     <div class="pointer-events-none absolute left-4 right-4 top-3.5 z-20 flex items-center justify-between">
                         <span class="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#64748B]">
                             <span id="hero-film-dot" class="film-live-dot" aria-hidden="true"></span>
-                            <span data-i18n="board.hint">Mô phỏng chế tác</span>
+                            <span data-i18n="board.hint">Quy trình dựng trang</span>
                         </span>
                         <div class="pointer-events-auto flex items-center gap-3">
                             <button id="hero-film-toggle"
@@ -425,7 +433,7 @@
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <span class="mb-1 block font-mono text-[10px] text-[#64748B]">01</span>
-                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n1">Bản sắc riêng</p>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n1">Đúng 1 mục tiêu</p>
                         <div class="mt-2.5 flex gap-1.5" aria-hidden="true">
                             <span class="h-1 w-8 rounded-full bg-slate-200"></span>
                             <span class="h-1 w-4 rounded-full bg-slate-100"></span>
@@ -440,7 +448,7 @@
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <span class="mb-1 block font-mono text-[10px] text-[#0C66E4]">02</span>
                         <p id="node-2-title-wrap" class="hero-type-wrap relative text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]">
-                            <span class="hero-type-ghost block" data-i18n="board.n2">Chế tác độc bản</span>
+                            <span class="hero-type-ghost block" data-i18n="board.n2">Thiết kế làm riêng</span>
                             <span id="node-2-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                         </p>
                         <div class="mt-2.5 flex gap-1.5" aria-hidden="true">
@@ -456,7 +464,7 @@
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <span class="mb-1 block font-mono text-[10px] text-[#64748B]">03</span>
-                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n3">Khách hàng thật</p>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n3">Khách về Zalo</p>
                         <div class="mt-2.5 flex items-center gap-1.5" aria-hidden="true">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0C66E4]"></span>
                             <span class="h-1 w-9 rounded-full bg-slate-200"></span>
@@ -472,25 +480,304 @@
         </div>
     </section>
 
-    <!-- Section 01: Editorial Manifesto + Zero-Clip 3-Tab USP Showcase (#F7F8F9) -->
+    <!-- Section 01: What is a Landing Page? (#F7F8F9) -->
+    <section id="what-is-lp" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-28">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-10 sm:mb-12 max-w-3xl">
+                <p data-i18n="lp1.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
+                    01 - LANDING PAGE LÀ GÌ?
+                </p>
+                <h2 data-i18n="lp1.title" class="mt-3 text-2xl font-bold leading-[1.18] tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
+                    Một trang web đơn, dẫn khách đi thẳng tới đúng 1 mục tiêu.
+                </h2>
+                <p data-i18n="lp1.subtitle" class="mt-3 text-[15px] leading-relaxed text-[#44546F] sm:text-base">
+                    Trong quảng cáo trực tuyến, Landing Page (trang đích) bỏ hết menu rườm rà để tập trung toàn bộ nội dung vào 1 sản phẩm hoặc ưu đãi, giúp khách dễ bấm đăng ký hay đặt mua ngay.
+                </p>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <!-- Left Card: Regular Website -->
+                <article class="scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="lp1.web.tag" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#44546F]">
+                            WEBSITE THÔNG THƯỜNG
+                        </span>
+                        <span data-i18n="lp1.web.badge" class="rounded-full bg-[#F7F8F9] border border-[#DFE1E6] px-2.5 py-0.5 text-[11px] font-medium text-[#44546F]">
+                            Nhiều lối rẽ
+                        </span>
+                    </div>
+
+                    <!-- Diverging Wireframe Schematic -->
+                    <div class="mt-5 rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-4">
+                        <div class="flex flex-wrap items-center justify-center gap-1.5 pb-2 border-b border-[#DFE1E6]/80">
+                            <span data-i18n="lp1.web.m1" class="rounded border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#44546F]">Trang chủ</span>
+                            <span data-i18n="lp1.web.m2" class="rounded border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#44546F]">Giới thiệu</span>
+                            <span data-i18n="lp1.web.m3" class="rounded border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#44546F]">Tin tức</span>
+                            <span data-i18n="lp1.web.m4" class="rounded border border-[#DFE1E6] bg-white px-2 py-0.5 text-[10px] font-medium text-[#44546F]">Sản phẩm</span>
+                        </div>
+                        <svg class="mx-auto my-2 h-7 w-full max-w-[260px]" viewBox="0 0 260 28" fill="none" aria-hidden="true">
+                            <path d="M130 2 L44 24" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="3 3"/>
+                            <path d="M130 2 L130 24" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="3 3"/>
+                            <path d="M130 2 L216 24" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="3 3"/>
+                            <path d="M40 19 L44 25 L50 22" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M126 20 L130 25 L134 20" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M210 22 L216 25 L220 19" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <span data-i18n="lp1.web.p1" class="rounded-lg border border-dashed border-[#CBD5E1] bg-white px-2 py-2 text-[11px] text-[#44546F]">Đọc tin...</span>
+                            <span data-i18n="lp1.web.p2" class="rounded-lg border border-dashed border-[#CBD5E1] bg-white px-2 py-2 text-[11px] text-[#44546F]">Xem mục khác</span>
+                            <span data-i18n="lp1.web.p3" class="rounded-lg border border-dashed border-[#CBD5E1] bg-white px-2 py-2 text-[11px] text-[#44546F]">Thoát trang</span>
+                        </div>
+                    </div>
+
+                    <ul class="mt-5 space-y-2.5 text-sm leading-relaxed text-[#44546F]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#94A3B8]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.web.b1">Có nhiều trang con, nhiều menu và nhiều dòng sản phẩm.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#94A3B8]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.web.b2">Khách bấm qua lại nhiều mục nên dễ phân tâm khi chạy quảng cáo.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#94A3B8]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.web.b3">Hợp làm cổng thông tin công ty và cửa hàng nhiều mẫu mã.</span>
+                        </li>
+                    </ul>
+                </article>
+
+                <!-- Right Card: Landing Page -->
+                <article class="scroll-card rounded-2xl border border-[#0C66E4]/35 bg-white p-6 sm:p-8 shadow-[0_12px_32px_rgba(12,102,228,0.05)]">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span data-i18n="lp1.lp.tag" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0C66E4]">
+                            LANDING PAGE (TRANG ĐÍCH)
+                        </span>
+                        <span data-i18n="lp1.lp.badge" class="rounded-full bg-[#E9F2FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C66E4]">
+                            1 mục tiêu duy nhất
+                        </span>
+                    </div>
+
+                    <!-- Focused Wireframe Schematic -->
+                    <div class="mt-5 flex flex-col items-center justify-center rounded-xl border border-[#0C66E4]/25 bg-[#F4F8FE]/55 p-4">
+                        <div class="w-full max-w-[280px] rounded-lg border border-[#0C66E4]/20 bg-white px-3 py-2 text-center">
+                            <span data-i18n="lp1.lp.wireTop" class="text-[11px] font-medium text-[#172B4D]">1 sản phẩm · 1 ưu đãi · 0 menu thừa</span>
+                        </div>
+                        <svg class="my-1.5 h-7 w-6" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+                            <line class="dashed-arrow-line" x1="12" y1="2" x2="12" y2="21" stroke="#0C66E4" stroke-width="1.6"/>
+                            <path d="M8 17.5L12 22.5L16 17.5" stroke="#0C66E4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="w-full max-w-[220px] rounded-full bg-[#0C66E4] px-4 py-2 text-center">
+                            <span data-i18n="lp1.lp.wireCta" class="text-xs font-semibold text-white">Đăng ký / Đặt mua ngay</span>
+                        </div>
+                    </div>
+
+                    <ul class="mt-5 space-y-2.5 text-sm leading-relaxed text-[#172B4D]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.lp.b1">Đúng 1 trang độc lập cho 1 dịch vụ hoặc 1 chiến dịch quảng cáo.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.lp.b2">Không có đường dẫn thừa, mắt đọc đi thẳng xuống nút gọi hành động.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0C66E4]" aria-hidden="true"></span>
+                            <span data-i18n="lp1.lp.b3">Dễ đo tỷ lệ ra số khi chạy Facebook, Google, TikTok Ads.</span>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-[#DFE1E6] bg-white px-5 py-4 text-sm leading-relaxed text-[#44546F]">
+                <p data-i18n="lp1.takeaway">
+                    Website và Landing Page bổ trợ cho nhau: dùng Website để trưng bày cả doanh nghiệp, dùng Landing Page khi cần chạy quảng cáo chốt khách nhanh.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 02: 3 Common Types of Landing Pages (#FFFFFF) -->
+    <section id="lp-types" class="border-t border-[#DFE1E6] bg-[#FFFFFF] py-16 sm:py-24 md:py-28">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-10 sm:mb-12 max-w-3xl">
+                <p data-i18n="lp2.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
+                    02 - 3 LOẠI LANDING PAGE PHỔ BIẾN
+                </p>
+                <h2 data-i18n="lp2.title" class="mt-3 text-2xl font-bold leading-[1.18] tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
+                    Chọn đúng loại trang theo mục tiêu bán hàng của bạn.
+                </h2>
+                <p data-i18n="lp2.subtitle" class="mt-3 text-[15px] leading-relaxed text-[#44546F] sm:text-base">
+                    Mỗi ngành cần một kiểu trang đích khác nhau. Nắm nhanh 3 loại cơ bản dưới đây trước khi chọn gói thiết kế.
+                </p>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-3">
+                <!-- Type 01: Lead Generation -->
+                <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white p-6 sm:p-7">
+                    <div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">01</span>
+                            <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#44546F]">Lead Generation</span>
+                        </div>
+                        <h3 data-i18n="lp2.t1.title" class="mt-2 text-xl font-bold tracking-[-0.02em] text-[#172B4D]">
+                            Thu thập khách tiềm năng
+                        </h3>
+
+                        <!-- Wireframe: Short Form -->
+                        <div class="mt-4 rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-3.5 space-y-2">
+                            <p data-i18n="lp2.t1.wireOffer" class="text-[11px] font-semibold text-[#0C66E4]">Ưu đãi / Tư vấn miễn phí</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <span data-i18n="lp2.t1.wireName" class="rounded-md border border-[#DFE1E6] bg-white px-2.5 py-1.5 text-[10.5px] text-[#64748B]">Họ tên</span>
+                                <span data-i18n="lp2.t1.wirePhone" class="rounded-md border border-[#DFE1E6] bg-white px-2.5 py-1.5 text-[10.5px] text-[#64748B]">Số điện thoại</span>
+                            </div>
+                            <div data-i18n="lp2.t1.wireBtn" class="rounded-full bg-[#0C66E4] py-1.5 text-center text-[11px] font-semibold text-white">Gửi đăng ký</div>
+                        </div>
+
+                        <dl class="mt-5 space-y-2.5 border-t border-[#DFE1E6] pt-4 text-sm leading-relaxed">
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblGoal" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Mục tiêu</dt>
+                                <dd data-i18n="lp2.t1.goal" class="text-[#172B4D]">Lấy họ tên, số điện thoại để đội tư vấn gọi chốt.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblTrait" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Đặc điểm</dt>
+                                <dd data-i18n="lp2.t1.trait" class="text-[#44546F]">Có form ngắn gọn kèm báo giá, quà tặng hoặc buổi tư vấn miễn phí.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblFit" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Phù hợp</dt>
+                                <dd data-i18n="lp2.t1.fit" class="text-[#44546F]">Nha khoa, thẩm mỹ, bất động sản, khóa học, Pilates.</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="mt-6 border-t border-[#DFE1E6] pt-4">
+                        <button type="button"
+                                data-select-plan="Landing Page thu thập khách tiềm năng (Lead Generation)"
+                                data-i18n="lp2.t1.cta"
+                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
+                            Tư vấn làm loại này →
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Type 02: Sales Page -->
+                <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white p-6 sm:p-7">
+                    <div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">02</span>
+                            <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#44546F]">Sales Page</span>
+                        </div>
+                        <h3 data-i18n="lp2.t2.title" class="mt-2 text-xl font-bold tracking-[-0.02em] text-[#172B4D]">
+                            Bán hàng trực tiếp
+                        </h3>
+
+                        <!-- Wireframe: Direct Product Buy -->
+                        <div class="mt-4 rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-3.5 space-y-2">
+                            <div class="rounded-md border border-[#DFE1E6] bg-white px-2.5 py-2 text-[11px] font-medium text-[#172B4D]" data-i18n="lp2.t2.wireProduct">
+                                1 sản phẩm chính · Ảnh thật
+                            </div>
+                            <div class="flex items-center justify-between px-0.5 text-[10.5px] text-[#44546F]">
+                                <span data-i18n="lp2.t2.wirePrice">Giá bán · Đánh giá</span>
+                                <span class="font-mono text-[#0C66E4]">5/5</span>
+                            </div>
+                            <div data-i18n="lp2.t2.wireBtn" class="rounded-full bg-[#172B4D] py-1.5 text-center text-[11px] font-semibold text-white">Đặt mua ngay</div>
+                        </div>
+
+                        <dl class="mt-5 space-y-2.5 border-t border-[#DFE1E6] pt-4 text-sm leading-relaxed">
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblGoal" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Mục tiêu</dt>
+                                <dd data-i18n="lp2.t2.goal" class="text-[#172B4D]">Thuyết phục khách quyết định mua ngay trên trang.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblTrait" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Đặc điểm</dt>
+                                <dd data-i18n="lp2.t2.trait" class="text-[#44546F]">Đủ lợi ích, hình ảnh thật, bảng giá, đánh giá khách cũ và nút đặt hàng.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblFit" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Phù hợp</dt>
+                                <dd data-i18n="lp2.t2.fit" class="text-[#44546F]">Mỹ phẩm, thời trang, đồ gia dụng, sản phẩm bán lẻ chạy Ads.</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="mt-6 border-t border-[#DFE1E6] pt-4">
+                        <button type="button"
+                                data-select-plan="Landing Page bán hàng trực tiếp (Sales Page)"
+                                data-i18n="lp2.t2.cta"
+                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
+                            Tư vấn làm loại này →
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Type 03: Click-Through Page -->
+                <article class="scroll-card flex flex-col justify-between rounded-2xl border border-[#DFE1E6] bg-white p-6 sm:p-7">
+                    <div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="font-editorial text-2xl font-medium italic text-[#0C66E4]">03</span>
+                            <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#44546F]">Click-Through</span>
+                        </div>
+                        <h3 data-i18n="lp2.t3.title" class="mt-2 text-xl font-bold tracking-[-0.02em] text-[#172B4D]">
+                            Trung gian chuyển đổi
+                        </h3>
+
+                        <!-- Wireframe: No Form, Link Out -->
+                        <div class="mt-4 rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] p-3.5 space-y-2.5">
+                            <div class="rounded-md border border-dashed border-[#CBD5E1] bg-white px-2.5 py-2.5 text-center text-[11px] text-[#44546F]" data-i18n="lp2.t3.wireInfo">
+                                Tóm tắt lợi ích · Không có form
+                            </div>
+                            <div class="flex justify-center" aria-hidden="true">
+                                <span class="h-3 w-px bg-[#0C66E4]/60"></span>
+                            </div>
+                            <div data-i18n="lp2.t3.wireBtn" class="rounded-full border border-[#0C66E4] bg-white py-1.5 text-center text-[11px] font-semibold text-[#0C66E4]">Tới giỏ hàng / Zalo →</div>
+                        </div>
+
+                        <dl class="mt-5 space-y-2.5 border-t border-[#DFE1E6] pt-4 text-sm leading-relaxed">
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblGoal" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Mục tiêu</dt>
+                                <dd data-i18n="lp2.t3.goal" class="text-[#172B4D]">Cung cấp thông tin đủ tin cậy rồi chuyển khách về trang mua chính.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblTrait" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Đặc điểm</dt>
+                                <dd data-i18n="lp2.t3.trait" class="text-[#44546F]">Không có form đăng ký, chỉ dùng nút dẫn sang giỏ hàng, Zalo hoặc sàn TMĐT.</dd>
+                            </div>
+                            <div class="grid grid-cols-[72px_1fr] gap-2">
+                                <dt data-i18n="lp2.lblFit" class="text-xs font-semibold uppercase tracking-wide text-[#44546F] pt-0.5">Phù hợp</dt>
+                                <dd data-i18n="lp2.t3.fit" class="text-[#44546F]">Cửa hàng nhiều mẫu mã, mở bán vé sự kiện, sàn thương mại điện tử.</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="mt-6 border-t border-[#DFE1E6] pt-4">
+                        <button type="button"
+                                data-select-plan="Landing Page trung gian chuyển đổi (Click-Through)"
+                                data-i18n="lp2.t3.cta"
+                                class="text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:text-[#0055CC]">
+                            Tư vấn làm loại này →
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 03: Why landingstudio. + Zero-Clip 3-Tab USP Showcase (#F7F8F9) -->
     <section id="chapter-2" class="border-t border-[#DFE1E6] bg-[#F7F8F9] py-16 sm:py-24 md:py-32">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <!-- Asymmetric Editorial Manifesto -->
             <div class="mb-10 sm:mb-14 grid items-start gap-6 lg:grid-cols-12 lg:gap-12">
                 <div class="lg:col-span-5">
                     <p data-i18n="ch2.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                        01 - SỨ MỆNH CỦA LANDINGSTUDIO.
+                        03 - KHÁC BIỆT TẠI LANDINGSTUDIO.
                     </p>
                     <h2 data-i18n="ch2.title" class="mt-3 text-2xl font-bold leading-[1.18] tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
-                        Khách hàng đánh giá uy tín doanh nghiệp ngay từ trang đích họ bấm vào.
+                        Đã hiểu Landing Page, vậy làm tại landingstudio. khác chỗ nào?
                     </h2>
                 </div>
                 <div class="space-y-4 text-[15px] leading-relaxed text-[#44546F] sm:text-base lg:col-span-7 lg:pt-6">
                     <p data-i18n="ch2.p1">
-                        Nhiều doanh nghiệp chi hàng chục triệu chạy Facebook, Google, TikTok nhưng lại dùng các trang mẫu kéo thả làm sẵn na ná nhau. Khách vào xem thấy thiếu chỉn chu nên đóng ngay, còn khách đã gửi số lại nằm chờ trong bảng tính tới cuối ngày.
+                        Nhiều đơn vị chi hàng chục triệu chạy Facebook, Google, TikTok nhưng dùng trang mẫu kéo thả giống hệt đối thủ. Khách bấm vào thấy rối mắt nên thoát sớm, còn số điện thoại thật lại nằm chờ trong bảng tính tới cuối ngày.
                     </p>
                     <p data-i18n="ch2.p2" class="font-medium text-[#172B4D]">
-                        landingstudio. giải quyết trọn vẹn cả hai nút thắt: thiết kế giao diện riêng xứng tầm thương hiệu, đồng thời kết nối thẳng vào hệ thống lọc đơn ảo và báo tin tức thì về Zalo, Telegram cho đội bán hàng.
+                        Chúng tôi giải quyết cả hai điểm nghẽn: thiết kế giao diện làm riêng theo từng ngành, tích hợp sẵn lọc số ảo và báo khách mới ngay về Zalo, Telegram cho đội bán hàng.
                     </p>
                 </div>
             </div>
@@ -572,7 +859,7 @@
                                         The Aurelia - Biệt thự hướng biển
                                     </h4>
                                     <p data-i18n="ch2.u1.newNote" class="mt-1 text-xs text-[#44546F]">
-                                        Khoảng trắng tinh tế, ảnh sắc nét, tập trung đúng một hành động đăng ký.
+                                        Bố cục thoáng, ảnh sắc nét, tập trung đúng một hành động đăng ký.
                                     </p>
                                 </div>
                             </div>
@@ -719,7 +1006,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="mb-8 sm:mb-12 max-w-3xl">
                 <p data-i18n="ch3.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    02 - CHUẨN THẨM MỸ THAM KHẢO
+                    04 - CHUẨN THẨM MỸ THAM KHẢO
                 </p>
                 <h2 data-i18n="ch3.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Thước đo thẩm mỹ từ các trang web tuyển chọn trên A1.Gallery.
@@ -858,7 +1145,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="mb-10 sm:mb-12 max-w-2xl">
                 <p data-i18n="ch4.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    03 - QUY TRÌNH VÀ BẢNG GIÁ
+                    05 - QUY TRÌNH VÀ BẢNG GIÁ
                 </p>
                 <h2 data-i18n="ch4.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Làm gọn qua 4 bước, chi phí rõ ràng ngay từ đầu.
@@ -984,7 +1271,7 @@
         <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
             <div class="mx-auto mb-8 sm:mb-10 max-w-2xl text-center">
                 <p data-i18n="care.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    04 - CHĂM SÓC &amp; VẬN HÀNH SAU BÀN GIAO
+                    06 - CHĂM SÓC &amp; VẬN HÀNH SAU BÀN GIAO
                 </p>
                 <h2 data-i18n="care.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Bạn tập trung bán hàng, kỹ thuật để chúng tôi lo.
@@ -1096,7 +1383,7 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="mb-9 sm:mb-12 max-w-3xl">
                 <p data-i18n="fb.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    05 - KHÁCH HÀNG NHẮN GÌ
+                    07 - KHÁCH HÀNG NHẮN GÌ
                 </p>
                 <h2 data-i18n="fb.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Chuyện thật sau khi lên trang, trích lại từ tin nhắn của khách.
@@ -1233,7 +1520,7 @@
         <div class="mx-auto max-w-3xl px-4 sm:px-6">
             <div class="mb-8 sm:mb-10">
                 <p data-i18n="faq.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    06 - HỎI ĐÁP
+                    08 - HỎI ĐÁP
                 </p>
                 <h2 data-i18n="faq.title" class="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
                     Câu hỏi thường gặp khi thiết kế Landing Page.
@@ -1305,6 +1592,19 @@
                         <p data-i18n="faq.a5">Đã bao gồm đầy đủ. Chúng tôi hỗ trợ gắn mã theo dõi chuyển đổi cho Facebook, Google, TikTok và tối ưu các thẻ tiêu đề chuẩn SEO trước khi bàn giao.</p>
                     </div>
                 </article>
+
+                <article data-faq-item>
+                    <h3>
+                        <button type="button" data-faq-btn aria-expanded="false"
+                                class="flex w-full items-center justify-between gap-4 py-4 sm:py-5 text-left text-[15px] sm:text-base font-semibold text-[#172B4D]">
+                            <span data-i18n="faq.q6">Landing Page thường dùng đường dẫn (tên miền) như thế nào?</span>
+                            <span data-faq-icon class="shrink-0 text-xl font-normal text-[#44546F] transition-transform duration-200">+</span>
+                        </button>
+                    </h3>
+                    <div data-faq-body class="hidden pb-5 pr-2 sm:pr-8 text-sm leading-relaxed text-[#44546F]">
+                        <p data-i18n="faq.a6">Bạn có thể gắn trực tiếp lên tên miền chính (vd: thuonghieu.vn), tên miền phụ cho từng chiến dịch (vd: uudai.thuonghieu.vn), hoặc thư mục con trên website sẵn có (vd: thuonghieu.vn/uu-dai). Đội kỹ thuật sẽ cấu hình sẵn cho bạn.</p>
+                    </div>
+                </article>
             </div>
         </div>
     </section>
@@ -1314,13 +1614,13 @@
         <div class="mx-auto grid max-w-6xl items-start gap-8 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12">
             <div class="lg:col-span-5">
                 <p data-i18n="form.eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C66E4]">
-                    07 - LIÊN HỆ
+                    09 - LIÊN HỆ
                 </p>
                 <h2 data-i18n="form.title" class="mt-3 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#172B4D] sm:text-3xl md:text-4xl">
-                    Sẵn sàng cho một Landing Page xứng tầm thương hiệu của bạn?
+                    Chốt loại Landing Page phù hợp cho chiến dịch tiếp theo của bạn.
                 </h2>
                 <p data-i18n="form.subtitle" class="mt-3 sm:mt-4 text-[15px] sm:text-base leading-relaxed text-[#44546F]">
-                    Để lại số điện thoại, mình sẽ nhắn Zalo hoặc gọi trao đổi trực tiếp phương án thiết kế và báo khách phù hợp nhất cho bạn.
+                    Để lại số điện thoại, mình sẽ nhắn Zalo hoặc gọi trao đổi trực tiếp phương án thiết kế và báo giá chi tiết.
                 </p>
             </div>
 
@@ -1399,7 +1699,7 @@
 <script>
     window.__LS_PACKAGES__ = <%= packagesJson %>;
 </script>
-<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261206-12"></script>
-<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261207"></script>
+<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261223"></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261223"></script>
 </body>
 </html>

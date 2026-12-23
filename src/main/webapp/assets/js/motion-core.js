@@ -1547,8 +1547,8 @@
                 titleWrap,
                 titleLive,
                 () => ({
-                    line1: t("hero.titleLine1", "Thiết kế có chủ đích."),
-                    line2: t("hero.titleLine2", "Chuyển đổi có chiều sâu.")
+                    line1: t("hero.titleLine1", "Landing Page làm riêng."),
+                    line2: t("hero.titleLine2", "Gọn một trang, dễ ra đơn.")
                 }),
                 2.43,
                 1.12
@@ -1576,7 +1576,7 @@
                 subtitleWrap,
                 subtitleLive,
                 () => ({
-                    line1: t("hero.subtitle", "Mỗi thương hiệu xứng đáng một khung hình độc bản."),
+                    line1: t("hero.subtitle", "Một trang web tập trung vào đúng 1 sản phẩm, lọc sẵn số ảo và báo khách ngay về Zalo, Telegram."),
                     line2: ""
                 }),
                 1.42,
@@ -1757,7 +1757,7 @@
                 node2Wrap,
                 node2Live,
                 () => ({
-                    line1: t("board.n2", "Chế tác độc bản"),
+                    line1: t("board.n2", "Thiết kế làm riêng"),
                     line2: ""
                 }),
                 1.05,
