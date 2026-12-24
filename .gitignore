@@ -41,5 +41,6 @@ build/
 ### Local secrets & environment ###
 .env
 .env.*
+!.env.example
 src/main/resources/db.local.properties
 src/main/resources/media.local.properties

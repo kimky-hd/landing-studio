@@ -24,6 +24,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.regex.Pattern;
@@ -46,8 +48,22 @@ public class LeadCaptureServlet extends HttpServlet {
 
     private static final String INSERT_LEAD_SQL =
             "INSERT INTO leads "
-                    + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address, session_id, visitor_id, journey_json) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address, session_id, visitor_id, journey_json, product_name, quantity, shipping_address, deal_value_vnd) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    public static final class LeadResult {
+        public final int statusCode;
+        public final boolean success;
+        public final String message;
+        public final Long leadId;
+
+        public LeadResult(int statusCode, boolean success, String message, Long leadId) {
+            this.statusCode = statusCode;
+            this.success = success;
+            this.message = message;
+            this.leadId = leadId;
+        }
+    }
 
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -67,36 +83,66 @@ public class LeadCaptureServlet extends HttpServlet {
             return;
         }
 
-        LeadRequest leadRequest;
+        String rawBody;
         try {
-            leadRequest = parseRequestBody(req);
-        } catch (JsonParseException | IOException ex) {
-            LOGGER.debug("Invalid JSON lead payload", ex);
+            rawBody = readRawBody(req);
+        } catch (IOException ex) {
+            LOGGER.debug("Failed to read lead request body", ex);
             writeJson(resp, HttpServletResponse.SC_BAD_REQUEST, false, "Dữ liệu JSON không hợp lệ.");
             return;
         }
 
+        String ipAddress = resolveClientIp(req);
+        try (Connection conn = DBContext.getConnection()) {
+            LeadResult result = processLeadRequest(conn, apiKey, rawBody, ipAddress, true);
+            writeJson(resp, result.statusCode, result.success, result.message);
+        } catch (SQLException ex) {
+            LOGGER.error("Database error while processing lead submission", ex);
+            writeJson(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, false, "Lỗi hệ thống khi lưu thông tin. Vui lòng thử lại sau.");
+        }
+    }
+
+    /**
+     * Core lead/order ingestion shared between HTTP requests and unit tests.
+     */
+    public static LeadResult processLeadRequest(
+            Connection conn,
+            String rawApiKey,
+            String rawBody,
+            String ipAddress,
+            boolean dispatchAlerts
+    ) throws SQLException {
+        String apiKey = trimToNull(rawApiKey);
+        if (apiKey == null) {
+            return new LeadResult(HttpServletResponse.SC_UNAUTHORIZED, false, "Thiếu header xác thực X-Client-Key.", null);
+        }
+
+        LeadRequest leadRequest;
+        try {
+            String trimmed = rawBody == null ? "" : rawBody.trim();
+            leadRequest = trimmed.isEmpty() ? null : GSON.fromJson(trimmed, LeadRequest.class);
+        } catch (JsonParseException ex) {
+            LOGGER.debug("Invalid JSON lead payload", ex);
+            return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Dữ liệu JSON không hợp lệ.", null);
+        }
+
         if (leadRequest == null) {
-            writeJson(resp, HttpServletResponse.SC_BAD_REQUEST, false, "Payload JSON không được để trống.");
-            return;
+            return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Payload JSON không được để trống.", null);
         }
 
         // Silent success for honeypot-triggered bot submissions without persisting data.
         if (trimToNull(leadRequest.websiteUrl) != null) {
-            writeJson(resp, HttpServletResponse.SC_OK, true, "Received");
-            return;
+            return new LeadResult(HttpServletResponse.SC_OK, true, "Received", null);
         }
 
         String fullName = trimToNull(leadRequest.fullName);
         if (fullName == null) {
-            writeJson(resp, HttpServletResponse.SC_BAD_REQUEST, false, "Vui lòng nhập họ và tên.");
-            return;
+            return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Vui lòng nhập họ và tên.", null);
         }
 
         String normalizedPhone = normalizePhone(leadRequest.phone);
         if (normalizedPhone == null || !VN_PHONE_PATTERN.matcher(normalizedPhone).matches()) {
-            writeJson(resp, HttpServletResponse.SC_BAD_REQUEST, false, "Số điện thoại Việt Nam không hợp lệ.");
-            return;
+            return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Số điện thoại Việt Nam không hợp lệ.", null);
         }
 
         String email = trimToNull(leadRequest.email);
@@ -105,9 +151,15 @@ public class LeadCaptureServlet extends HttpServlet {
         String utmMedium = trimToNull(leadRequest.utmMedium);
         String utmCampaign = trimToNull(leadRequest.utmCampaign);
         String pageUrl = trimToNull(leadRequest.pageUrl);
-        String ipAddress = resolveClientIp(req);
         String sessionId = truncate(trimToNull(leadRequest.sessionId), 64);
         String visitorId = truncate(trimToNull(leadRequest.visitorId), 64);
+        String productName = truncate(trimToNull(leadRequest.productName), 200);
+        Integer quantity = (leadRequest.quantity != null && leadRequest.quantity > 0)
+                ? Math.min(leadRequest.quantity, 100_000) : null;
+        String shippingAddress = truncate(trimToNull(leadRequest.shippingAddress), 400);
+        Long dealValueVnd = (leadRequest.orderAmountVnd != null && leadRequest.orderAmountVnd >= 0)
+                ? leadRequest.orderAmountVnd : null;
+
         JsonObject journeyObj = extractJourneyObject(leadRequest.journey);
         String journeyJson = serializeJourney(journeyObj);
 
@@ -125,39 +177,42 @@ public class LeadCaptureServlet extends HttpServlet {
             if (visitorId == null) visitorId = truncate(trimToNull(getJsonString(journeyObj, "visitorId")), 64);
         }
 
-        try (Connection conn = DBContext.getConnection()) {
-            ClientInfo client = findActiveClient(conn, apiKey);
-            if (client == null) {
-                writeJson(resp, HttpServletResponse.SC_FORBIDDEN, false, "API key không hợp lệ hoặc đã bị vô hiệu hóa.");
-                return;
-            }
+        ClientInfo client = findActiveClient(conn, apiKey);
+        if (client == null) {
+            return new LeadResult(HttpServletResponse.SC_FORBIDDEN, false, "API key không hợp lệ hoặc đã bị vô hiệu hóa.", null);
+        }
 
-            insertLead(
-                    conn,
-                    client.clientId,
-                    fullName,
-                    normalizedPhone,
-                    email,
-                    note,
-                    utmSource,
-                    utmMedium,
-                    utmCampaign,
-                    pageUrl,
-                    ipAddress,
-                    sessionId,
-                    visitorId,
-                    journeyJson
-            );
-            markSessionHasLead(conn, client.clientId, sessionId);
-            RealtimeEventBus.getInstance().publishLead(
-                    client.clientId,
-                    client.clientName,
-                    fullName,
-                    normalizedPhone,
-                    utmSource,
-                    note
-            );
+        long leadId = insertLead(
+                conn,
+                client.clientId,
+                fullName,
+                normalizedPhone,
+                email,
+                note,
+                utmSource,
+                utmMedium,
+                utmCampaign,
+                pageUrl,
+                ipAddress,
+                sessionId,
+                visitorId,
+                journeyJson,
+                productName,
+                quantity,
+                shippingAddress,
+                dealValueVnd
+        );
+        markSessionHasLead(conn, client.clientId, sessionId);
+        RealtimeEventBus.getInstance().publishLead(
+                client.clientId,
+                client.clientName,
+                fullName,
+                normalizedPhone,
+                utmSource,
+                note
+        );
 
+        if (dispatchAlerts) {
             String journeySummary = buildJourneySummaryText(journeyObj);
             String alertHtml = buildTelegramAlertHtml(
                     client.clientName,
@@ -170,28 +225,30 @@ public class LeadCaptureServlet extends HttpServlet {
                     utmCampaign,
                     pageUrl,
                     ipAddress,
-                    journeySummary
+                    journeySummary,
+                    productName,
+                    quantity,
+                    dealValueVnd,
+                    shippingAddress
             );
             TelegramService.sendLeadAlertAsync(client.telegramBotToken, client.telegramChatId, alertHtml);
 
+            String zaloNote = buildZaloOrderNote(note, productName, quantity, dealValueVnd);
             ZaloNotificationService.LeadData zaloLead = new ZaloNotificationService.LeadData(
                     fullName,
                     normalizedPhone,
-                    note,
+                    zaloNote,
                     utmSource,
                     utmCampaign,
                     OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).toString()
             );
             ZaloNotificationService.sendLeadAlertAsync(client.zaloConfig, zaloLead);
-
-            writeJson(resp, HttpServletResponse.SC_OK, true, "Đăng ký thành công! Chúng tôi sẽ liên hệ ngay.");
-        } catch (SQLException ex) {
-            LOGGER.error("Database error while processing lead submission", ex);
-            writeJson(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, false, "Lỗi hệ thống khi lưu thông tin. Vui lòng thử lại sau.");
         }
+
+        return new LeadResult(HttpServletResponse.SC_OK, true, "Đăng ký thành công! Chúng tôi sẽ liên hệ ngay.", leadId);
     }
 
-    private static LeadRequest parseRequestBody(HttpServletRequest req) throws IOException {
+    private static String readRawBody(HttpServletRequest req) throws IOException {
         StringBuilder body = new StringBuilder();
         try (BufferedReader reader = req.getReader()) {
             String line;
@@ -199,11 +256,7 @@ public class LeadCaptureServlet extends HttpServlet {
                 body.append(line);
             }
         }
-        String raw = body.toString().trim();
-        if (raw.isEmpty()) {
-            return null;
-        }
-        return GSON.fromJson(raw, LeadRequest.class);
+        return body.toString();
     }
 
     private static ClientInfo findActiveClient(Connection conn, String apiKey) throws SQLException {
@@ -236,7 +289,7 @@ public class LeadCaptureServlet extends HttpServlet {
         }
     }
 
-    private static void insertLead(
+    private static long insertLead(
             Connection conn,
             int clientId,
             String fullName,
@@ -250,9 +303,13 @@ public class LeadCaptureServlet extends HttpServlet {
             String ipAddress,
             String sessionId,
             String visitorId,
-            String journeyJson
+            String journeyJson,
+            String productName,
+            Integer quantity,
+            String shippingAddress,
+            Long dealValueVnd
     ) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(INSERT_LEAD_SQL)) {
+        try (PreparedStatement ps = conn.prepareStatement(INSERT_LEAD_SQL, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, clientId);
             ps.setString(2, fullName);
             ps.setString(3, phone);
@@ -266,7 +323,22 @@ public class LeadCaptureServlet extends HttpServlet {
             ps.setString(11, sessionId);
             ps.setString(12, visitorId);
             ps.setString(13, journeyJson);
+            ps.setString(14, productName);
+            if (quantity != null) {
+                ps.setInt(15, quantity);
+            } else {
+                ps.setNull(15, Types.INTEGER);
+            }
+            ps.setString(16, shippingAddress);
+            if (dealValueVnd != null) {
+                ps.setLong(17, dealValueVnd);
+            } else {
+                ps.setNull(17, Types.BIGINT);
+            }
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                return keys.next() ? keys.getLong(1) : 0L;
+            }
         }
     }
 
@@ -297,12 +369,30 @@ public class LeadCaptureServlet extends HttpServlet {
             String utmCampaign,
             String pageUrl,
             String ipAddress,
-            String journeySummary
+            String journeySummary,
+            String productName,
+            Integer quantity,
+            Long dealValueVnd,
+            String shippingAddress
     ) {
         StringBuilder sb = new StringBuilder();
         sb.append("<b>Lead mới từ ").append(TelegramService.escapeHtml(defaultText(clientName, "Landing Studio"))).append("</b>\n");
         sb.append("• <b>Họ tên:</b> ").append(TelegramService.escapeHtml(fullName)).append('\n');
         sb.append("• <b>SĐT:</b> <code>").append(TelegramService.escapeHtml(phone)).append("</code>\n");
+        if (productName != null || quantity != null || dealValueVnd != null) {
+            sb.append("• <b>Sản phẩm:</b> ")
+                    .append(TelegramService.escapeHtml(defaultText(productName, "Đơn hàng trực tiếp")));
+            if (quantity != null) {
+                sb.append(" (x").append(quantity).append(")");
+            }
+            if (dealValueVnd != null && dealValueVnd > 0) {
+                sb.append(" - ").append(String.format("%,dđ", dealValueVnd));
+            }
+            sb.append('\n');
+        }
+        if (shippingAddress != null) {
+            sb.append("• <b>Giao tới:</b> ").append(TelegramService.escapeHtml(shippingAddress)).append('\n');
+        }
         if (email != null) {
             sb.append("• <b>Email:</b> ").append(TelegramService.escapeHtml(email)).append('\n');
         }
@@ -455,6 +545,28 @@ public class LeadCaptureServlet extends HttpServlet {
         return value != null ? value : fallback;
     }
 
+    private static String buildZaloOrderNote(String note, String productName, Integer quantity, Long dealValueVnd) {
+        if (productName == null && dealValueVnd == null) {
+            return note;
+        }
+        StringBuilder sb = new StringBuilder();
+        if (productName != null) {
+            sb.append(productName);
+            if (quantity != null) {
+                sb.append(" x").append(quantity);
+            }
+        }
+        if (dealValueVnd != null && dealValueVnd > 0) {
+            if (!sb.isEmpty()) sb.append(" - ");
+            sb.append(String.format("%,dđ", dealValueVnd));
+        }
+        if (note != null) {
+            if (!sb.isEmpty()) sb.append(" | ");
+            sb.append(note);
+        }
+        return sb.toString();
+    }
+
     private static final class LeadRequest {
         @SerializedName("website_url")
         String websiteUrl;
@@ -473,6 +585,14 @@ public class LeadCaptureServlet extends HttpServlet {
         String sessionId;
         String visitorId;
         JsonElement journey;
+        @SerializedName(value = "productName", alternate = {"product_name"})
+        String productName;
+        @SerializedName(value = "quantity", alternate = {"qty"})
+        Integer quantity;
+        @SerializedName(value = "orderAmountVnd", alternate = {"order_amount_vnd", "dealValueVnd", "deal_value_vnd"})
+        Long orderAmountVnd;
+        @SerializedName(value = "shippingAddress", alternate = {"shipping_address", "address"})
+        String shippingAddress;
     }
 
     private static final class ClientInfo {
