@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 import com.studio.gateway.config.DBContext;
+import com.studio.gateway.service.NotificationOutboxService;
 import com.studio.gateway.service.RealtimeEventBus;
 import com.studio.gateway.service.TelegramService;
 import com.studio.gateway.service.ZaloNotificationService;
@@ -182,40 +183,15 @@ public class LeadCaptureServlet extends HttpServlet {
             return new LeadResult(HttpServletResponse.SC_FORBIDDEN, false, "API key không hợp lệ hoặc đã bị vô hiệu hóa.", null);
         }
 
-        long leadId = insertLead(
-                conn,
-                client.clientId,
-                fullName,
-                normalizedPhone,
-                email,
-                note,
-                utmSource,
-                utmMedium,
-                utmCampaign,
-                pageUrl,
-                ipAddress,
-                sessionId,
-                visitorId,
-                journeyJson,
-                productName,
-                quantity,
-                shippingAddress,
-                dealValueVnd
-        );
-        markSessionHasLead(conn, client.clientId, sessionId);
-        RealtimeEventBus.getInstance().publishLead(
-                client.clientId,
-                client.clientName,
-                fullName,
-                normalizedPhone,
-                utmSource,
-                note
-        );
-
-        if (dispatchAlerts) {
-            String journeySummary = buildJourneySummaryText(journeyObj);
-            String alertHtml = buildTelegramAlertHtml(
-                    client.clientName,
+        long leadId;
+        boolean manageTx = conn.getAutoCommit();
+        if (manageTx) {
+            conn.setAutoCommit(false);
+        }
+        try {
+            leadId = insertLead(
+                    conn,
+                    client.clientId,
                     fullName,
                     normalizedPhone,
                     email,
@@ -225,24 +201,92 @@ public class LeadCaptureServlet extends HttpServlet {
                     utmCampaign,
                     pageUrl,
                     ipAddress,
-                    journeySummary,
+                    sessionId,
+                    visitorId,
+                    journeyJson,
                     productName,
                     quantity,
-                    dealValueVnd,
-                    shippingAddress
+                    shippingAddress,
+                    dealValueVnd
             );
-            TelegramService.sendLeadAlertAsync(client.telegramBotToken, client.telegramChatId, alertHtml);
+            markSessionHasLead(conn, client.clientId, sessionId);
 
-            String zaloNote = buildZaloOrderNote(note, productName, quantity, dealValueVnd);
-            ZaloNotificationService.LeadData zaloLead = new ZaloNotificationService.LeadData(
-                    fullName,
-                    normalizedPhone,
-                    zaloNote,
-                    utmSource,
-                    utmCampaign,
-                    OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).toString()
-            );
-            ZaloNotificationService.sendLeadAlertAsync(client.zaloConfig, zaloLead);
+            if (dispatchAlerts) {
+                String journeySummary = buildJourneySummaryText(journeyObj);
+                String alertHtml = buildTelegramAlertHtml(
+                        client.clientName,
+                        fullName,
+                        normalizedPhone,
+                        email,
+                        note,
+                        utmSource,
+                        utmMedium,
+                        utmCampaign,
+                        pageUrl,
+                        ipAddress,
+                        journeySummary,
+                        productName,
+                        quantity,
+                        dealValueVnd,
+                        shippingAddress
+                );
+                NotificationOutboxService.enqueueTelegramLead(
+                        conn,
+                        client.clientId,
+                        leadId,
+                        client.telegramBotToken,
+                        client.telegramChatId,
+                        alertHtml
+                );
+
+                String zaloNote = buildZaloOrderNote(note, productName, quantity, dealValueVnd);
+                ZaloNotificationService.LeadData zaloLead = new ZaloNotificationService.LeadData(
+                        fullName,
+                        normalizedPhone,
+                        zaloNote,
+                        utmSource,
+                        utmCampaign,
+                        OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).toString()
+                );
+                if (trimToNull(client.zaloConfig.zaloAccessToken) != null && trimToNull(client.zaloConfig.zaloRecipientId) != null) {
+                    NotificationOutboxService.enqueueZaloOaLead(conn, client.clientId, leadId, zaloLead);
+                }
+                if (trimToNull(client.zaloConfig.zaloWebhookUrl) != null) {
+                    NotificationOutboxService.enqueueZaloWebhookLead(
+                            conn,
+                            client.clientId,
+                            leadId,
+                            client.clientName,
+                            client.zaloConfig.zaloWebhookUrl,
+                            zaloLead
+                    );
+                }
+            }
+
+            if (manageTx) {
+                conn.commit();
+            }
+        } catch (SQLException ex) {
+            if (manageTx) {
+                conn.rollback();
+            }
+            throw ex;
+        } finally {
+            if (manageTx) {
+                conn.setAutoCommit(true);
+            }
+        }
+
+        RealtimeEventBus.getInstance().publishLead(
+                client.clientId,
+                client.clientName,
+                fullName,
+                normalizedPhone,
+                utmSource,
+                note
+        );
+        if (dispatchAlerts) {
+            NotificationOutboxService.getInstance().triggerNow();
         }
 
         return new LeadResult(HttpServletResponse.SC_OK, true, "Đăng ký thành công! Chúng tôi sẽ liên hệ ngay.", leadId);

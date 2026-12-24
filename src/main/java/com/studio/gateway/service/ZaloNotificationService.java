@@ -4,9 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.studio.gateway.config.DBContext;
+import com.studio.gateway.service.NotificationOutboxService.DeliveryOutcome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -15,6 +17,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
@@ -31,6 +34,11 @@ public final class ZaloNotificationService {
     private static final String ZALO_OA_MESSAGE_URL = "https://openapi.zalo.me/v3.0/oa/message/cs";
     private static final String ZALO_OA_REFRESH_URL = "https://oauth.zaloapp.com/v4/oa/access_token";
     private static final int ZALO_ERROR_TOKEN_EXPIRED = -216;
+
+    private static final String SELECT_ZALO_CONFIG_SQL =
+            "SELECT client_id, client_name, zalo_app_id, zalo_secret_key, zalo_access_token, "
+                    + "zalo_refresh_token, zalo_recipient_id, zalo_webhook_url "
+                    + "FROM Clients WHERE client_id = ? LIMIT 1";
 
     private static final String UPDATE_ZALO_TOKENS_SQL =
             "UPDATE Clients SET zalo_access_token = ?, zalo_refresh_token = ? WHERE client_id = ?";
@@ -57,9 +65,105 @@ public final class ZaloNotificationService {
         });
     }
 
+    /**
+     * Dispatches a Zalo OA message synchronously by loading the latest tokens from Clients,
+     * refreshing expired tokens (-216) when possible, and returning a retry-classified outcome.
+     */
+    public static DeliveryOutcome sendOaAlertSync(int clientId, LeadData lead) {
+        if (clientId <= 0 || lead == null) {
+            return DeliveryOutcome.permanent(0, "Missing clientId or lead data for Zalo OA");
+        }
+        ClientConfig client;
+        try {
+            client = loadClientConfig(clientId);
+        } catch (SQLException ex) {
+            return DeliveryOutcome.retryable(0, "DB error loading Zalo config: " + ex.getMessage());
+        }
+        if (client == null) {
+            return DeliveryOutcome.permanent(0, "Client not found for clientId=" + clientId);
+        }
+        return sendViaZaloOaInternal(client, lead);
+    }
+
+    /**
+     * Dispatches a lead payload synchronously to a Zalo Webhook URL and classifies the outcome.
+     */
+    public static DeliveryOutcome sendWebhookSync(int clientId, String clientName, String webhookUrl, LeadData lead) {
+        if (isBlank(webhookUrl) || lead == null) {
+            return DeliveryOutcome.permanent(0, "Missing webhookUrl or lead data");
+        }
+        try {
+            JsonObject payload = new JsonObject();
+            payload.addProperty("client_name", defaultText(clientName, ""));
+            payload.addProperty("full_name", defaultText(lead.fullName, ""));
+            payload.addProperty("phone", defaultText(lead.phone, ""));
+            payload.addProperty("note", defaultText(lead.note, ""));
+            payload.addProperty("utm_source", defaultText(lead.utmSource, ""));
+            payload.addProperty("utm_campaign", defaultText(lead.utmCampaign, ""));
+            payload.addProperty("created_at", defaultText(lead.createdAt, ""));
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(webhookUrl.trim()))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload), StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int status = response.statusCode();
+            if (status >= 200 && status < 300) {
+                return DeliveryOutcome.sent();
+            }
+            if (status == 408 || status == 429 || status >= 500) {
+                return DeliveryOutcome.retryable(status, response.body());
+            }
+            return DeliveryOutcome.permanent(status, response.body());
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return DeliveryOutcome.retryable(0, "Interrupted while sending Zalo webhook");
+        } catch (IOException ex) {
+            return DeliveryOutcome.retryable(0, ex.getClass().getSimpleName() + ": " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            return DeliveryOutcome.permanent(0, ex.getClass().getSimpleName() + ": " + ex.getMessage());
+        }
+    }
+
+    private static ClientConfig loadClientConfig(int clientId) throws SQLException {
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_ZALO_CONFIG_SQL)) {
+            ps.setInt(1, clientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new ClientConfig(
+                        rs.getInt("client_id"),
+                        rs.getString("client_name"),
+                        rs.getString("zalo_app_id"),
+                        rs.getString("zalo_secret_key"),
+                        rs.getString("zalo_access_token"),
+                        rs.getString("zalo_refresh_token"),
+                        rs.getString("zalo_recipient_id"),
+                        rs.getString("zalo_webhook_url")
+                );
+            }
+        }
+    }
+
     private static void sendViaZaloOa(ClientConfig client, LeadData lead) {
         if (isBlank(client.zaloAccessToken) || isBlank(client.zaloRecipientId)) {
             return;
+        }
+        DeliveryOutcome outcome = sendViaZaloOaInternal(client, lead);
+        if (outcome.status != DeliveryOutcome.Status.SENT) {
+            LOGGER.warn("Zalo OA message failed for clientId={}, outcome={}, error={}",
+                    client.clientId, outcome.status, outcome.errorMessage);
+        }
+    }
+
+    private static DeliveryOutcome sendViaZaloOaInternal(ClientConfig client, LeadData lead) {
+        if (isBlank(client.zaloAccessToken) || isBlank(client.zaloRecipientId)) {
+            return DeliveryOutcome.permanent(0, "Missing Zalo OA access_token or recipient_id");
         }
 
         try {
@@ -67,31 +171,46 @@ public final class ZaloNotificationService {
             ZaloSendResult firstAttempt = postOaMessage(client.zaloAccessToken.trim(), client.zaloRecipientId.trim(), messageText);
 
             if (firstAttempt.errorCode == 0) {
-                return;
+                return DeliveryOutcome.sent();
             }
 
             if (firstAttempt.errorCode == ZALO_ERROR_TOKEN_EXPIRED && canRefreshToken(client)) {
                 LOGGER.info("Zalo OA access token expired (-216) for clientId={}; refreshing token...", client.clientId);
                 TokenPair newTokens = refreshZaloToken(client);
-                if (newTokens != null) {
-                    persistTokens(client.clientId, newTokens.accessToken, newTokens.refreshToken);
-                    ZaloSendResult retryAttempt = postOaMessage(
-                            newTokens.accessToken,
-                            client.zaloRecipientId.trim(),
-                            messageText
-                    );
-                    if (retryAttempt.errorCode != 0) {
-                        LOGGER.warn("Zalo OA retry failed for clientId={}, error={}, body={}",
-                                client.clientId, retryAttempt.errorCode, retryAttempt.rawBody);
-                    }
+                if (newTokens == null) {
+                    return DeliveryOutcome.retryable(0, "Failed to refresh expired Zalo OA token");
                 }
-            } else {
-                LOGGER.warn("Zalo OA message failed for clientId={}, error={}, body={}",
-                        client.clientId, firstAttempt.errorCode, firstAttempt.rawBody);
+                persistTokens(client.clientId, newTokens.accessToken, newTokens.refreshToken);
+                ZaloSendResult retryAttempt = postOaMessage(
+                        newTokens.accessToken,
+                        client.zaloRecipientId.trim(),
+                        messageText
+                );
+                if (retryAttempt.errorCode == 0) {
+                    return DeliveryOutcome.sent();
+                }
+                return classifyZaloResult(retryAttempt);
             }
+            return classifyZaloResult(firstAttempt);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return DeliveryOutcome.retryable(0, "Interrupted while sending Zalo OA alert");
+        } catch (IOException ex) {
+            return DeliveryOutcome.retryable(0, ex.getClass().getSimpleName() + ": " + ex.getMessage());
         } catch (Exception ex) {
             LOGGER.error("Unexpected error while sending Zalo OA notification for clientId={}", client.clientId, ex);
+            return DeliveryOutcome.retryable(0, ex.getClass().getSimpleName() + ": " + ex.getMessage());
         }
+    }
+
+    private static DeliveryOutcome classifyZaloResult(ZaloSendResult result) {
+        if (result.httpStatus == 408 || result.httpStatus == 429 || result.httpStatus >= 500) {
+            return DeliveryOutcome.retryable(result.httpStatus, "error=" + result.errorCode + " " + result.rawBody);
+        }
+        if (result.errorCode == ZALO_ERROR_TOKEN_EXPIRED || result.errorCode == -1) {
+            return DeliveryOutcome.retryable(result.httpStatus, "error=" + result.errorCode + " " + result.rawBody);
+        }
+        return DeliveryOutcome.permanent(result.httpStatus, "error=" + result.errorCode + " " + result.rawBody);
     }
 
     private static ZaloSendResult postOaMessage(String accessToken, String recipientId, String messageText)
@@ -126,7 +245,7 @@ public final class ZaloNotificationService {
                 errorCode = 0;
             }
         }
-        return new ZaloSendResult(errorCode, respBody);
+        return new ZaloSendResult(errorCode, response.statusCode(), respBody);
     }
 
     private static TokenPair refreshZaloToken(ClientConfig client) throws Exception {
@@ -182,31 +301,10 @@ public final class ZaloNotificationService {
         if (isBlank(client.zaloWebhookUrl)) {
             return;
         }
-
-        try {
-            JsonObject payload = new JsonObject();
-            payload.addProperty("client_name", defaultText(client.clientName, ""));
-            payload.addProperty("full_name", defaultText(lead.fullName, ""));
-            payload.addProperty("phone", defaultText(lead.phone, ""));
-            payload.addProperty("note", defaultText(lead.note, ""));
-            payload.addProperty("utm_source", defaultText(lead.utmSource, ""));
-            payload.addProperty("utm_campaign", defaultText(lead.utmCampaign, ""));
-            payload.addProperty("created_at", defaultText(lead.createdAt, ""));
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(client.zaloWebhookUrl.trim()))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Content-Type", "application/json; charset=UTF-8")
-                    .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload), StandardCharsets.UTF_8))
-                    .build();
-
-            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                LOGGER.warn("Zalo webhook returned status {} for clientId={}: {}",
-                        response.statusCode(), client.clientId, response.body());
-            }
-        } catch (Exception ex) {
-            LOGGER.error("Failed to send lead payload to Zalo webhook for clientId={}", client.clientId, ex);
+        DeliveryOutcome outcome = sendWebhookSync(client.clientId, client.clientName, client.zaloWebhookUrl, lead);
+        if (outcome.status != DeliveryOutcome.Status.SENT) {
+            LOGGER.warn("Zalo webhook failed for clientId={}, outcome={}, error={}",
+                    client.clientId, outcome.status, outcome.errorMessage);
         }
     }
 
@@ -301,10 +399,12 @@ public final class ZaloNotificationService {
 
     private static final class ZaloSendResult {
         final int errorCode;
+        final int httpStatus;
         final String rawBody;
 
-        ZaloSendResult(int errorCode, String rawBody) {
+        ZaloSendResult(int errorCode, int httpStatus, String rawBody) {
             this.errorCode = errorCode;
+            this.httpStatus = httpStatus;
             this.rawBody = rawBody;
         }
     }

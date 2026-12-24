@@ -3,3 +3,8 @@
 DB_URL=jdbc:mysql://localhost:3306/landingleadgateway?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
 DB_USER=root
 DB_PASS=
+
+# Resend HTTP API for OTP & password-change emails (https://resend.com)
+# Can also be set via env vars RESEND_API_KEY and MAIL_FROM
+resend.apiKey=
+mail.from=Landing Studio <no-reply@landingstudio.info.vn>
