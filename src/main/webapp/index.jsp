@@ -44,26 +44,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261223-mobile2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/tailwind.generated.css?v=20261225-cro">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/landing.css?v=20261225-cro">
     <script src="${pageContext.request.contextPath}/assets/js/ls-tracker.js?v=20261223-pagetypes" data-api-key="sk_live_3bbf22e8c9cee5645bc466c5" defer></script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ["'Plus Jakarta Sans'", "sans-serif"],
-                        editorial: ["'Newsreader'", "serif"],
-                        mono: ["'JetBrains Mono'", "monospace"]
-                    }
-                }
-            }
-        };
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
 
     <!-- Structured Data: ProfessionalService + FAQPage -->
     <script type="application/ld+json">
@@ -74,10 +61,10 @@
           "@type": "ProfessionalService",
           "name": "landingstudio.",
           "description": "Dịch vụ thiết kế Landing Page làm riêng theo từng ngành, không dùng mẫu kéo thả rập khuôn. Tích hợp lọc số điện thoại ảo, ghi nguồn quảng cáo và báo khách mới ngay về Zalo, Telegram.",
-          "url": "https://landingstudio.vn/",
+          "url": "https://landingstudio.info.vn/",
           "areaServed": "VN",
           "telephone": "+84968293081",
-          "email": "contact@landingstudio.vn",
+          "email": "contact@landingstudio.info.vn",
           "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "Dịch vụ Thiết kế và Chăm sóc Landing Page",
@@ -215,19 +202,19 @@
         </a>
 
         <nav class="hidden items-center gap-5 lg:gap-7 text-sm font-medium text-[#44546F] md:flex" aria-label="Điều hướng chính">
-            <button type="button" onclick="lenis.scrollTo('#what-is-lp')" data-i18n="nav.whatIsLp" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="window.lsScrollTo('#what-is-lp')" data-i18n="nav.whatIsLp" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Landing Page là gì?
             </button>
-            <button type="button" onclick="lenis.scrollTo('#lp-types')" data-i18n="nav.lpTypes" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="window.lsScrollTo('#lp-types')" data-i18n="nav.lpTypes" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 3 loại trang
             </button>
-            <button type="button" onclick="lenis.scrollTo('#chapter-2')" data-i18n="nav.story" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="window.lsScrollTo('#chapter-2')" data-i18n="nav.story" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Khác biệt
             </button>
-            <button type="button" onclick="lenis.scrollTo('#pricing')" data-i18n="nav.pricing" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="window.lsScrollTo('#pricing')" data-i18n="nav.pricing" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Bảng giá
             </button>
-            <button type="button" onclick="lenis.scrollTo('#faq')" data-i18n="nav.faq" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
+            <button type="button" onclick="window.lsScrollTo('#faq')" data-i18n="nav.faq" class="whitespace-nowrap transition-colors duration-200 hover:text-[#0C66E4]">
                 Hỏi đáp
             </button>
         </nav>
@@ -245,7 +232,7 @@
             </div>
 
             <button type="button"
-                    onclick="lenis.scrollTo('#register-form')"
+                    onclick="window.lsScrollTo('#register-form')"
                     data-i18n="nav.cta"
                     class="hidden md:inline-flex items-center justify-center rounded-full bg-[#0C66E4] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#0055CC]">
                 Liên hệ
@@ -347,7 +334,7 @@
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <h1 id="hero-title-wrap" class="hero-type-wrap relative mx-auto max-w-[310px] text-[26px] font-bold leading-[1.18] tracking-[-0.03em] text-[#172B4D] sm:max-w-none sm:text-5xl sm:leading-[1.08] sm:tracking-[-0.035em] md:text-[58px]">
                             <span class="hero-type-ghost block">
-                                <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine1">Dịch vụ thiết kế landingpage</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine2">chuyển đổi cao</span>
+                                <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine1">Dịch vụ thiết kế Landing Page</span><br class="hidden sm:block"> <span class="sm:whitespace-nowrap" data-i18n="hero.titleLine2">chuyển đổi cao</span>
                             </span>
                             <span id="hero-title-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                         </h1>
@@ -372,7 +359,7 @@
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <button type="button"
-                                onclick="lenis.scrollTo('#register-form')"
+                                onclick="window.lsScrollTo('#lead-capture-form')"
                                 data-i18n="hero.ctaPrimary"
                                 class="min-h-[44px] w-full rounded-full bg-[#172B4D] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#0C66E4] sm:min-h-[46px] sm:w-auto sm:px-6 sm:py-3 sm:text-[13.5px]">
                             Nhận tư vấn miễn phí
@@ -384,7 +371,7 @@
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
                         <button type="button"
-                                onclick="lenis.scrollTo('#what-is-lp')"
+                                onclick="window.lsScrollTo('#what-is-lp')"
                                 data-i18n="hero.ctaSecondary"
                                 class="min-h-[42px] w-full rounded-full border border-[#DFE1E6] bg-white px-5 py-2 text-[13px] font-medium text-[#172B4D] transition-colors duration-200 hover:border-[#172B4D] sm:min-h-[46px] sm:w-auto sm:px-6 sm:py-3 sm:text-[13.5px]">
                             Landing Page là gì?
@@ -396,14 +383,14 @@
             <!-- Automated Studio Timelapse Blueprint Artboard -->
             <div class="mx-auto mt-8 max-w-4xl sm:mt-12">
                 <div id="hero-artboard"
-                     class="relative h-[216px] w-full overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 backdrop-blur-[2px] sm:h-[250px]">
+                     class="relative flex flex-col gap-2.5 p-3 w-full overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 backdrop-blur-[2px] sm:block sm:h-[250px] sm:p-0">
 
                     <!-- Smart Alignment Guides -->
                     <div id="guide-h" class="snap-guide snap-guide-h" aria-hidden="true"></div>
                     <div id="guide-v" class="snap-guide snap-guide-v" aria-hidden="true"></div>
 
                     <!-- Dynamic SVG Connectors -->
-                    <svg id="board-wires" class="pointer-events-none absolute inset-0 z-10 h-full w-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <svg id="board-wires" class="pointer-events-none absolute inset-0 z-10 hidden h-full w-full sm:block" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <defs>
                             <marker id="arrow-tool" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                                 <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#0C66E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -414,13 +401,13 @@
                     </svg>
 
                     <!-- Node 01 -->
-                    <div id="node-1" class="studio-node z-20 w-[144px] rounded-xl border border-[#DFE1E6] bg-white p-2.5 shadow-sm sm:w-[196px] sm:p-4" data-node="1">
+                    <div id="node-1" class="studio-node z-20 flex w-full items-center gap-2.5 rounded-xl border border-[#DFE1E6] bg-white px-3.5 py-2.5 shadow-sm sm:block sm:w-[196px] sm:p-4" data-node="1">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
-                        <span class="mb-0.5 block font-mono text-[9.5px] text-[#64748B] sm:mb-1 sm:text-[10px]">01</span>
-                        <p class="text-[12px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n1">Đúng 1 mục tiêu</p>
+                        <span class="shrink-0 font-mono text-[10px] text-[#64748B] sm:mb-1 sm:block">01</span>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n1">Đúng 1 mục tiêu</p>
                         <div class="mt-2.5 hidden gap-1.5 sm:flex" aria-hidden="true">
                             <span class="h-1 w-8 rounded-full bg-slate-200"></span>
                             <span class="h-1 w-4 rounded-full bg-slate-100"></span>
@@ -428,13 +415,13 @@
                     </div>
 
                     <!-- Node 02 (Active Selected Frame + Live Typing Copy) -->
-                    <div id="node-2" class="studio-node is-selected z-20 w-[156px] rounded-xl border border-dashed border-[#0C66E4] bg-blue-50/45 p-2.5 sm:w-[206px] sm:p-4" data-node="2">
+                    <div id="node-2" class="studio-node is-selected z-20 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-[#0C66E4] bg-blue-50/45 px-3.5 py-2.5 sm:block sm:w-[206px] sm:p-4" data-node="2">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
-                        <span class="mb-0.5 block font-mono text-[9.5px] text-[#0C66E4] sm:mb-1 sm:text-[10px]">02</span>
-                        <p id="node-2-title-wrap" class="hero-type-wrap relative text-[12px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]">
+                        <span class="shrink-0 font-mono text-[10px] text-[#0C66E4] sm:mb-1 sm:block">02</span>
+                        <p id="node-2-title-wrap" class="hero-type-wrap relative text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]">
                             <span class="hero-type-ghost block" data-i18n="board.n2">Thiết kế làm riêng</span>
                             <span id="node-2-live" class="hero-type-live pointer-events-none absolute inset-0 block" aria-hidden="true"></span>
                         </p>
@@ -445,13 +432,13 @@
                     </div>
 
                     <!-- Node 03 -->
-                    <div id="node-3" class="studio-node z-20 w-[144px] rounded-xl border border-[#DFE1E6] bg-white p-2.5 shadow-sm sm:w-[196px] sm:p-4" data-node="3">
+                    <div id="node-3" class="studio-node z-20 flex w-full items-center gap-2.5 rounded-xl border border-[#DFE1E6] bg-white px-3.5 py-2.5 shadow-sm sm:block sm:w-[196px] sm:p-4" data-node="3">
                         <span class="handle handle-tl" aria-hidden="true"></span>
                         <span class="handle handle-tr" aria-hidden="true"></span>
                         <span class="handle handle-bl" aria-hidden="true"></span>
                         <span class="handle handle-br" aria-hidden="true"></span>
-                        <span class="mb-0.5 block font-mono text-[9.5px] text-[#64748B] sm:mb-1 sm:text-[10px]">03</span>
-                        <p class="text-[12px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n3">Khách về Zalo</p>
+                        <span class="shrink-0 font-mono text-[10px] text-[#64748B] sm:mb-1 sm:block">03</span>
+                        <p class="text-[13px] font-semibold leading-snug text-[#172B4D] sm:text-[14px]" data-i18n="board.n3">Khách về Zalo</p>
                         <div class="mt-2.5 hidden items-center gap-1.5 sm:flex" aria-hidden="true">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#0C66E4]"></span>
                             <span class="h-1 w-9 rounded-full bg-slate-200"></span>
@@ -459,7 +446,7 @@
                     </div>
 
                     <!-- Video Progress Bar -->
-                    <div id="hero-film-progress-track" class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 h-[2px] bg-[#E2E8F0]/70" aria-hidden="true">
+                    <div id="hero-film-progress-track" class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 hidden h-[2px] bg-[#E2E8F0]/70 sm:block" aria-hidden="true">
                         <div id="hero-film-progress" class="h-full w-full origin-left scale-x-0 bg-[#0C66E4]/80"></div>
                     </div>
                 </div>
@@ -561,7 +548,7 @@
                 </p>
             </div>
 
-            <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div data-mobile-carousel class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
                 <!-- Type 01: Lead Generation -->
                 <article class="w-[82vw] max-w-[300px] shrink-0 snap-center scroll-card flex flex-col justify-between rounded-2xl border border-[#0C66E4]/35 bg-white p-5 sm:p-7 shadow-[0_12px_32px_rgba(12,102,228,0.05)] lg:w-auto lg:max-w-none">
                     <div>
@@ -694,6 +681,7 @@
                     </div>
                 </article>
             </div>
+            <div class="carousel-dots mt-3 lg:hidden" data-carousel-dots aria-hidden="true"></div>
         </div>
     </section>
 
@@ -743,8 +731,8 @@
                                             <dd data-i18n="ch2.u1.old1" class="text-right font-medium text-[#44546F]">Trùng khung đại trà</dd>
                                         </div>
                                         <div class="flex items-baseline justify-between gap-3 py-3">
-                                            <dt data-i18n="ch2.u1.k2" class="text-[#5E6C84] shrink-0">Tải trang 4G</dt>
-                                            <dd data-i18n="ch2.u1.old2" class="text-right font-medium tabular-nums text-[#44546F]">&gt; 3.5s · Dễ giật khung</dd>
+                                            <dt data-i18n="ch2.u1.k2" class="text-[#5E6C84] shrink-0">Hiển thị mobile</dt>
+                                            <dd data-i18n="ch2.u1.old2" class="text-right font-medium text-[#44546F]">Dễ vỡ khung, rối mắt</dd>
                                         </div>
                                         <div class="flex items-baseline justify-between gap-3 py-3">
                                             <dt data-i18n="ch2.u1.k3" class="text-[#5E6C84] shrink-0">Chống số ảo</dt>
@@ -769,8 +757,8 @@
                                             <dd data-i18n="ch2.u1.new1" class="text-right font-semibold text-[#172B4D]">Dựng riêng theo ngành</dd>
                                         </div>
                                         <div class="flex items-baseline justify-between gap-3 py-3">
-                                            <dt data-i18n="ch2.u1.k2" class="text-[#5E6C84] shrink-0">Tải trang 4G</dt>
-                                            <dd data-i18n="ch2.u1.new2" class="text-right font-semibold tabular-nums text-[#0C66E4]">&lt; 1.2s · Mượt mobile</dd>
+                                            <dt data-i18n="ch2.u1.k2" class="text-[#5E6C84] shrink-0">Hiển thị mobile</dt>
+                                            <dd data-i18n="ch2.u1.new2" class="text-right font-semibold text-[#0C66E4]">Chuẩn 1 tay, mượt mà</dd>
                                         </div>
                                         <div class="flex items-baseline justify-between gap-3 py-3">
                                             <dt data-i18n="ch2.u1.k3" class="text-[#5E6C84] shrink-0">Chống số ảo</dt>
@@ -782,6 +770,26 @@
                                         </div>
                                     </dl>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3.5 flex flex-col gap-2 rounded-xl border border-[#DFE1E6] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                            <span data-i18n="ch2.demoBarLabel" class="text-xs font-medium text-[#44546F]">Mẫu thiết kế :</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="https://kineta.landingstudio.info.vn/"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   data-i18n="ch2.demo1"
+                                   class="inline-flex min-h-[38px] items-center justify-center rounded-full border border-[#BFD7F7] bg-[#EBF3FF] px-3.5 py-1.5 text-xs font-semibold text-[#0C66E4] transition-colors duration-200 hover:bg-[#0C66E4] hover:text-white">
+                                    Pilates
+                                </a>
+                                <a href="https://tohien.landingstudio.info.vn/"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   data-i18n="ch2.demo2"
+                                   class="inline-flex min-h-[38px] items-center justify-center rounded-full border border-[#DFE1E6] bg-[#F7F8F9] px-3.5 py-1.5 text-xs font-semibold text-[#172B4D] transition-colors duration-200 hover:border-[#0C66E4] hover:text-[#0C66E4]">
+                                    Tơ Hiên
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -814,10 +822,16 @@
                                     data-lightbox-alt="Ảnh chụp màn hình thật trang thống kê Client Portal cho khách hàng"
                                     class="block w-full cursor-zoom-in text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C66E4]"
                                     aria-label="Phóng to ảnh chụp Client Portal thống kê">
-                                <img src="${pageContext.request.contextPath}/assets/images/showcase/client-portal-overview.png?v=20261223"
-                                     alt="Ảnh chụp màn hình thật trang thống kê Client Portal cho khách hàng"
-                                     loading="lazy"
-                                     class="block w-full h-auto">
+                                <picture>
+                                    <source srcset="${pageContext.request.contextPath}/assets/images/showcase/client-portal-overview.webp?v=20261225" type="image/webp">
+                                    <img src="${pageContext.request.contextPath}/assets/images/showcase/client-portal-overview.png?v=20261223"
+                                         alt="Ảnh chụp màn hình thật trang thống kê Client Portal cho khách hàng"
+                                         width="2160"
+                                         height="1470"
+                                         loading="lazy"
+                                         decoding="async"
+                                         class="block w-full h-auto">
+                                </picture>
                             </button>
                         </div>
                     </div>
@@ -850,10 +864,16 @@
                                     data-lightbox-alt="Ảnh chụp màn hình thật danh sách khách hàng và đơn hàng trên Client Portal"
                                     class="block w-full cursor-zoom-in text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C66E4]"
                                     aria-label="Phóng to ảnh chụp Client Portal danh sách Leads">
-                                <img src="${pageContext.request.contextPath}/assets/images/showcase/client-portal-leads.png?v=20261223"
-                                     alt="Ảnh chụp màn hình thật danh sách khách hàng và đơn hàng trên Client Portal"
-                                     loading="lazy"
-                                     class="block w-full h-auto">
+                                <picture>
+                                    <source srcset="${pageContext.request.contextPath}/assets/images/showcase/client-portal-leads.webp?v=20261225" type="image/webp">
+                                    <img src="${pageContext.request.contextPath}/assets/images/showcase/client-portal-leads.png?v=20261223"
+                                         alt="Ảnh chụp màn hình thật danh sách khách hàng và đơn hàng trên Client Portal"
+                                         width="2160"
+                                         height="1290"
+                                         loading="lazy"
+                                         decoding="async"
+                                         class="block w-full h-auto">
+                                </picture>
                             </button>
                         </div>
                     </div>
@@ -920,7 +940,7 @@
                     </p>
                 </div>
 
-                <div id="pricing-cards-grid" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+                <div id="pricing-cards-grid" data-mobile-carousel class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
                     <%
                         for (int idx = 0; idx < designPackages.size(); idx++) {
                             Map<String, Object> pkg = designPackages.get(idx);
@@ -940,6 +960,7 @@
                             String selectPlanVal = nameVi + " (" + formattedPrice + ")";
                     %>
                     <article data-pkg-card-id="<%= pkgId %>"
+                             <%= isFeatured ? "data-featured=\"true\"" : "" %>
                              class="w-[82vw] max-w-[304px] shrink-0 snap-center scroll-card <%= isFeatured ? "relative shadow-[0_12px_32px_rgba(12,102,228,0.06)]" : "border border-[#DFE1E6]" %> flex flex-col justify-between rounded-2xl bg-white p-5 sm:p-8 lg:w-auto lg:max-w-none">
                         <% if (isFeatured) { %>
                         <svg class="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
@@ -979,6 +1000,7 @@
                     </article>
                     <% } %>
                 </div>
+                <div class="carousel-dots mt-3 lg:hidden" data-carousel-dots aria-hidden="true"></div>
 
                 <!-- Pricing Transparency Bar -->
                 <div class="mt-6 grid gap-3.5 rounded-2xl border border-[#DFE1E6] bg-white p-4 sm:mt-8 sm:grid-cols-3 sm:gap-6 sm:p-6">
@@ -1041,7 +1063,7 @@
                 </p>
             </div>
 
-            <div id="care-cards-grid" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div id="care-cards-grid" data-mobile-carousel class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
                 <%
                     for (int idx = 0; idx < carePackages.size(); idx++) {
                         Map<String, Object> pkg = carePackages.get(idx);
@@ -1064,6 +1086,7 @@
                         }
                 %>
                 <article data-pkg-card-id="<%= pkgId %>"
+                         <%= isFeatured ? "data-featured=\"true\"" : "" %>
                          class="w-[82vw] max-w-[304px] shrink-0 snap-center scroll-card <%= isFeatured ? "relative bg-white shadow-[0_12px_32px_rgba(12,102,228,0.06)]" : "border border-[#DFE1E6] bg-white/95" %> flex flex-col justify-between rounded-2xl p-5 sm:p-8 lg:w-auto lg:max-w-none">
                     <% if (isFeatured) { %>
                     <svg class="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
@@ -1113,6 +1136,7 @@
                 </article>
                 <% } %>
             </div>
+            <div class="carousel-dots mt-3 lg:hidden" data-carousel-dots aria-hidden="true"></div>
         </div>
     </section>
 
@@ -1131,7 +1155,7 @@
                 </p>
             </div>
 
-            <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar md:mx-0 md:block md:columns-2 md:gap-5 md:space-y-5 md:overflow-visible md:px-0 md:pb-0 lg:columns-3">
+            <div data-mobile-carousel class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 no-scrollbar md:mx-0 md:block md:columns-2 md:gap-5 md:space-y-5 md:overflow-visible md:px-0 md:pb-0 lg:columns-3">
                 <article class="w-[82vw] max-w-[304px] shrink-0 snap-center break-inside-avoid scroll-card rounded-2xl border border-[#DFE1E6] bg-white p-4 sm:p-6 md:w-auto md:max-w-none">
                     <div class="flex items-center justify-end">
                         <span class="text-[11px] font-semibold text-[#0C66E4]">Studio Growth</span>
@@ -1228,6 +1252,7 @@
                     </div>
                 </article>
             </div>
+            <div class="carousel-dots mt-3 md:hidden" data-carousel-dots aria-hidden="true"></div>
         </div>
     </section>
 
@@ -1392,6 +1417,7 @@
                                    data-i18n-placeholder="form.namePlaceholder"
                                    placeholder="Ví dụ: Nguyễn Văn An"
                                    class="min-h-[48px] w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm">
+                            <p id="fullName-error" class="mt-1.5 hidden text-xs font-medium text-rose-600" role="alert"></p>
                         </div>
 
                         <div>
@@ -1402,6 +1428,7 @@
                                    data-i18n-placeholder="form.phonePlaceholder"
                                    placeholder="Ví dụ: 0912345678"
                                    class="min-h-[48px] w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base tabular-nums text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm">
+                            <p id="phone-error" class="mt-1.5 hidden text-xs font-medium text-rose-600" role="alert"></p>
                         </div>
 
                         <div>
@@ -1414,6 +1441,8 @@
                                       class="w-full rounded-xl border border-[#DFE1E6] bg-[#F7F8F9] px-4 py-3 text-base text-[#172B4D] placeholder-[#44546F]/60 outline-none transition-colors duration-200 focus:border-[#0C66E4] focus:bg-white focus:ring-4 focus:ring-[#0C66E4]/15 sm:text-sm"></textarea>
                         </div>
 
+                        <div id="form-feedback" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
                         <button type="submit" id="submit-btn"
                                 class="flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#0C66E4] px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#0055CC] disabled:cursor-not-allowed disabled:opacity-60">
                             <span id="submit-btn-text" data-i18n="form.submit">Gửi yêu cầu tư vấn</span>
@@ -1422,8 +1451,6 @@
                         <p data-i18n="form.promise" class="text-center text-xs text-[#44546F]">
                             Nhắn lại qua Zalo trong 15 phút giờ hành chính · Không spam gọi làm phiền.
                         </p>
-
-                        <div id="form-feedback" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
                     </form>
                 </div>
             </div>
@@ -1445,7 +1472,7 @@
 
 <!-- Sticky Mobile Bottom Action Bar -->
 <div id="mobile-sticky-bar"
-     class="fixed inset-x-0 bottom-0 z-40 border-t border-[#DFE1E6] bg-white/95 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-md transition-all duration-200 md:hidden">
+     class="fixed inset-x-0 bottom-0 z-40 translate-y-full opacity-0 pointer-events-none border-t border-[#DFE1E6] bg-white/95 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-md transition-all duration-200 md:hidden">
     <div class="mx-auto flex max-w-md items-center gap-2.5">
         <a href="https://zalo.me/0968293081"
            target="_blank"
@@ -1455,7 +1482,7 @@
             Nhắn Zalo
         </a>
         <button type="button"
-                onclick="lenis.scrollTo('#register-form')"
+                onclick="window.lsScrollTo('#lead-capture-form')"
                 data-i18n="mob.quote"
                 class="inline-flex min-h-[46px] flex-[1.35] items-center justify-center rounded-full bg-[#0C66E4] px-4 text-[13px] font-semibold text-white active:bg-[#0055CC]">
             Nhận báo giá
@@ -1488,7 +1515,7 @@
             <span class="font-normal text-[#172B4D]">studio.</span>
         </a>
         <div data-i18n="footer.contact" class="text-xs text-[#44546F]">
-            contact@landingstudio.vn - Zalo/Hotline: 0968 293 081
+            contact@landingstudio.info.vn - Zalo/Hotline: 0968 293 081
         </div>
         <div data-i18n="footer.copy" class="text-xs text-[#44546F]">
             &copy; 2026 landingstudio.
@@ -1499,7 +1526,7 @@
 <script>
     window.__LS_PACKAGES__ = <%= packagesJson %>;
 </script>
-<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261223-mobile2"></script>
-<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261223-mobile2"></script>
+<script src="${pageContext.request.contextPath}/assets/js/i18n.js?v=20261225-cro" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion-core.js?v=20261225-cro" defer></script>
 </body>
 </html>

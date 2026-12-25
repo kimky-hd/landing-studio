@@ -43,7 +43,11 @@
         }
     });
 
-    if (!prefersReducedMotion && typeof Lenis !== "undefined" && hasGsap) {
+    const isTouchDevice =
+        window.matchMedia &&
+        window.matchMedia("(pointer: coarse)").matches;
+
+    if (!prefersReducedMotion && !isTouchDevice && typeof Lenis !== "undefined" && hasGsap) {
         const lenis = new Lenis({
             lerp: 0.09,
             smoothWheel: true
@@ -58,6 +62,12 @@
     } else {
         window.lenis = createScrollFallback(prefersReducedMotion ? "auto" : "smooth");
     }
+
+    window.lsScrollTo = (target) => {
+        if (window.lenis && typeof window.lenis.scrollTo === "function") {
+            window.lenis.scrollTo(target);
+        }
+    };
 
     const initScaledIframes = () => {
         const hosts = document.querySelectorAll("[data-scaled-host]");
@@ -304,9 +314,9 @@
                 noteInput.value = t("form.planPrefix", "Tôi muốn đăng ký tư vấn: ") + planName;
             }
             if (window.lenis) {
-                window.lenis.scrollTo("#register-form");
+                window.lenis.scrollTo("#lead-capture-form");
             }
-            if (nameInput) {
+            if (nameInput && !isTouchDevice) {
                 setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
             }
         });
@@ -322,10 +332,35 @@
         const submitBtn = document.getElementById("submit-btn");
         const submitBtnText = document.getElementById("submit-btn-text");
         const feedbackEl = document.getElementById("form-feedback");
+        const nameInput = document.getElementById("fullName");
+        const phoneInput = document.getElementById("phone");
+        const nameErrorEl = document.getElementById("fullName-error");
+        const phoneErrorEl = document.getElementById("phone-error");
         const endpoint = form.dataset.endpoint;
 
         if (!endpoint) {
             return;
+        }
+
+        const vnPhoneRegex = /^(0|\+84|84)(3|5|7|8|9)[0-9]{8}$/;
+
+        const setFieldError = (inputEl, errorEl, message) => {
+            if (inputEl) {
+                inputEl.classList.toggle("border-rose-500", Boolean(message));
+                inputEl.classList.toggle("border-[#DFE1E6]", !message);
+                inputEl.setAttribute("aria-invalid", message ? "true" : "false");
+            }
+            if (errorEl) {
+                errorEl.textContent = message || "";
+                errorEl.classList.toggle("hidden", !message);
+            }
+        };
+
+        if (nameInput) {
+            nameInput.addEventListener("input", () => setFieldError(nameInput, nameErrorEl, ""));
+        }
+        if (phoneInput) {
+            phoneInput.addEventListener("input", () => setFieldError(phoneInput, phoneErrorEl, ""));
         }
 
         const initialBtnLabel = submitBtnText ? submitBtnText.textContent : "Gửi thông tin";
@@ -379,14 +414,41 @@
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
 
+            const rawName = ((nameInput || {}).value || "").trim();
+            const rawPhone = ((phoneInput || {}).value || "").trim();
+            const cleanedPhone = rawPhone.replace(/[\s.-]+/g, "");
+
+            let firstInvalid = null;
+            if (rawName.length < 2) {
+                setFieldError(nameInput, nameErrorEl, t("form.errName", "Vui lòng nhập họ và tên (tối thiểu 2 ký tự)."));
+                firstInvalid = firstInvalid || nameInput;
+            } else {
+                setFieldError(nameInput, nameErrorEl, "");
+            }
+
+            if (!vnPhoneRegex.test(cleanedPhone)) {
+                setFieldError(phoneInput, phoneErrorEl, t("form.errPhone", "Số điện thoại chưa đúng định dạng Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08, 09)."));
+                firstInvalid = firstInvalid || phoneInput;
+            } else {
+                setFieldError(phoneInput, phoneErrorEl, "");
+            }
+
+            if (firstInvalid) {
+                if (feedbackEl) {
+                    feedbackEl.classList.add("hidden");
+                }
+                firstInvalid.focus({ preventScroll: false });
+                return;
+            }
+
             const params = new URLSearchParams(window.location.search);
             const trackerAttr = (window.LandingStudioTracker && typeof window.LandingStudioTracker.getAttribution === "function")
                 ? window.LandingStudioTracker.getAttribution()
                 : null;
             const payload = {
                 website_url: (document.getElementById("website_url") || {}).value || "",
-                fullName: ((document.getElementById("fullName") || {}).value || "").trim(),
-                phone: ((document.getElementById("phone") || {}).value || "").trim(),
+                fullName: rawName,
+                phone: cleanedPhone,
                 note: ((document.getElementById("note") || {}).value || "").trim(),
                 utm_source: params.get("utm_source") || (trackerAttr && trackerAttr.lastUtm && trackerAttr.lastUtm.utmSource) || "",
                 utm_medium: params.get("utm_medium") || (trackerAttr && trackerAttr.lastUtm && trackerAttr.lastUtm.utmMedium) || "",
@@ -619,6 +681,7 @@
 
     const initMobileStickyBar = () => {
         const bar = document.getElementById("mobile-sticky-bar");
+        const heroSection = document.getElementById("hero-section");
         const formSection = document.getElementById("register-form");
         if (!bar || !formSection || !("IntersectionObserver" in window)) {
             return;
@@ -626,21 +689,117 @@
         if (window.self !== window.top) {
             return;
         }
+
+        let heroVisible = Boolean(heroSection);
+        let formVisible = false;
+
+        const syncBar = () => {
+            const hide = heroVisible || formVisible;
+            bar.classList.toggle("translate-y-full", hide);
+            bar.classList.toggle("opacity-0", hide);
+            bar.classList.toggle("pointer-events-none", hide);
+        };
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                const hide = entry.isIntersecting;
-                bar.classList.toggle("translate-y-full", hide);
-                bar.classList.toggle("opacity-0", hide);
-                bar.classList.toggle("pointer-events-none", hide);
+                if (heroSection && entry.target === heroSection) {
+                    heroVisible = entry.isIntersecting;
+                } else if (entry.target === formSection) {
+                    formVisible = entry.isIntersecting;
+                }
             });
+            syncBar();
         }, { threshold: 0.12 });
+
+        if (heroSection) {
+            observer.observe(heroSection);
+        }
         observer.observe(formSection);
+        syncBar();
+    };
+
+    const initMobileCarousels = () => {
+        const carousels = document.querySelectorAll("[data-mobile-carousel]");
+        if (carousels.length === 0) {
+            return;
+        }
+
+        carousels.forEach((container) => {
+            const cards = Array.from(container.children).filter((el) => el.tagName === "ARTICLE");
+            if (cards.length < 2) {
+                return;
+            }
+
+            const parent = container.parentElement;
+            const dotsHost = parent ? parent.querySelector("[data-carousel-dots]") : null;
+            let dotButtons = [];
+
+            const updateActiveDot = () => {
+                if (dotButtons.length === 0) {
+                    return;
+                }
+                const center = container.scrollLeft + container.clientWidth / 2;
+                let closestIdx = 0;
+                let closestDist = Infinity;
+                cards.forEach((card, idx) => {
+                    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+                    const dist = Math.abs(cardCenter - center);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+                dotButtons.forEach((btn, idx) => {
+                    btn.classList.toggle("is-active", idx === closestIdx);
+                });
+            };
+
+            if (dotsHost) {
+                dotsHost.innerHTML = "";
+                dotButtons = cards.map((card, idx) => {
+                    const dot = document.createElement("button");
+                    dot.type = "button";
+                    dot.className = "carousel-dot" + (idx === 0 ? " is-active" : "");
+                    dot.setAttribute("tabindex", "-1");
+                    dot.addEventListener("click", () => {
+                        const targetLeft = card.offsetLeft - (container.clientWidth - card.offsetWidth) / 2;
+                        container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+                    });
+                    dotsHost.appendChild(dot);
+                    return dot;
+                });
+            }
+
+            let ticking = false;
+            container.addEventListener("scroll", () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    updateActiveDot();
+                    ticking = false;
+                });
+            }, { passive: true });
+
+            if (window.innerWidth < 1024) {
+                const featuredCard = cards.find((c) => c.getAttribute("data-featured") === "true");
+                if (featuredCard) {
+                    requestAnimationFrame(() => {
+                        const targetLeft = featuredCard.offsetLeft - (container.clientWidth - featuredCard.offsetWidth) / 2;
+                        container.scrollLeft = Math.max(0, targetLeft);
+                        updateActiveDot();
+                    });
+                } else {
+                    updateActiveDot();
+                }
+            }
+        });
     };
 
     const initMotion = () => {
         initMobileNav();
         initImageLightbox();
         initMobileStickyBar();
+        initMobileCarousels();
         initScaledIframes();
         initDynamicPackages();
         initCareBillingToggle();
@@ -703,7 +862,13 @@
             }
 
             // Subtle Fade-Up (y: 24, opacity: 0) for content blocks
-            const scrollCards = gsap.utils.toArray(".scroll-card");
+            const isMobileCarouselViewport = window.innerWidth < 1024;
+            const scrollCards = gsap.utils.toArray(".scroll-card").filter((el) => {
+                if (isMobileCarouselViewport && el.closest("[data-mobile-carousel]")) {
+                    return false;
+                }
+                return true;
+            });
             if (scrollCards.length > 0) {
                 gsap.set(scrollCards, { y: 24, opacity: 0 });
                 ScrollTrigger.batch(scrollCards, {
@@ -882,9 +1047,9 @@
             }
             if (bw < 620) {
                 return [
-                    { x: 12, y: 14 },
-                    { x: Math.max(12, Math.round((bw - nodes[1].offsetWidth) / 2)), y: 82 },
-                    { x: Math.max(12, bw - nodes[2].offsetWidth - 12), y: 150 }
+                    { x: 12, y: 10 },
+                    { x: Math.max(12, Math.round((bw - nodes[1].offsetWidth) / 2)), y: 68 },
+                    { x: Math.max(12, bw - nodes[2].offsetWidth - 12), y: 126 }
                 ];
             }
             const gap = Math.min(56, Math.max(16, (bw - nodes[0].offsetWidth - nodes[1].offsetWidth - nodes[2].offsetWidth) / 4));
@@ -930,16 +1095,24 @@
         };
 
         const applyRestingState = (finalPos) => {
+            const isStackedMobile = window.innerWidth < 640;
             finalPos.forEach((pos, idx) => {
-                placeNode(nodes[idx], pos.x, pos.y);
+                if (isStackedMobile) {
+                    nodes[idx].style.left = "";
+                    nodes[idx].style.top = "";
+                } else {
+                    placeNode(nodes[idx], pos.x, pos.y);
+                }
                 nodes[idx].style.opacity = "1";
                 nodes[idx].classList.toggle("is-selected", idx === 1);
                 nodes[idx].classList.toggle("bg-blue-50/45", idx === 1);
                 nodes[idx].classList.toggle("bg-white", idx !== 1);
             });
-            updateWires();
-            wire12.style.opacity = "1";
-            wire23.style.opacity = "1";
+            if (!isStackedMobile) {
+                updateWires();
+                wire12.style.opacity = "1";
+                wire23.style.opacity = "1";
+            }
             if (guideH) guideH.classList.remove("visible");
             if (guideV) guideV.classList.remove("visible");
             if (headlineFrame) headlineFrame.classList.remove("is-active-frame");
@@ -1083,7 +1256,7 @@
             if (secRect.width <= 0 || boardRect.width <= 0) {
                 return;
             }
-            if (secRect.width < 620) {
+            if (secRect.width < 640) {
                 return;
             }
 
