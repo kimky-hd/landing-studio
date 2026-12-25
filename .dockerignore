@@ -1,0 +1,15 @@
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+.mvn/wrapper/*.log
+.env
+.env.*
+src/main/resources/db.local.properties
+src/main/resources/media.local.properties
+deploy/
+docker-compose.yml
+*.log
+*.iml
+.DS_Store

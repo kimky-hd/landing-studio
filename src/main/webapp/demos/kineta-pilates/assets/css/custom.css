@@ -1,0 +1,321 @@
+:root {
+    --bg-obsidian: #0E1210;
+    --bg-canvas: #F5F2EC;
+    --bg-surface: #ECE7DE;
+    --border-hairline: rgba(22, 28, 25, 0.12);
+    --border-hairline-light: rgba(245, 242, 236, 0.16);
+    --ink-primary: #161C19;
+    --ink-muted: #656B66;
+    --ink-mist: #DCE3DE;
+    --accent-bronze: #9C6B49;
+    --accent-bronze-light: #C49571;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--bg-obsidian);
+}
+
+body {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-mist);
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
+}
+
+p, blockquote {
+    text-wrap: pretty;
+}
+
+#scene-hero,
+#marquee-section,
+#scene-about,
+#triet-ly,
+#lo-trinh,
+#trai-nghiem {
+    scroll-margin-top: 72px;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Signature MotionSites Hero Gradient Typography adapted to Kineta Mist-Silver */
+.hero-heading {
+    background: linear-gradient(180deg, #6E7671 0%, #E7E2D8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Architectural Hairlines */
+.hairline-t {
+    border-top: 1px solid var(--border-hairline);
+}
+
+.hairline-b {
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.hairline-light-t {
+    border-top: 1px solid var(--border-hairline-light);
+}
+
+.hairline-light-b {
+    border-bottom: 1px solid var(--border-hairline-light);
+}
+
+/* True-Color Wellness Photography */
+.film-still {
+    filter: contrast(1.02);
+    will-change: transform;
+}
+
+/* Scroll Progress Top Hairline */
+#scroll-progress-bar {
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+}
+
+/* 3-Zone Adaptive Sticky Navigation */
+#site-nav {
+    color: var(--bg-canvas);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+#site-nav.scrolled {
+    background-color: rgba(245, 242, 236, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+}
+
+#site-nav.scrolled .nav-links-wrap {
+    color: rgba(22, 28, 25, 0.78);
+}
+
+#site-nav.scrolled .nav-cta-pill {
+    border-color: rgba(22, 28, 25, 0.25);
+    color: var(--ink-primary);
+}
+
+#site-nav.nav-on-dark {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    color: var(--ink-mist);
+}
+
+#site-nav.nav-on-dark.scrolled {
+    background-color: rgba(14, 18, 16, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: var(--border-hairline-light);
+    color: var(--bg-canvas);
+}
+
+#site-nav.nav-on-dark .nav-links-wrap {
+    color: rgba(220, 227, 222, 0.82);
+}
+
+#site-nav.nav-on-dark .nav-cta-pill {
+    border-color: rgba(220, 227, 222, 0.34);
+    color: var(--bg-canvas);
+}
+
+#site-nav.nav-on-dark .nav-cta-pill:hover {
+    background-color: var(--accent-bronze);
+    border-color: var(--accent-bronze);
+    color: var(--bg-canvas);
+}
+
+.nav-link {
+    position: relative;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.nav-link:hover {
+    opacity: 0.7;
+}
+
+/* Primary Restrained Bronze CTA Pill */
+.kineta-cta-pill {
+    background: linear-gradient(135deg, #212A25 0%, #9C6B49 100%);
+    color: var(--bg-canvas);
+    border: 1px solid rgba(245, 242, 236, 0.28);
+    transition: transform 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
+}
+
+.kineta-cta-pill:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    border-color: rgba(245, 242, 236, 0.65);
+}
+
+/* Hero Portrait Magnet Wrapper */
+.magnet-wrap {
+    will-change: transform;
+    transition: transform 0.6s ease-in-out;
+}
+
+.magnet-wrap.is-active {
+    transition: transform 0.3s ease-out;
+}
+
+/* Dual Opposite Scroll Marquee */
+.marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+/* Word-Safe Character-by-Character Scroll Scrub */
+.char-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.char-letter {
+    display: inline-block;
+    opacity: 0.2;
+    will-change: opacity;
+}
+
+/* Sticky Stacking Cards (Desktop >= 1024px) */
+@media (min-width: 1024px) {
+    .stack-card-slot {
+        height: 82vh;
+        min-height: 620px;
+    }
+
+    .stack-card-inner {
+        position: sticky;
+        top: 6rem;
+        will-change: transform;
+    }
+}
+
+/* Mobile Clean Vertical Card Rhythm (< 1024px) */
+@media (max-width: 1023.98px) {
+    .stack-card-slot {
+        margin-bottom: 1.5rem;
+    }
+
+    .stack-card-inner {
+        position: relative;
+        top: 0 !important;
+        transform: none !important;
+    }
+}
+
+/* Editorial Form Fields & Choice Chips */
+.editorial-input {
+    width: 100%;
+    min-height: 48px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(22, 28, 25, 0.22);
+    padding: 0.7rem 0;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    border-radius: 0;
+    transition: border-color 0.25s ease;
+}
+
+@media (max-width: 639.98px) {
+    .editorial-input {
+        font-size: 16px;
+    }
+}
+
+.editorial-input::placeholder {
+    color: rgba(101, 107, 102, 0.65);
+}
+
+.editorial-input:focus {
+    outline: none;
+    border-bottom-color: var(--accent-bronze);
+}
+
+.choice-chip {
+    min-height: 44px;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.choice-chip[aria-pressed="true"] {
+    background-color: var(--ink-primary);
+    color: var(--bg-canvas);
+    border-color: var(--ink-primary);
+}
+
+.choice-chip:hover:not([aria-pressed="true"]) {
+    border-color: rgba(22, 28, 25, 0.45);
+}
+
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* Mobile Drawer */
+.mobile-drawer {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.mobile-drawer.is-open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* SVG Footer Brandmark */
+.footer-brandmark-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid rgba(245, 242, 236, 0.35);
+    border-top-color: #F5F2EC;
+    border-radius: 9999px;
+    animation: kineta-spin 0.7s linear infinite;
+}
+
+@keyframes kineta-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .char-letter {
+        opacity: 1 !important;
+    }
+    .magnet-wrap {
+        transform: none !important;
+    }
+    .mobile-drawer {
+        transition: none;
+    }
+}

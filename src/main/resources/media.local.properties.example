@@ -1,0 +1,12 @@
+# Copy this file to src/main/resources/media.local.properties for local development only.
+# media.local.properties is ignored by Git so API keys are never pushed to remote repositories.
+#
+# Note: "curated" presets and "openverse" (CC0 / Public Domain) work immediately WITHOUT any API key.
+# Adding any of the free keys below unlocks higher-volume live photography search in Admin Cockpit -> 04. Thư viện Ảnh:
+# - Pexels (Free API key): https://www.pexels.com/api/
+# - Unsplash (Free Demo/Production Access Key): https://unsplash.com/developers
+# - Pixabay (Free API key): https://pixabay.com/api/docs/
+
+PEXELS_API_KEY=
+UNSPLASH_ACCESS_KEY=
+PIXABAY_API_KEY=

@@ -1,0 +1,31 @@
+# Caddy v2 reverse proxy for landing-studio (Tomcat 10.1) behind Cloudflare
+# Make sure APP_DOMAIN and API_DOMAIN are set in .env before running docker compose.
+
+{$APP_DOMAIN:localhost}, www.{$APP_DOMAIN:localhost}, {$API_DOMAIN:api.localhost} {
+    encode zstd gzip
+
+    # Disable buffering for Server-Sent Events (Admin Cockpit realtime stream)
+    @sse {
+        path /api/v1/admin/stream /api/admin/stream
+    }
+    reverse_proxy @sse app:8080 {
+        flush_interval -1
+        header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+        header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # Standard HTTP/API reverse proxy to Tomcat
+    reverse_proxy app:8080 {
+        header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+        header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # Basic security headers
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}
