@@ -1,5 +1,7 @@
 # Copy this file to src/main/resources/db.local.properties for local development only.
 # db.local.properties is ignored by Git so credentials are never pushed to remote repositories.
+# In production, DB_URL, DB_USER, and DB_PASS must be provided via OS environment variables
+# or JVM system properties (e.g. -DDB_PASS=...). DB_PASS has no hardcoded fallback.
 DB_URL=jdbc:mysql://localhost:3306/landingleadgateway?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
 DB_USER=root
 DB_PASS=

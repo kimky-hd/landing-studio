@@ -29,6 +29,14 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 /**
@@ -40,6 +48,25 @@ public class LeadCaptureServlet extends HttpServlet {
     private static final Logger LOGGER = LoggerFactory.getLogger(LeadCaptureServlet.class);
     private static final Gson GSON = new Gson();
     private static final Pattern VN_PHONE_PATTERN = Pattern.compile("^(0|\\+84)[35789][0-9]{8}$");
+    private static final Pattern LOCALHOST_ORIGIN_PATTERN =
+            Pattern.compile("^http://(localhost|127\\.0\\.0\\.1)(:\\d+)?$", Pattern.CASE_INSENSITIVE);
+    private static final Set<String> DEFAULT_ALLOWED_ORIGINS = Set.of(
+            "https://landingstudio.info.vn",
+            "https://www.landingstudio.info.vn",
+            "https://tohien.landingstudio.info.vn",
+            "https://kineta.landingstudio.info.vn"
+    );
+    private static final int SC_TOO_MANY_REQUESTS = 429;
+    private static final String RATE_LIMIT_MESSAGE = "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.";
+    private static final int IP_RATE_LIMIT_MAX = 5;
+    private static final long IP_RATE_LIMIT_WINDOW_MS = 60_000L;
+    private static final int CLIENT_PHONE_RATE_LIMIT_MAX = 3;
+    private static final long CLIENT_PHONE_RATE_LIMIT_WINDOW_MS = 600_000L;
+    private static final int CLEANUP_EVERY_N_CHECKS = 64;
+
+    private static final ConcurrentHashMap<String, Deque<Long>> IP_RATE_BUCKETS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Deque<Long>> CLIENT_PHONE_RATE_BUCKETS = new ConcurrentHashMap<>();
+    private static final AtomicInteger RATE_CHECK_COUNTER = new AtomicInteger(0);
 
     private static final String CLIENT_LOOKUP_SQL =
             "SELECT client_id, client_name, telegram_bot_token, telegram_chat_id, "
@@ -68,7 +95,9 @@ public class LeadCaptureServlet extends HttpServlet {
 
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        applyCorsHeaders(resp);
+        if (!handleCors(req, resp)) {
+            return;
+        }
         resp.setHeader("Access-Control-Max-Age", "86400");
         resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
     }
@@ -76,11 +105,19 @@ public class LeadCaptureServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         req.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        applyCorsHeaders(resp);
+        if (!handleCors(req, resp)) {
+            return;
+        }
 
         String apiKey = trimToNull(req.getHeader("X-Client-Key"));
         if (apiKey == null) {
             writeJson(resp, HttpServletResponse.SC_UNAUTHORIZED, false, "Thiếu header xác thực X-Client-Key.");
+            return;
+        }
+
+        String ipAddress = resolveClientIp(req);
+        if (!allowIpRequest(ipAddress, System.currentTimeMillis())) {
+            writeJson(resp, SC_TOO_MANY_REQUESTS, false, RATE_LIMIT_MESSAGE);
             return;
         }
 
@@ -93,7 +130,6 @@ public class LeadCaptureServlet extends HttpServlet {
             return;
         }
 
-        String ipAddress = resolveClientIp(req);
         try (Connection conn = DBContext.getConnection()) {
             LeadResult result = processLeadRequest(conn, apiKey, rawBody, ipAddress, true);
             writeJson(resp, result.statusCode, result.success, result.message);
@@ -181,6 +217,10 @@ public class LeadCaptureServlet extends HttpServlet {
         ClientInfo client = findActiveClient(conn, apiKey);
         if (client == null) {
             return new LeadResult(HttpServletResponse.SC_FORBIDDEN, false, "API key không hợp lệ hoặc đã bị vô hiệu hóa.", null);
+        }
+
+        if (!allowClientPhoneRequest(client.clientId, normalizedPhone, System.currentTimeMillis())) {
+            return new LeadResult(SC_TOO_MANY_REQUESTS, false, RATE_LIMIT_MESSAGE, null);
         }
 
         long leadId;
@@ -464,10 +504,138 @@ public class LeadCaptureServlet extends HttpServlet {
         return sb.toString();
     }
 
-    private static void applyCorsHeaders(HttpServletResponse resp) {
-        resp.setHeader("Access-Control-Allow-Origin", "*");
+    private static boolean handleCors(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String origin = trimToNull(req.getHeader("Origin"));
+        if (origin == null) {
+            return true;
+        }
+        if (!isOriginAllowed(origin)) {
+            writeJson(resp, HttpServletResponse.SC_FORBIDDEN, false, "Origin không được phép truy cập.");
+            return false;
+        }
+        resp.setHeader("Access-Control-Allow-Origin", origin);
+        resp.setHeader("Vary", "Origin");
         resp.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         resp.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Client-Key");
+        return true;
+    }
+
+    static boolean isOriginAllowed(String rawOrigin) {
+        String origin = normalizeOrigin(rawOrigin);
+        if (origin == null) {
+            return false;
+        }
+        String blockLocalhost = resolveConfig("BLOCK_LOCALHOST_ORIGINS");
+        boolean allowLocalhost = !"true".equalsIgnoreCase(blockLocalhost);
+        if (allowLocalhost && LOCALHOST_ORIGIN_PATTERN.matcher(origin).matches()) {
+            return true;
+        }
+        Set<String> allowedOrigins = resolveAllowedOrigins();
+        return allowedOrigins.contains(origin.toLowerCase());
+    }
+
+    private static Set<String> resolveAllowedOrigins() {
+        String configured = resolveConfig("ALLOWED_ORIGINS");
+        if (configured == null || configured.isBlank()) {
+            return DEFAULT_ALLOWED_ORIGINS;
+        }
+        Set<String> result = new HashSet<>();
+        for (String entry : configured.split(",")) {
+            String normalized = normalizeOrigin(entry);
+            if (normalized != null) {
+                result.add(normalized.toLowerCase());
+            }
+        }
+        return result.isEmpty() ? DEFAULT_ALLOWED_ORIGINS : result;
+    }
+
+    private static String normalizeOrigin(String value) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null) {
+            return null;
+        }
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1).trim();
+        }
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static String resolveConfig(String key) {
+        String sysProp = System.getProperty(key);
+        if (sysProp != null) {
+            return sysProp.trim();
+        }
+        String envVar = System.getenv(key);
+        return envVar != null ? envVar.trim() : null;
+    }
+
+    static boolean allowIpRequest(String ipAddress, long nowMs) {
+        String key = (ipAddress == null || ipAddress.isBlank()) ? "unknown" : ipAddress.trim();
+        return checkSlidingWindow(IP_RATE_BUCKETS, key, IP_RATE_LIMIT_MAX, IP_RATE_LIMIT_WINDOW_MS, nowMs);
+    }
+
+    static boolean allowClientPhoneRequest(int clientId, String normalizedPhone, long nowMs) {
+        String phoneKey = (normalizedPhone == null) ? "" : normalizedPhone.trim();
+        String key = clientId + ":" + phoneKey;
+        return checkSlidingWindow(
+                CLIENT_PHONE_RATE_BUCKETS,
+                key,
+                CLIENT_PHONE_RATE_LIMIT_MAX,
+                CLIENT_PHONE_RATE_LIMIT_WINDOW_MS,
+                nowMs
+        );
+    }
+
+    static void resetRateLimitsForTest() {
+        IP_RATE_BUCKETS.clear();
+        CLIENT_PHONE_RATE_BUCKETS.clear();
+        RATE_CHECK_COUNTER.set(0);
+    }
+
+    private static boolean checkSlidingWindow(
+            ConcurrentHashMap<String, Deque<Long>> buckets,
+            String key,
+            int maxRequests,
+            long windowMs,
+            long nowMs
+    ) {
+        if ((RATE_CHECK_COUNTER.incrementAndGet() % CLEANUP_EVERY_N_CHECKS) == 0) {
+            pruneExpiredBuckets(IP_RATE_BUCKETS, IP_RATE_LIMIT_WINDOW_MS, nowMs);
+            pruneExpiredBuckets(CLIENT_PHONE_RATE_BUCKETS, CLIENT_PHONE_RATE_LIMIT_WINDOW_MS, nowMs);
+        }
+        long cutoff = nowMs - windowMs;
+        Deque<Long> timestamps = buckets.computeIfAbsent(key, ignored -> new ArrayDeque<>());
+        synchronized (timestamps) {
+            while (!timestamps.isEmpty() && timestamps.peekFirst() <= cutoff) {
+                timestamps.pollFirst();
+            }
+            if (timestamps.size() >= maxRequests) {
+                return false;
+            }
+            timestamps.addLast(nowMs);
+            return true;
+        }
+    }
+
+    private static void pruneExpiredBuckets(
+            ConcurrentHashMap<String, Deque<Long>> buckets,
+            long windowMs,
+            long nowMs
+    ) {
+        long cutoff = nowMs - windowMs;
+        Iterator<Map.Entry<String, Deque<Long>>> it = buckets.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Deque<Long>> entry = it.next();
+            Deque<Long> deque = entry.getValue();
+            synchronized (deque) {
+                while (!deque.isEmpty() && deque.peekFirst() <= cutoff) {
+                    deque.pollFirst();
+                }
+                if (deque.isEmpty()) {
+                    it.remove();
+                }
+            }
+        }
     }
 
     private static void writeJson(HttpServletResponse resp, int statusCode, boolean success, String message)

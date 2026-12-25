@@ -14,7 +14,8 @@ import java.util.Properties;
 /**
  * Manages the singleton HikariCP connection pool for the MySQL lead gateway database.
  * Configuration resolution order: JVM system properties (-DDB_*) -> OS environment variables
- * (DB_*) -> optional gitignored classpath resource (db.local.properties) -> local defaults.
+ * (DB_*) -> optional gitignored classpath resource (db.local.properties).
+ * Note: DB_PASS has no hardcoded fallback and must be explicitly configured.
  */
 public final class DBContext {
 
@@ -23,7 +24,6 @@ public final class DBContext {
     private static final String DEFAULT_DB_URL =
             "jdbc:mysql://localhost:3306/landingleadgateway?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8";
     private static final String DEFAULT_DB_USER = "root";
-    private static final String DEFAULT_DB_PASS = "Admin@123456";
     private static final String LOCAL_PROPERTIES_RESOURCE = "db.local.properties";
 
     private static volatile HikariDataSource dataSource;
@@ -68,7 +68,7 @@ public final class DBContext {
 
         String dbUrl = resolveSetting("DB_URL", localProps, DEFAULT_DB_URL, false);
         String dbUser = resolveSetting("DB_USER", localProps, DEFAULT_DB_USER, false);
-        String dbPass = resolveSetting("DB_PASS", localProps, DEFAULT_DB_PASS, true);
+        String dbPass = resolvePassword(localProps);
 
         HikariConfig config = new HikariConfig();
         config.setDriverClassName("com.mysql.cj.jdbc.Driver");
@@ -110,6 +110,30 @@ public final class DBContext {
 
 
     
+    static String resolvePassword(Properties localProps) throws SQLException {
+        String sysProp = System.getProperty("DB_PASS");
+        if (sysProp != null) {
+            return sysProp;
+        }
+
+        String envVar = System.getenv("DB_PASS");
+        if (envVar != null) {
+            return envVar;
+        }
+
+        if (localProps != null) {
+            String fileProp = localProps.getProperty("DB_PASS");
+            if (fileProp != null) {
+                return fileProp;
+            }
+        }
+
+        throw new SQLException(
+                "DB_PASS is not configured. Set -DDB_PASS, environment variable DB_PASS, "
+                        + "or DB_PASS in gitignored src/main/resources/db.local.properties."
+        );
+    }
+
     private static String resolveSetting(
             String key,
             Properties localProps,

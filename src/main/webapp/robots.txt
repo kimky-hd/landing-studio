@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://landingstudio.vn/sitemap.xml
+Sitemap: https://landingstudio.info.vn/sitemap.xml
