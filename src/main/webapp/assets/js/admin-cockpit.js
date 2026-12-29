@@ -73,23 +73,7 @@
         distinctUtmSources: [],
         dailyChart: null,
         utmChart: null,
-        hourlyChart: null,
-
-        media: {
-            initialized: false,
-            viewMode: "stock",
-            provider: "auto",
-            category: "all",
-            orientation: "all",
-            query: "",
-            page: 1,
-            perPage: 12,
-            total: 0,
-            items: [],
-            providers: [],
-            categories: [],
-            bookmarkedUrls: []
-        }
+        hourlyChart: null
     };
 
     var TAB_HEADERS = {
@@ -113,9 +97,9 @@
             title: "Quản lý Tài khoản Khách hàng & Quản trị",
             subtitle: "Theo dõi danh sách tài khoản, đặt lại mật khẩu và khóa/mở khóa quyền đăng nhập."
         },
-        media: {
-            title: "Thư viện Ảnh Miễn Phí Bản Quyền",
-            subtitle: "Tìm và lấy nhanh đường dẫn ảnh chuẩn thương mại cho các dự án Landing Page."
+        finance: {
+            title: "Quản lý Dự án & Dòng tiền Studio",
+            subtitle: "Theo dõi tiến độ bàn giao khách hàng, công nợ hợp đồng và thu chi thực tế của Landing Studio."
         }
     };
 
@@ -140,6 +124,9 @@
             refreshAllActiveData();
             loadRealtime(false);
             connectRealtimeStream();
+            if (AUTH.isAdmin) {
+                loadPoolStatus();
+            }
         });
 
         setInterval(function () {
@@ -152,6 +139,14 @@
                 }
             }
         }, 12000);
+
+        if (AUTH.isAdmin) {
+            setInterval(function () {
+                if (document.visibilityState === "visible") {
+                    loadPoolStatus();
+                }
+            }, 60000);
+        }
     }
 
     function bindEvents() {
@@ -394,6 +389,16 @@
                     });
             });
         }
+        if (byId("openPortfolioEditorBtn")) {
+            byId("openPortfolioEditorBtn").addEventListener("click", function () {
+                var host = (window.location.hostname || "").toLowerCase();
+                var isLocal = host === "localhost" || host === "127.0.0.1";
+                var target = isLocal
+                    ? "http://localhost:4321/resume?edit=1"
+                    : "https://kimky.landingstudio.info.vn/resume?edit=1";
+                window.open(target, "_blank", "noopener,noreferrer");
+            });
+        }
         if (byId("openChangePasswordBtn")) {
             byId("openChangePasswordBtn").addEventListener("click", openChangePasswordModal);
         }
@@ -414,6 +419,9 @@
     }
 
     function bindAdminOnlyEvents() {
+        if (byId("syncLeadPoolBtn")) {
+            byId("syncLeadPoolBtn").addEventListener("click", handleManualPoolSync);
+        }
         if (byId("clientApplyBtn")) {
             byId("clientApplyBtn").addEventListener("click", function () {
                 state.clientSearch = (byId("clientSearchInput").value || "").trim();
@@ -609,13 +617,11 @@
         if (byId("packageDrawerForm")) {
             byId("packageDrawerForm").addEventListener("submit", handleSavePackage);
         }
-
-        bindMediaEvents();
     }
 
     function switchTab(tab) {
         if (!tab || !TAB_HEADERS[tab]) return;
-        if (!AUTH.isAdmin && (tab === "clients" || tab === "packages" || tab === "users" || tab === "media")) {
+        if (!AUTH.isAdmin && (tab === "clients" || tab === "packages" || tab === "users" || tab === "finance")) {
             return;
         }
         state.activeTab = tab;
@@ -650,8 +656,10 @@
             loadPackages();
         } else if (tab === "users") {
             loadUsers();
-        } else if (tab === "media") {
-            ensureMediaTabReady();
+        } else if (tab === "finance") {
+            if (window.__LS_FINANCE__ && typeof window.__LS_FINANCE__.activate === "function") {
+                window.__LS_FINANCE__.activate();
+            }
         }
     }
 
@@ -964,6 +972,9 @@
         }
         if (t === "SALES") {
             return { code: "SALES", label: "Sales Page", cls: "bg-[#EBF5EE] text-[#107E3E] border-[#C5E2CE]" };
+        }
+        if (t === "PORTFOLIO") {
+            return { code: "PORTFOLIO", label: "Portfolio / CV", cls: "bg-[#F3E8FF] text-[#6B21A8] border-[#D8B4FE]" };
         }
         return { code: "LEAD_GEN", label: "Lead Gen", cls: "bg-[#EBF3FF] text-[#0C66E4] border-[#BFD7F7]" };
     }
@@ -1983,6 +1994,9 @@
                 '  </td>' +
                 '  <td class="px-4 py-3 min-w-[200px]">' +
                 '    <input type="text" data-lead-id="' + lead.leadId + '" value="' + escapeAttr(lead.adminNote || "") + '" placeholder="Thêm ghi chú xử lý..." class="lead-note-input w-full h-8 px-2.5 rounded border border-[#DFE1E6] bg-white text-[12px] text-[#172B4D] focus:outline-none focus:border-[#0C66E4]">' +
+                (AUTH.isAdmin
+                    ? '    <button type="button" data-lead-to-proj-idx="' + idx + '" class="lead-to-project-btn mt-1.5 inline-flex items-center h-7 px-2.5 rounded border border-[#BFD7F7] bg-[#EBF3FF] hover:bg-[#DCEBFF] text-[11px] font-medium text-[#0C66E4]">+ Chuyển thành Dự án</button>'
+                    : '') +
                 '  </td>' +
                 '</tr>'
             );
@@ -1992,6 +2006,15 @@
             btn.addEventListener("click", function () {
                 var lead = rows[Number(btn.getAttribute("data-journey-idx"))];
                 if (lead) openLeadJourneyModal(lead);
+            });
+        });
+
+        tbody.querySelectorAll(".lead-to-project-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var lead = rows[Number(btn.getAttribute("data-lead-to-proj-idx"))];
+                if (lead && window.__LS_FINANCE__ && typeof window.__LS_FINANCE__.openCreateProjectFromLead === "function") {
+                    window.__LS_FINANCE__.openCreateProjectFromLead(lead);
+                }
             });
         });
 
@@ -2791,324 +2814,6 @@
         document.body.removeChild(area);
     }
 
-    function bindMediaEvents() {
-        var toggleGuide = byId("toggleMediaKeyGuideBtn");
-        if (toggleGuide) {
-            toggleGuide.addEventListener("click", function () {
-                byId("mediaKeyGuideBox").classList.toggle("hidden");
-            });
-        }
-
-        document.querySelectorAll(".media-view-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var mode = btn.getAttribute("data-media-view");
-                state.media.viewMode = mode;
-                state.media.page = 1;
-                document.querySelectorAll(".media-view-btn").forEach(function (b) {
-                    var active = b.getAttribute("data-media-view") === mode;
-                    b.classList.toggle("bg-white", active);
-                    b.classList.toggle("text-[#0C66E4]", active);
-                    b.classList.toggle("text-[#44546F]", !active);
-                });
-                if (mode === "bookmarks") loadMediaBookmarks();
-                else loadMediaSearch(1);
-            });
-        });
-
-        var form = byId("mediaSearchForm");
-        if (form) {
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-                state.media.query = byId("mediaSearchInput").value.trim();
-                state.media.provider = byId("mediaProviderSelect").value;
-                state.media.orientation = byId("mediaOrientationSelect").value;
-                state.media.page = 1;
-                if (state.media.viewMode === "bookmarks") loadMediaBookmarks();
-                else loadMediaSearch(1);
-            });
-        }
-
-        if (byId("mediaProviderSelect")) {
-            byId("mediaProviderSelect").addEventListener("change", function () {
-                state.media.provider = this.value;
-                if (state.media.viewMode === "stock") loadMediaSearch(1);
-            });
-        }
-        if (byId("mediaOrientationSelect")) {
-            byId("mediaOrientationSelect").addEventListener("change", function () {
-                state.media.orientation = this.value;
-                if (state.media.viewMode === "stock") loadMediaSearch(1);
-            });
-        }
-        if (byId("mediaPrevPageBtn")) {
-            byId("mediaPrevPageBtn").addEventListener("click", function () {
-                if (state.media.page > 1) loadMediaSearch(state.media.page - 1);
-            });
-        }
-        if (byId("mediaNextPageBtn")) {
-            byId("mediaNextPageBtn").addEventListener("click", function () {
-                loadMediaSearch(state.media.page + 1);
-            });
-        }
-    }
-
-    function ensureMediaTabReady() {
-        if (state.media.initialized) return;
-        state.media.initialized = true;
-        loadMediaProviders().then(function () {
-            loadMediaBookmarksCount();
-            loadMediaSearch(1);
-        });
-    }
-
-    function loadMediaProviders() {
-        return apiFetch(API_BASE + "/media/providers")
-            .then(function (data) {
-                state.media.providers = data.providers || [];
-                state.media.categories = data.categories || [];
-                renderMediaProviderChips();
-                renderMediaCategories();
-            })
-            .catch(function (err) {
-                showToast(err.message, true);
-            });
-    }
-
-    function loadMediaBookmarksCount() {
-        apiFetch(API_BASE + "/media/bookmarks")
-            .then(function (data) {
-                var items = data.items || [];
-                if (byId("mediaBookmarkCountBadge")) byId("mediaBookmarkCountBadge").textContent = String(items.length);
-                state.media.bookmarkedUrls = items.map(function (i) { return i.url; });
-            })
-            .catch(function () {});
-    }
-
-    function renderMediaProviderChips() {
-        var container = byId("mediaProviderChips");
-        var select = byId("mediaProviderSelect");
-        if (!container) return;
-
-        container.innerHTML = state.media.providers
-            .filter(function (p) { return p.id !== "auto"; })
-            .map(function (p) {
-                var badgeClass = p.configured
-                    ? "bg-[#EBF5EE] text-[#107E3E] border-[#C5E2CE]"
-                    : "bg-[#F1F2F4] text-[#5E6C84] border-[#DFE1E6]";
-                var statusLabel = p.configured ? "Sẵn sàng" : "Chưa gắn key";
-                return (
-                    '<span title="' + escapeAttr(p.note) + '" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[11px] font-medium ' + badgeClass + '">' +
-                    '  <span>' + escapeHtml(p.label) + '</span>' +
-                    '  <span class="opacity-75">• ' + statusLabel + '</span>' +
-                    '</span>'
-                );
-            }).join("");
-
-        if (select) {
-            var current = state.media.provider || "auto";
-            select.innerHTML = state.media.providers.map(function (p) {
-                var disabledAttr = (!p.configured && p.requiresKey) ? " disabled" : "";
-                var suffix = (!p.configured && p.requiresKey) ? " (Chưa gắn key)" : "";
-                return '<option value="' + escapeAttr(p.id) + '"' + disabledAttr + '>' + escapeHtml(p.label + suffix) + '</option>';
-            }).join("");
-            select.value = current;
-        }
-    }
-
-    function renderMediaCategories() {
-        var container = byId("mediaCategoryPills");
-        if (!container) return;
-
-        container.innerHTML = state.media.categories.map(function (cat) {
-            var active = state.media.category === cat.id;
-            var cls = active
-                ? "bg-[#0C66E4] text-white border-[#0C66E4]"
-                : "bg-white text-[#44546F] border-[#DFE1E6] hover:bg-[#F5F6F7]";
-            return '<button type="button" data-cat-id="' + escapeAttr(cat.id) + '" class="media-cat-pill h-7 px-3 rounded-full border text-[12px] font-medium transition-colors ' + cls + '">' + escapeHtml(cat.label) + '</button>';
-        }).join("");
-
-        container.querySelectorAll(".media-cat-pill").forEach(function (pill) {
-            pill.addEventListener("click", function () {
-                state.media.category = pill.getAttribute("data-cat-id") || "all";
-                state.media.page = 1;
-                renderMediaCategories();
-                if (state.media.viewMode === "bookmarks") loadMediaBookmarks();
-                else loadMediaSearch(1);
-            });
-        });
-    }
-
-    function loadMediaSearch(page) {
-        state.media.page = page || 1;
-        var grid = byId("mediaResultsGrid");
-        if (!grid) return;
-        grid.innerHTML = '<div class="col-span-full bg-white border border-[#DFE1E6] rounded-lg p-8 text-center text-[13px] text-[#5E6C84]">Đang tải danh sách ảnh...</div>';
-
-        var params = new URLSearchParams();
-        params.set("provider", state.media.provider || "auto");
-        if (state.media.query) params.set("q", state.media.query);
-        if (state.media.category) params.set("category", state.media.category);
-        if (state.media.orientation) params.set("orientation", state.media.orientation);
-        params.set("page", String(state.media.page));
-        params.set("perPage", String(state.media.perPage));
-
-        return apiFetch(API_BASE + "/media/search?" + params.toString())
-            .then(function (data) {
-                state.media.items = data.items || [];
-                state.media.total = Number(data.total || state.media.items.length);
-                state.media.bookmarkedUrls = data.bookmarkedUrls || [];
-                byId("mediaResultSummary").textContent = "Nguồn: " + (data.providerLabel || data.provider) + " — " + formatNumber(state.media.total) + " kết quả";
-                renderMediaGrid(false);
-                updateMediaPagination();
-            })
-            .catch(function (err) {
-                grid.innerHTML = '<div class="col-span-full bg-white border border-[#F5C2C7] rounded-lg p-6 text-center text-[13px] text-[#B00020]">' + escapeHtml(err.message) + '</div>';
-                byId("mediaPaginationBar").classList.add("hidden");
-            });
-    }
-
-    function loadMediaBookmarks() {
-        var grid = byId("mediaResultsGrid");
-        if (!grid) return;
-        grid.innerHTML = '<div class="col-span-full bg-white border border-[#DFE1E6] rounded-lg p-8 text-center text-[13px] text-[#5E6C84]">Đang tải ảnh đã lưu...</div>';
-
-        var params = new URLSearchParams();
-        if (state.media.category && state.media.category !== "all") params.set("category", state.media.category);
-        if (state.media.query) params.set("q", state.media.query);
-
-        return apiFetch(API_BASE + "/media/bookmarks?" + params.toString())
-            .then(function (data) {
-                state.media.items = data.items || [];
-                state.media.total = state.media.items.length;
-                if (state.media.category === "all" && !state.media.query) {
-                    byId("mediaBookmarkCountBadge").textContent = String(state.media.items.length);
-                }
-                byId("mediaResultSummary").textContent = "Thư viện ảnh đã lưu của dự án — " + formatNumber(state.media.items.length) + " ảnh";
-                byId("mediaPageIndicator").textContent = "Đã lưu";
-                byId("mediaPaginationBar").classList.add("hidden");
-                renderMediaGrid(true);
-            })
-            .catch(function (err) {
-                showToast(err.message, true);
-            });
-    }
-
-    function renderMediaGrid(isBookmarkView) {
-        var grid = byId("mediaResultsGrid");
-        var items = state.media.items || [];
-        var savedUrls = new Set(state.media.bookmarkedUrls || []);
-
-        if (items.length === 0) {
-            grid.innerHTML = '<div class="col-span-full bg-white border border-[#DFE1E6] rounded-lg p-8 text-center text-[13px] text-[#5E6C84]">Không tìm thấy ảnh phù hợp.</div>';
-            return;
-        }
-
-        grid.innerHTML = items.map(function (item, idx) {
-            var isSaved = isBookmarkView || savedUrls.has(item.url);
-            var dims = (item.width && item.height) ? (item.width + "×" + item.height) : (item.orientation || "");
-            var actionBtn = isBookmarkView
-                ? '<button type="button" data-delete-idx="' + idx + '" class="media-delete-btn h-8 px-2.5 rounded border border-[#F5C2C7] bg-[#FDECEE] hover:bg-[#FAD6DB] text-[12px] font-medium text-[#B00020]">Xóa</button>'
-                : '<button type="button" data-save-idx="' + idx + '" class="media-save-btn h-8 px-2.5 rounded border text-[12px] font-medium ' +
-                  (isSaved ? 'border-[#C5E2CE] bg-[#EBF5EE] text-[#107E3E]' : 'border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[#172B4D]') + '">' +
-                  (isSaved ? "Đã lưu" : "Lưu") + '</button>';
-
-            return (
-                '<article class="bg-white border border-[#DFE1E6] rounded-lg overflow-hidden flex flex-col">' +
-                '  <a href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener noreferrer" class="block aspect-[16/10] bg-[#F5F6F7] overflow-hidden border-b border-[#EBECF0]">' +
-                '    <img src="' + escapeAttr(item.thumbUrl || item.url) + '" alt="' + escapeAttr(item.title) + '" loading="lazy" class="w-full h-full object-cover">' +
-                '  </a>' +
-                '  <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">' +
-                '    <div class="space-y-1.5">' +
-                '      <div class="flex items-center justify-between gap-2 text-[11px]">' +
-                '        <span class="inline-flex items-center px-2 py-0.5 rounded bg-[#EBF3FF] text-[#0C66E4] font-medium uppercase">' + escapeHtml(item.source || "curated") + '</span>' +
-                '        <span class="text-[#5E6C84] tabular-nums">' + escapeHtml(dims) + '</span>' +
-                '      </div>' +
-                '      <h3 class="text-[13px] font-medium text-[#172B4D] line-clamp-2">' + escapeHtml(item.title) + '</h3>' +
-                '      <div class="text-[11px] text-[#5E6C84] truncate">Tác giả: ' + escapeHtml(item.author || "Royalty-Free") + ' • ' + escapeHtml(item.license || "Miễn phí") + '</div>' +
-                '    </div>' +
-                '    <div class="flex items-center gap-1.5 pt-2 border-t border-[#EBECF0]">' +
-                '      <button type="button" data-copy-url-idx="' + idx + '" class="media-copy-url-btn flex-1 h-8 px-2 rounded border border-[#0C66E4]/30 bg-[#EBF3FF] hover:bg-[#DCEBFF] text-[12px] font-medium text-[#0C66E4]">Copy Link</button>' +
-                '      <button type="button" data-copy-html-idx="' + idx + '" class="media-copy-html-btn h-8 px-2.5 rounded border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D]">Copy &lt;img&gt;</button>' +
-                '      ' + actionBtn +
-                '    </div>' +
-                '  </div>' +
-                '</article>'
-            );
-        }).join("");
-
-        grid.querySelectorAll(".media-copy-url-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var item = state.media.items[Number(btn.getAttribute("data-copy-url-idx"))];
-                if (item && item.url) copyTextValue(item.url, "Đã sao chép đường dẫn ảnh");
-            });
-        });
-        grid.querySelectorAll(".media-copy-html-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var item = state.media.items[Number(btn.getAttribute("data-copy-html-idx"))];
-                if (item && item.htmlSnippet) copyTextValue(item.htmlSnippet, "Đã sao chép thẻ <img>");
-            });
-        });
-        grid.querySelectorAll(".media-save-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var item = state.media.items[Number(btn.getAttribute("data-save-idx"))];
-                if (item) saveMediaBookmark(item, btn);
-            });
-        });
-        grid.querySelectorAll(".media-delete-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                var item = state.media.items[Number(btn.getAttribute("data-delete-idx"))];
-                if (item && item.bookmarkId) deleteMediaBookmark(item.bookmarkId);
-            });
-        });
-    }
-
-    function updateMediaPagination() {
-        var totalPages = Math.max(1, Math.ceil((state.media.total || 0) / state.media.perPage));
-        byId("mediaPageIndicator").textContent = "Trang " + state.media.page + " / " + totalPages;
-        byId("mediaPageStatus").textContent = "Trang " + state.media.page + " / " + totalPages;
-        byId("mediaPrevPageBtn").disabled = state.media.page <= 1;
-        byId("mediaNextPageBtn").disabled = state.media.page >= totalPages || state.media.items.length < state.media.perPage;
-        byId("mediaPaginationBar").classList.toggle("hidden", totalPages <= 1 && state.media.page === 1);
-    }
-
-    function saveMediaBookmark(item, btnEl) {
-        apiFetch(API_BASE + "/media/bookmarks", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                title: item.title,
-                category: item.category || state.media.category || "general",
-                url: item.url,
-                thumbUrl: item.thumbUrl,
-                source: item.source,
-                license: item.license,
-                author: item.author,
-                orientation: item.orientation
-            })
-        }).then(function () {
-            if (state.media.bookmarkedUrls.indexOf(item.url) === -1) state.media.bookmarkedUrls.push(item.url);
-            if (btnEl) {
-                btnEl.textContent = "Đã lưu";
-                btnEl.className = "media-save-btn h-8 px-2.5 rounded border text-[12px] font-medium border-[#C5E2CE] bg-[#EBF5EE] text-[#107E3E]";
-            }
-            loadMediaBookmarksCount();
-            showToast("Đã lưu ảnh vào thư viện dự án", false);
-        }).catch(function (err) {
-            showToast(err.message, true);
-        });
-    }
-
-    function deleteMediaBookmark(bookmarkId) {
-        apiFetch(API_BASE + "/media/bookmarks/" + bookmarkId, { method: "DELETE" })
-            .then(function () {
-                showToast("Đã xóa ảnh khỏi thư viện", false);
-                loadMediaBookmarks();
-            })
-            .catch(function (err) {
-                showToast(err.message, true);
-            });
-    }
-
     function triggerExport(type, format) {
         syncFiltersFromInputs(true);
         syncTrafficFiltersFromInputs();
@@ -3223,6 +2928,110 @@
     function escapeAttr(str) {
         return escapeHtml(str);
     }
+
+    function updatePoolButtonUi(status) {
+        var btn = byId("syncLeadPoolBtn");
+        var badge = byId("leadPoolBadge");
+        if (!btn || !status) return;
+
+        var pending = Number(status.pendingCount || 0);
+        if (badge) {
+            if (pending > 0) {
+                badge.textContent = String(pending);
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        if (!status.configured) {
+            btn.title = "Chưa cấu hình LEAD_POOL_URL & LEAD_POOL_SECRET trong db.local.properties";
+            return;
+        }
+        var parts = ["Cloudflare Lead Pool: " + pending + " đơn chờ"];
+        if (status.lastSyncAt) {
+            parts.push("Lần đồng bộ cuối: " + status.lastSyncAt);
+        }
+        if (status.lastError) {
+            parts.push("Lỗi: " + status.lastError);
+        }
+        btn.title = parts.join(" • ");
+    }
+
+    function loadPoolStatus() {
+        if (!AUTH.isAdmin || !byId("syncLeadPoolBtn")) return Promise.resolve();
+        return apiFetch(API_BASE + "/pool/status")
+            .then(function (data) {
+                updatePoolButtonUi(data);
+            })
+            .catch(function () {
+                // Non-fatal status check
+            });
+    }
+
+    function handleManualPoolSync() {
+        var btn = byId("syncLeadPoolBtn");
+        var label = byId("syncLeadPoolLabel");
+        if (!btn || btn.disabled) return;
+
+        var prevLabel = label ? label.textContent : "Đồng bộ Pool";
+        btn.disabled = true;
+        if (label) label.textContent = "Đang đồng bộ...";
+
+        apiFetch(API_BASE + "/pool/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}"
+        })
+            .then(function (data) {
+                var res = data.result || {};
+                if (data.status) {
+                    updatePoolButtonUi(data.status);
+                } else {
+                    loadPoolStatus();
+                }
+
+                if (res.configured === false) {
+                    showToast(res.message || "Chưa cấu hình LEAD_POOL_URL và LEAD_POOL_SECRET.", true);
+                    return;
+                }
+                if (res.busy) {
+                    showToast(res.message || "Đang có tiến trình đồng bộ khác đang chạy.", false);
+                    return;
+                }
+                if (!res.ok) {
+                    showToast("Đồng bộ Pool lỗi: " + (res.error || "Không kết nối được Worker"), true);
+                    return;
+                }
+
+                var synced = Number(res.syncedCount || 0);
+                var dupes = Number(res.duplicateCount || 0);
+                var routes = Number(res.routesSynced || 0);
+
+                if (synced > 0) {
+                    showToast("Đã đồng bộ " + synced + " lead từ Pool (đúng giờ gốc, không gửi trùng tin cho khách).", false);
+                    refreshAllActiveData();
+                } else if (dupes > 0) {
+                    showToast("Đã kiểm tra Pool: " + dupes + " đơn đã đồng bộ trước đó (đồng bộ " + routes + " cấu hình dự án).", false);
+                } else {
+                    showToast("Pool đang trống (0 đơn chờ) · Đã đồng bộ " + routes + " cấu hình dự án lên Worker.", false);
+                }
+            })
+            .catch(function (err) {
+                showToast("Lỗi đồng bộ Pool: " + (err && err.message ? err.message : "Thất bại"), true);
+            })
+            .finally(function () {
+                btn.disabled = false;
+                if (label) label.textContent = prevLabel;
+            });
+    }
+
+    window.__LS_ADMIN_BRIDGE__ = {
+        showToast: showToast,
+        switchTab: switchTab,
+        getClients: function () { return state.clients || []; },
+        getPackages: function () { return state.packages || []; }
+    };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);

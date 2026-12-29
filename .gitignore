@@ -43,4 +43,6 @@ build/
 .env.*
 !.env.example
 src/main/resources/db.local.properties
-src/main/resources/media.local.properties
+
+### Frontend build ###
+node_modules/

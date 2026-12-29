@@ -10,3 +10,7 @@ DB_PASS=
 # Can also be set via env vars RESEND_API_KEY and MAIL_FROM
 resend.apiKey=
 mail.from=Landing Studio <no-reply@landingstudio.info.vn>
+
+# Cloudflare Worker 24/7 Lead Pool Gateway (optional; enables auto + manual pool sync)
+# LEAD_POOL_URL=https://leads.landingstudio.info.vn
+# LEAD_POOL_SECRET=your_random_pool_secret

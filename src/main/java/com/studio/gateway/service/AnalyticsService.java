@@ -42,7 +42,7 @@ public class AnalyticsService {
             "NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "CANCELLED", "SPAM"
     );
     private static final Set<String> VALID_CLIENT_STATUSES = Set.of("ACTIVE", "PAUSED");
-    private static final Set<String> VALID_PAGE_TYPES = Set.of("LEAD_GEN", "SALES", "CLICK_THROUGH");
+    private static final Set<String> VALID_PAGE_TYPES = Set.of("LEAD_GEN", "SALES", "CLICK_THROUGH", "PORTFOLIO");
     private static final Set<String> VALID_DEVICE_TYPES = Set.of("MOBILE", "DESKTOP", "TABLET");
 
     public static String normalizePageType(String raw) {

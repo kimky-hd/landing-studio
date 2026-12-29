@@ -1,6 +1,8 @@
 package com.studio.gateway.config;
 
+import com.studio.gateway.service.LeadPoolSyncService;
 import com.studio.gateway.service.NotificationOutboxService;
+import com.studio.gateway.service.PortfolioSeedData;
 import com.studio.gateway.service.RealtimeEventBus;
 import com.studio.gateway.service.TrafficRollupService;
 import jakarta.servlet.ServletContextEvent;
@@ -27,12 +29,18 @@ public class AdminSchemaInitializer implements ServletContextListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminSchemaInitializer.class);
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
+    public static final String LANDING_STUDIO_CLIENT_KEY = "sk_live_3bbf22e8c9cee5645bc466c5";
+    public static final String LANDING_STUDIO_DOMAIN = "https://landingstudio.info.vn/";
+    public static final String LANDING_STUDIO_ORIGIN = "https://landingstudio.info.vn";
+    public static final String LANDING_STUDIO_PROJECT_CODE = "LS-CORE-001";
+
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         try {
             initializeSchema();
             NotificationOutboxService.getInstance().start();
             TrafficRollupService.getInstance().start();
+            LeadPoolSyncService.getInstance().start();
         } catch (SQLException ex) {
             LOGGER.error("Failed to initialize Admin Cockpit database schema at startup", ex);
         }
@@ -41,6 +49,7 @@ public class AdminSchemaInitializer implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         INITIALIZED.set(false);
+        LeadPoolSyncService.getInstance().shutdown();
         TrafficRollupService.getInstance().shutdown();
         NotificationOutboxService.getInstance().shutdown();
         RealtimeEventBus.getInstance().shutdown();
@@ -71,22 +80,6 @@ public class AdminSchemaInitializer implements ServletContextListener {
                             INDEX idx_page_traffic_client_created (client_id, created_at),
                             INDEX idx_page_traffic_client_visitor (client_id, visitor_hash),
                             CONSTRAINT fk_page_traffic_client FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE CASCADE
-                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-                        """);
-
-                stmt.execute("""
-                        CREATE TABLE IF NOT EXISTS media_bookmarks (
-                            id INT AUTO_INCREMENT PRIMARY KEY,
-                            title VARCHAR(200) NOT NULL,
-                            category VARCHAR(50) NOT NULL DEFAULT 'general',
-                            image_url VARCHAR(600) NOT NULL,
-                            thumb_url VARCHAR(600) NULL,
-                            source VARCHAR(30) NOT NULL DEFAULT 'curated',
-                            license VARCHAR(120) NULL,
-                            author VARCHAR(120) NULL,
-                            orientation VARCHAR(20) NOT NULL DEFAULT 'landscape',
-                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                            UNIQUE KEY uk_media_bookmarks_url (image_url(255))
                         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                         """);
 
@@ -246,6 +239,111 @@ public class AdminSchemaInitializer implements ServletContextListener {
                             CONSTRAINT fk_dts_client FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE CASCADE
                         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                         """);
+
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS studio_projects (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            project_code VARCHAR(32) NOT NULL UNIQUE,
+                            client_id INT NULL,
+                            source_lead_id BIGINT NULL,
+                            package_id BIGINT NULL,
+                            customer_name VARCHAR(150) NOT NULL,
+                            customer_phone VARCHAR(30) NULL,
+                            customer_contact VARCHAR(150) NULL,
+                            project_name VARCHAR(200) NOT NULL,
+                            package_name VARCHAR(150) NULL,
+                            stage ENUM('NEW','BRIEFING','DESIGN','DEV','REVIEW','LAUNCHED','MAINTENANCE','CANCELLED') NOT NULL DEFAULT 'NEW',
+                            progress_pct TINYINT NOT NULL DEFAULT 0,
+                            start_date DATE NULL,
+                            due_date DATE NULL,
+                            delivered_at DATE NULL,
+                            demo_url VARCHAR(500) NULL,
+                            live_url VARCHAR(500) NULL,
+                            contract_value_vnd BIGINT NOT NULL DEFAULT 0,
+                            deposit_target_vnd BIGINT NOT NULL DEFAULT 0,
+                            maintenance_fee_vnd BIGINT NOT NULL DEFAULT 0,
+                            notes TEXT NULL,
+                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                            INDEX idx_sp_stage_due (stage, due_date),
+                            INDEX idx_sp_client (client_id),
+                            INDEX idx_sp_lead (source_lead_id),
+                            CONSTRAINT fk_sp_client FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE SET NULL,
+                            CONSTRAINT fk_sp_lead FOREIGN KEY (source_lead_id) REFERENCES leads(lead_id) ON DELETE SET NULL,
+                            CONSTRAINT fk_sp_package FOREIGN KEY (package_id) REFERENCES service_packages(id) ON DELETE SET NULL
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                        """);
+
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS studio_project_milestones (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            project_id BIGINT NOT NULL,
+                            title VARCHAR(180) NOT NULL,
+                            sort_order INT NOT NULL DEFAULT 0,
+                            is_done BOOLEAN NOT NULL DEFAULT FALSE,
+                            due_date DATE NULL,
+                            done_at TIMESTAMP NULL,
+                            note VARCHAR(300) NULL,
+                            INDEX idx_spm_project_order (project_id, sort_order, id),
+                            CONSTRAINT fk_spm_project FOREIGN KEY (project_id) REFERENCES studio_projects(id) ON DELETE CASCADE
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                        """);
+
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS studio_cashflow_entries (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            project_id BIGINT NULL,
+                            entry_type ENUM('INCOME','EXPENSE') NOT NULL,
+                            category VARCHAR(40) NOT NULL,
+                            title VARCHAR(200) NOT NULL,
+                            amount_vnd BIGINT NOT NULL,
+                            entry_date DATE NOT NULL,
+                            payment_method VARCHAR(30) NOT NULL DEFAULT 'BANK_TRANSFER',
+                            status ENUM('PAID','PLANNED') NOT NULL DEFAULT 'PAID',
+                            counterparty VARCHAR(150) NULL,
+                            note VARCHAR(500) NULL,
+                            created_by BIGINT NULL,
+                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                            INDEX idx_sce_date_type_status (entry_date, entry_type, status),
+                            INDEX idx_sce_project (project_id),
+                            INDEX idx_sce_category (category),
+                            CONSTRAINT fk_sce_project FOREIGN KEY (project_id) REFERENCES studio_projects(id) ON DELETE SET NULL,
+                            CONSTRAINT fk_sce_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                        """);
+
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS portfolio_resumes (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            slug VARCHAR(80) NOT NULL UNIQUE,
+                            title VARCHAR(160) NOT NULL,
+                            target_role VARCHAR(160) NULL,
+                            default_lang VARCHAR(8) NOT NULL DEFAULT 'en',
+                            density VARCHAR(20) NOT NULL DEFAULT 'standard',
+                            is_default BOOLEAN NOT NULL DEFAULT FALSE,
+                            is_public BOOLEAN NOT NULL DEFAULT TRUE,
+                            data_json MEDIUMTEXT NOT NULL,
+                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                            INDEX idx_pr_default_public (is_default, is_public)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                        """);
+
+                stmt.execute("""
+                        CREATE TABLE IF NOT EXISTS portfolio_projects (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            slug VARCHAR(100) NOT NULL UNIQUE,
+                            category VARCHAR(40) NOT NULL DEFAULT 'FINTECH_BA',
+                            is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+                            is_published BOOLEAN NOT NULL DEFAULT TRUE,
+                            sort_order INT NOT NULL DEFAULT 0,
+                            data_json MEDIUMTEXT NOT NULL,
+                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                            INDEX idx_pp_pub_order (is_published, is_featured, sort_order, id)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                        """);
             }
 
             ensureColumn(conn, "page_traffic", "page_url", "VARCHAR(500) NULL");
@@ -290,10 +388,13 @@ public class AdminSchemaInitializer implements ServletContextListener {
             ensureColumn(conn, "leads", "shipping_address", "VARCHAR(400) NULL");
             ensureColumn(conn, "leads", "contacted_at", "TIMESTAMP NULL");
             ensureColumn(conn, "leads", "converted_at", "TIMESTAMP NULL");
+            ensureColumn(conn, "leads", "external_event_id", "VARCHAR(64) NULL");
 
             dropIndexIfExists(conn, "leads", "IX_Leads_Client_Created");
             ensureIndex(conn, "leads", "idx_leads_client_created_status",
                     "CREATE INDEX idx_leads_client_created_status ON leads (client_id, created_at DESC, status)");
+            ensureIndex(conn, "leads", "uk_leads_external_event_id",
+                    "CREATE UNIQUE INDEX uk_leads_external_event_id ON leads (external_event_id)");
             ensureIndex(conn, "users", "idx_users_email",
                     "CREATE INDEX idx_users_email ON users (email)");
 
@@ -323,8 +424,12 @@ public class AdminSchemaInitializer implements ServletContextListener {
             dropLegacyAdminUsersIfExists(conn);
             seedDefaultRbacAdminIfEmpty(conn);
             seedDefaultServicePackagesIfEmpty(conn);
+            seedLandingStudioClientAndProjectIfMissing(conn);
             backfillLegacySessionsIfNeeded(conn);
-            LOGGER.info("Verified Admin Cockpit database schema, RBAC tables, packages, and seed account.");
+            PortfolioSeedData.seedPortfolioClientIfMissing(conn);
+            PortfolioSeedData.seedDefaultResumesIfEmpty(conn);
+            PortfolioSeedData.seedDefaultProjectsIfEmpty(conn);
+            LOGGER.info("Verified Admin Cockpit database schema, RBAC tables, packages, portfolio, and seed account.");
         } catch (SQLException ex) {
             INITIALIZED.set(false);
             throw ex;
@@ -636,6 +741,108 @@ public class AdminSchemaInitializer implements ServletContextListener {
             }
             ps.executeBatch();
             LOGGER.info("Seeded {} default pricing & care packages into service_packages.", seeds.length);
+        }
+    }
+
+    private static void seedLandingStudioClientAndProjectIfMissing(Connection conn) throws SQLException {
+        Integer clientId = null;
+        String findClientSql = "SELECT client_id FROM clients WHERE api_key = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(findClientSql)) {
+            ps.setString(1, LANDING_STUDIO_CLIENT_KEY);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    clientId = rs.getInt("client_id");
+                }
+            }
+        }
+
+        if (clientId == null) {
+            String insertClientSql = """
+                    INSERT INTO clients (
+                        client_name, api_key, allowed_origin, domain_url, page_type, is_active, status
+                    ) VALUES (?, ?, ?, ?, 'LEAD_GEN', 1, 'ACTIVE')
+                    """;
+            try (PreparedStatement ps = conn.prepareStatement(insertClientSql, Statement.RETURN_GENERATED_KEYS)) {
+                ps.setString(1, "Landing Studio");
+                ps.setString(2, LANDING_STUDIO_CLIENT_KEY);
+                ps.setString(3, LANDING_STUDIO_ORIGIN);
+                ps.setString(4, LANDING_STUDIO_DOMAIN);
+                ps.executeUpdate();
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        clientId = keys.getInt(1);
+                    }
+                }
+            }
+            LOGGER.info("Seeded core Landing Studio client (client_id={}).", clientId);
+        }
+
+        String findProjectSql = "SELECT id FROM studio_projects WHERE project_code = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(findProjectSql)) {
+            ps.setString(1, LANDING_STUDIO_PROJECT_CODE);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return;
+                }
+            }
+        }
+
+        long projectId = 0L;
+        String insertProjectSql = """
+                INSERT INTO studio_projects (
+                    project_code, client_id, customer_name, customer_phone, customer_contact,
+                    project_name, package_name, stage, progress_pct, start_date, live_url,
+                    contract_value_vnd, deposit_target_vnd, maintenance_fee_vnd, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'MAINTENANCE', 25, CURDATE(), ?, 0, 0, 0, ?)
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(insertProjectSql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, LANDING_STUDIO_PROJECT_CODE);
+            if (clientId != null && clientId > 0) {
+                ps.setInt(2, clientId);
+            } else {
+                ps.setNull(2, java.sql.Types.INTEGER);
+            }
+            ps.setString(3, "Landing Studio (Nội bộ)");
+            ps.setString(4, "0968293081");
+            ps.setString(5, "contact@landingstudio.info.vn");
+            ps.setString(6, "Landing Studio — Website chính thức (landingstudio.info.vn)");
+            ps.setString(7, "Internal Flagship (Astro Static + CRM)");
+            ps.setString(8, LANDING_STUDIO_DOMAIN);
+            ps.setString(9, "Website chính của landingstudio.info.vn chạy Astro tĩnh 24/7 trên Cloudflare CDN; tracking lượt truy cập, phễu hành vi và leads qua API api.landingstudio.info.vn.");
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    projectId = keys.getLong(1);
+                }
+            }
+        }
+
+        if (projectId > 0L) {
+            String insertMilestoneSql = """
+                    INSERT INTO studio_project_milestones (
+                        project_id, title, sort_order, is_done, done_at
+                    ) VALUES (?, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)
+                    """;
+            String[] titles = {
+                    "Tách frontend Astro tĩnh lên Cloudflare & chặn index api.landingstudio.info.vn",
+                    "Tối ưu On-page SEO: Title, Meta, OG Cover 1200x630, Favicon PNG & Schema Organization",
+                    "Xác minh Google Search Console, nộp Sitemap & gắn GA4",
+                    "Mở rộng trang dịch vụ theo ngành (/thiet-ke-landing-page-*) & Blog SEO"
+            };
+            try (PreparedStatement ps = conn.prepareStatement(insertMilestoneSql)) {
+                for (int i = 0; i < titles.length; i++) {
+                    boolean done = (i == 0);
+                    ps.setLong(1, projectId);
+                    ps.setString(2, titles[i]);
+                    ps.setInt(3, i + 1);
+                    ps.setBoolean(4, done);
+                    ps.setInt(5, done ? 1 : 0);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+            }
+            LOGGER.info("Seeded internal tracking project {} (id={}, client_id={}) with {} milestones.",
+                    LANDING_STUDIO_PROJECT_CODE, projectId, clientId, titles.length);
         }
     }
 }

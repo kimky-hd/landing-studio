@@ -27,20 +27,6 @@ CREATE TABLE IF NOT EXISTS page_traffic (
     CONSTRAINT fk_page_traffic_client FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS media_bookmarks (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(200) NOT NULL,
-    category VARCHAR(50) NOT NULL DEFAULT 'general',
-    image_url VARCHAR(600) NOT NULL,
-    thumb_url VARCHAR(600) NULL,
-    source VARCHAR(30) NOT NULL DEFAULT 'curated',
-    license VARCHAR(120) NULL,
-    author VARCHAR(120) NULL,
-    orientation VARCHAR(20) NOT NULL DEFAULT 'landscape',
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_media_bookmarks_url (image_url(255))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
@@ -160,3 +146,31 @@ PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 UPDATE clients
 SET status = CASE WHEN is_active = 1 THEN 'ACTIVE' ELSE 'PAUSED' END
 WHERE status IS NULL OR status = '';
+
+CREATE TABLE IF NOT EXISTS portfolio_resumes (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(80) NOT NULL UNIQUE,
+    title VARCHAR(160) NOT NULL,
+    target_role VARCHAR(160) NULL,
+    default_lang VARCHAR(8) NOT NULL DEFAULT 'en',
+    density VARCHAR(20) NOT NULL DEFAULT 'standard',
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_public BOOLEAN NOT NULL DEFAULT TRUE,
+    data_json MEDIUMTEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_pr_default_public (is_default, is_public)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS portfolio_projects (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(100) NOT NULL UNIQUE,
+    category VARCHAR(40) NOT NULL DEFAULT 'FINTECH_BA',
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INT NOT NULL DEFAULT 0,
+    data_json MEDIUMTEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_pp_pub_order (is_published, is_featured, sort_order, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

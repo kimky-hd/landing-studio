@@ -13,7 +13,6 @@ import com.studio.gateway.service.NotificationOutboxService;
 import com.studio.gateway.service.NotificationOutboxService.DeliveryOutcome;
 import com.studio.gateway.service.PricingPackageService;
 import com.studio.gateway.service.RealtimeEventBus;
-import com.studio.gateway.service.StockMediaService;
 import com.studio.gateway.service.TrafficRollupService;
 import com.studio.gateway.servlet.LeadCaptureServlet;
 import com.studio.gateway.servlet.ReportExportServlet;
@@ -336,51 +335,6 @@ class AdminCockpitSmokeTest {
                 }
             }
         }
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void stockMediaPresetsOpenverseAndBookmarksWorkCleanly() throws Exception {
-        AdminSchemaInitializer.initializeSchema();
-        StockMediaService mediaService = new StockMediaService();
-
-        Map<String, Object> providersResp = mediaService.getProvidersAndCategories();
-        assertEquals(Boolean.TRUE, providersResp.get("ok"));
-
-        String picked = StockMediaService.pickPresetUrl("real-estate", 0);
-        assertTrue(picked.startsWith("https://"), "Preset helper should return valid HTTPS URL");
-
-        Map<String, Object> curatedSearch = mediaService.search("curated", "bất động sản", "all", "all", 1, 12);
-        List<Map<String, Object>> curatedItems = (List<Map<String, Object>>) curatedSearch.get("items");
-        assertTrue(curatedItems.size() >= 3, "Curated Vietnamese search should match real estate presets");
-
-        try {
-            Map<String, Object> openverseSearch = mediaService.search("openverse", "bất động sản", "real-estate", "landscape", 1, 5);
-            List<Map<String, Object>> ovItems = (List<Map<String, Object>>) openverseSearch.get("items");
-            assertNotNull(ovItems);
-            assertTrue(ovItems.size() > 0, "Openverse CC0 search should return results when online");
-        } catch (Exception networkEx) {
-            // Do not fail offline builds on transient external network availability
-            System.out.println("Skipping live Openverse network assertion: " + networkEx.getMessage());
-        }
-
-        JsonObject bookmarkReq = new JsonObject();
-        bookmarkReq.addProperty("title", "Ảnh Test Thư Viện");
-        bookmarkReq.addProperty("category", "real-estate");
-        bookmarkReq.addProperty("url", "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?smoke_test=1");
-        bookmarkReq.addProperty("source", "curated");
-        bookmarkReq.addProperty("license", "Unsplash License");
-        bookmarkReq.addProperty("author", "Test Author");
-        bookmarkReq.addProperty("orientation", "landscape");
-
-        Map<String, Object> saved = mediaService.saveBookmark(bookmarkReq);
-        assertNotNull(saved.get("bookmarkId"));
-        int bookmarkId = ((Number) saved.get("bookmarkId")).intValue();
-
-        List<Map<String, Object>> bookmarks = mediaService.listBookmarks("real-estate", "Test");
-        assertTrue(bookmarks.stream().anyMatch(b -> Integer.valueOf(bookmarkId).equals(b.get("bookmarkId"))));
-
-        assertTrue(mediaService.deleteBookmark(bookmarkId));
     }
 
     @Test

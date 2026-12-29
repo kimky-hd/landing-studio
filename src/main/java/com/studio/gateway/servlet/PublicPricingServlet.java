@@ -28,7 +28,19 @@ public class PublicPricingServlet extends HttpServlet {
     private final PricingPackageService pricingPackageService = new PricingPackageService();
 
     @Override
+    protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!handleCors(req, resp)) {
+            return;
+        }
+        resp.setHeader("Access-Control-Max-Age", "86400");
+        resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+    }
+
+    @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!handleCors(req, resp)) {
+            return;
+        }
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setContentType("application/json;charset=UTF-8");
         resp.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
@@ -51,5 +63,27 @@ public class PublicPricingServlet extends HttpServlet {
                 outWriter.write("{\"ok\":false,\"success\":false,\"error\":\"Database error\"}");
             }
         }
+    }
+
+    private static boolean handleCors(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String rawOrigin = req.getHeader("Origin");
+        String origin = rawOrigin == null ? null : rawOrigin.trim();
+        if (origin == null || origin.isEmpty()) {
+            return true;
+        }
+        if (!LeadCaptureServlet.isOriginAllowed(origin)) {
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            resp.setContentType("application/json;charset=UTF-8");
+            try (PrintWriter outWriter = resp.getWriter()) {
+                outWriter.write("{\"ok\":false,\"success\":false,\"error\":\"Origin không được phép truy cập.\"}");
+            }
+            return false;
+        }
+        resp.setHeader("Access-Control-Allow-Origin", origin);
+        resp.setHeader("Vary", "Origin");
+        resp.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+        resp.setHeader("Access-Control-Allow-Headers", "Accept, Content-Type");
+        return true;
     }
 }

@@ -10,6 +10,7 @@ import com.studio.gateway.service.AnalyticsService.AccessDeniedException;
 import com.studio.gateway.service.AnalyticsService.LeadFilter;
 import com.studio.gateway.service.AnalyticsService.TrafficFilter;
 import com.studio.gateway.service.AuthService;
+import com.studio.gateway.service.LeadPoolSyncService;
 import com.studio.gateway.service.NotificationOutboxService;
 import com.studio.gateway.service.PricingPackageService;
 import jakarta.servlet.ServletException;
@@ -160,6 +161,15 @@ public class AdminApiServlet extends HttpServlet {
                 Map<String, Object> snapshot = NotificationOutboxService.getInstance()
                         .getOutboxSnapshot(statusFilter, channelFilter, limit);
                 writeJson(resp, HttpServletResponse.SC_OK, snapshot);
+                return;
+            }
+
+            if ("/pool/status".equals(path)) {
+                if (!isAdmin(role)) {
+                    writeForbidden(resp);
+                    return;
+                }
+                writeJson(resp, HttpServletResponse.SC_OK, LeadPoolSyncService.getInstance().getStatusSnapshot());
                 return;
             }
 
@@ -342,6 +352,18 @@ public class AdminApiServlet extends HttpServlet {
                 Map<String, Object> created = pricingPackageService.createPackage(body);
                 writeJson(resp, HttpServletResponse.SC_CREATED,
                         Map.of("ok", true, "success", true, "package", created));
+                return;
+            }
+
+            if ("/pool/sync".equals(path)) {
+                Map<String, Object> syncResult = LeadPoolSyncService.getInstance().syncNow();
+                Map<String, Object> statusSnapshot = LeadPoolSyncService.getInstance().getStatusSnapshot();
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("ok", Boolean.TRUE.equals(syncResult.get("ok")));
+                out.put("success", Boolean.TRUE.equals(syncResult.get("ok")));
+                out.put("result", syncResult);
+                out.put("status", statusSnapshot);
+                writeJson(resp, HttpServletResponse.SC_OK, out);
                 return;
             }
 

@@ -26,13 +26,17 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,13 +52,16 @@ public class LeadCaptureServlet extends HttpServlet {
     private static final Logger LOGGER = LoggerFactory.getLogger(LeadCaptureServlet.class);
     private static final Gson GSON = new Gson();
     private static final Pattern VN_PHONE_PATTERN = Pattern.compile("^(0|\\+84)[35789][0-9]{8}$");
+    private static final Pattern INTL_PHONE_PATTERN = Pattern.compile("^\\+?[0-9]{8,15}$");
+    private static final Pattern SIMPLE_EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Pattern LOCALHOST_ORIGIN_PATTERN =
             Pattern.compile("^http://(localhost|127\\.0\\.0\\.1)(:\\d+)?$", Pattern.CASE_INSENSITIVE);
     private static final Set<String> DEFAULT_ALLOWED_ORIGINS = Set.of(
             "https://landingstudio.info.vn",
             "https://www.landingstudio.info.vn",
             "https://tohien.landingstudio.info.vn",
-            "https://kineta.landingstudio.info.vn"
+            "https://kineta.landingstudio.info.vn",
+            "https://kimky.landingstudio.info.vn"
     );
     private static final int SC_TOO_MANY_REQUESTS = 429;
     private static final String RATE_LIMIT_MESSAGE = "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.";
@@ -69,7 +76,7 @@ public class LeadCaptureServlet extends HttpServlet {
     private static final AtomicInteger RATE_CHECK_COUNTER = new AtomicInteger(0);
 
     private static final String CLIENT_LOOKUP_SQL =
-            "SELECT client_id, client_name, telegram_bot_token, telegram_chat_id, "
+            "SELECT client_id, client_name, COALESCE(NULLIF(page_type, ''), 'LEAD_GEN') AS page_type, telegram_bot_token, telegram_chat_id, "
                     + "zalo_app_id, zalo_secret_key, zalo_access_token, zalo_refresh_token, "
                     + "zalo_recipient_id, zalo_webhook_url "
                     + "FROM Clients WHERE api_key = ? AND is_active = 1 LIMIT 1";
@@ -78,6 +85,13 @@ public class LeadCaptureServlet extends HttpServlet {
             "INSERT INTO leads "
                     + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address, session_id, visitor_id, journey_json, product_name, quantity, shipping_address, deal_value_vnd) "
                     + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String INSERT_POOLED_LEAD_SQL =
+            "INSERT INTO leads "
+                    + "(client_id, full_name, phone, email, note, utm_source, utm_medium, utm_campaign, page_url, ip_address, session_id, visitor_id, journey_json, product_name, quantity, shipping_address, deal_value_vnd, external_event_id, created_at) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final DateTimeFormatter POOL_TIME_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
     public static final class LeadResult {
         public final int statusCode;
@@ -149,9 +163,61 @@ public class LeadCaptureServlet extends HttpServlet {
             String ipAddress,
             boolean dispatchAlerts
     ) throws SQLException {
+        return processLeadInternal(conn, rawApiKey, rawBody, ipAddress, dispatchAlerts, true, true, null, null, null);
+    }
+
+    /**
+     * Idempotent ingestion for leads queued while the origin server was offline.
+     * Preserves original capturedAt timestamp and avoids duplicate Telegram / Zalo Webhook alerts
+     * if the Cloudflare edge Worker already dispatched them.
+     */
+    public static LeadResult processPooledLead(
+            Connection conn,
+            String rawApiKey,
+            String rawBody,
+            String ipAddress,
+            String externalEventId,
+            OffsetDateTime capturedAt,
+            boolean telegramAlreadyDispatched,
+            boolean zaloWebhookAlreadyDispatched
+    ) throws SQLException {
+        return processLeadInternal(
+                conn,
+                rawApiKey,
+                rawBody,
+                ipAddress,
+                true,
+                !telegramAlreadyDispatched,
+                !zaloWebhookAlreadyDispatched,
+                externalEventId,
+                capturedAt,
+                "Đồng bộ từ Pool"
+        );
+    }
+
+    private static LeadResult processLeadInternal(
+            Connection conn,
+            String rawApiKey,
+            String rawBody,
+            String ipAddress,
+            boolean dispatchAlerts,
+            boolean allowTelegramAlert,
+            boolean allowZaloWebhookAlert,
+            String rawExternalEventId,
+            OffsetDateTime capturedAt,
+            String capturedSourceNote
+    ) throws SQLException {
         String apiKey = trimToNull(rawApiKey);
         if (apiKey == null) {
             return new LeadResult(HttpServletResponse.SC_UNAUTHORIZED, false, "Thiếu header xác thực X-Client-Key.", null);
+        }
+
+        String externalEventId = truncate(trimToNull(rawExternalEventId), 64);
+        if (externalEventId != null) {
+            Long existingLeadId = findLeadIdByExternalEventId(conn, externalEventId);
+            if (existingLeadId != null) {
+                return new LeadResult(HttpServletResponse.SC_OK, true, "Duplicate event already synced.", existingLeadId);
+            }
         }
 
         LeadRequest leadRequest;
@@ -172,22 +238,27 @@ public class LeadCaptureServlet extends HttpServlet {
             return new LeadResult(HttpServletResponse.SC_OK, true, "Received", null);
         }
 
-        String fullName = trimToNull(leadRequest.fullName);
+        String fullName = truncate(trimToNull(leadRequest.fullName), 150);
         if (fullName == null) {
             return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Vui lòng nhập họ và tên.", null);
         }
 
         String normalizedPhone = normalizePhone(leadRequest.phone);
-        if (normalizedPhone == null || !VN_PHONE_PATTERN.matcher(normalizedPhone).matches()) {
+        String email = truncate(trimToNull(leadRequest.email), 150);
+
+        if (normalizedPhone == null && email == null) {
             return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Số điện thoại Việt Nam không hợp lệ.", null);
         }
-
-        String email = trimToNull(leadRequest.email);
-        String note = trimToNull(leadRequest.note);
+        if (normalizedPhone != null
+                && !VN_PHONE_PATTERN.matcher(normalizedPhone).matches()
+                && !INTL_PHONE_PATTERN.matcher(normalizedPhone).matches()) {
+            return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Số điện thoại Việt Nam không hợp lệ.", null);
+        }
+        String note = truncate(trimToNull(leadRequest.note), 500);
         String utmSource = trimToNull(leadRequest.utmSource);
         String utmMedium = trimToNull(leadRequest.utmMedium);
         String utmCampaign = trimToNull(leadRequest.utmCampaign);
-        String pageUrl = trimToNull(leadRequest.pageUrl);
+        String pageUrl = truncate(trimToNull(leadRequest.pageUrl), 500);
         String sessionId = truncate(trimToNull(leadRequest.sessionId), 64);
         String visitorId = truncate(trimToNull(leadRequest.visitorId), 64);
         String productName = truncate(trimToNull(leadRequest.productName), 200);
@@ -214,16 +285,43 @@ public class LeadCaptureServlet extends HttpServlet {
             if (visitorId == null) visitorId = truncate(trimToNull(getJsonString(journeyObj, "visitorId")), 64);
         }
 
+        utmSource = truncate(utmSource, 100);
+        utmMedium = truncate(utmMedium, 100);
+        utmCampaign = truncate(utmCampaign, 100);
+        String safeIp = truncate(trimToNull(ipAddress), 45);
+
         ClientInfo client = findActiveClient(conn, apiKey);
         if (client == null) {
             return new LeadResult(HttpServletResponse.SC_FORBIDDEN, false, "API key không hợp lệ hoặc đã bị vô hiệu hóa.", null);
         }
 
-        if (!allowClientPhoneRequest(client.clientId, normalizedPhone, System.currentTimeMillis())) {
+        boolean isPortfolioClient = "PORTFOLIO".equalsIgnoreCase(client.pageType);
+        if (isPortfolioClient) {
+            if (email != null && !SIMPLE_EMAIL_PATTERN.matcher(email).matches()) {
+                return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Email liên hệ không hợp lệ.", null);
+            }
+            if (normalizedPhone == null && email == null) {
+                return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Vui lòng nhập email hoặc số điện thoại liên hệ.", null);
+            }
+        } else {
+            if (normalizedPhone == null || !VN_PHONE_PATTERN.matcher(normalizedPhone).matches()) {
+                return new LeadResult(HttpServletResponse.SC_BAD_REQUEST, false, "Số điện thoại Việt Nam không hợp lệ.", null);
+            }
+        }
+
+        String contactRateKey = normalizedPhone != null
+                ? normalizedPhone
+                : "email:" + email.toLowerCase(Locale.ROOT);
+        String phoneForDb = normalizedPhone != null ? normalizedPhone : "-";
+
+        long phoneRateTimestamp = System.currentTimeMillis();
+        boolean applyPhoneRateLimit = (externalEventId == null);
+        if (applyPhoneRateLimit && !allowClientPhoneRequest(client.clientId, contactRateKey, phoneRateTimestamp)) {
             return new LeadResult(SC_TOO_MANY_REQUESTS, false, RATE_LIMIT_MESSAGE, null);
         }
 
         long leadId;
+        boolean enqueuedAnyAlert = false;
         boolean manageTx = conn.getAutoCommit();
         if (manageTx) {
             conn.setAutoCommit(false);
@@ -233,73 +331,90 @@ public class LeadCaptureServlet extends HttpServlet {
                     conn,
                     client.clientId,
                     fullName,
-                    normalizedPhone,
+                    phoneForDb,
                     email,
                     note,
                     utmSource,
                     utmMedium,
                     utmCampaign,
                     pageUrl,
-                    ipAddress,
+                    safeIp,
                     sessionId,
                     visitorId,
                     journeyJson,
                     productName,
                     quantity,
                     shippingAddress,
-                    dealValueVnd
+                    dealValueVnd,
+                    externalEventId,
+                    capturedAt
             );
             markSessionHasLead(conn, client.clientId, sessionId);
 
             if (dispatchAlerts) {
-                String journeySummary = buildJourneySummaryText(journeyObj);
-                String alertHtml = buildTelegramAlertHtml(
-                        client.clientName,
-                        fullName,
-                        normalizedPhone,
-                        email,
-                        note,
-                        utmSource,
-                        utmMedium,
-                        utmCampaign,
-                        pageUrl,
-                        ipAddress,
-                        journeySummary,
-                        productName,
-                        quantity,
-                        dealValueVnd,
-                        shippingAddress
-                );
-                NotificationOutboxService.enqueueTelegramLead(
-                        conn,
-                        client.clientId,
-                        leadId,
-                        client.telegramBotToken,
-                        client.telegramChatId,
-                        alertHtml
-                );
+                OffsetDateTime alertTime = capturedAt != null
+                        ? capturedAt.atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime()
+                        : OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+
+                if (allowTelegramAlert) {
+                    String journeySummary = buildJourneySummaryText(journeyObj);
+                    String alertHtml = buildTelegramAlertHtml(
+                            client.clientName,
+                            client.pageType,
+                            fullName,
+                            phoneForDb,
+                            email,
+                            note,
+                            utmSource,
+                            utmMedium,
+                            utmCampaign,
+                            pageUrl,
+                            safeIp,
+                            journeySummary,
+                            productName,
+                            quantity,
+                            dealValueVnd,
+                            shippingAddress,
+                            capturedAt != null ? alertTime.format(POOL_TIME_FMT) : null,
+                            capturedSourceNote
+                    );
+                    if (NotificationOutboxService.enqueueTelegramLead(
+                            conn,
+                            client.clientId,
+                            leadId,
+                            client.telegramBotToken,
+                            client.telegramChatId,
+                            alertHtml
+                    ) != null) {
+                        enqueuedAnyAlert = true;
+                    }
+                }
 
                 String zaloNote = buildZaloOrderNote(note, productName, quantity, dealValueVnd);
                 ZaloNotificationService.LeadData zaloLead = new ZaloNotificationService.LeadData(
                         fullName,
-                        normalizedPhone,
+                        phoneForDb,
                         zaloNote,
                         utmSource,
                         utmCampaign,
-                        OffsetDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).toString()
+                        alertTime.toString()
                 );
                 if (trimToNull(client.zaloConfig.zaloAccessToken) != null && trimToNull(client.zaloConfig.zaloRecipientId) != null) {
-                    NotificationOutboxService.enqueueZaloOaLead(conn, client.clientId, leadId, zaloLead);
+                    if (NotificationOutboxService.enqueueZaloOaLead(conn, client.clientId, leadId, zaloLead) != null) {
+                        enqueuedAnyAlert = true;
+                    }
                 }
-                if (trimToNull(client.zaloConfig.zaloWebhookUrl) != null) {
-                    NotificationOutboxService.enqueueZaloWebhookLead(
+                if (allowZaloWebhookAlert && trimToNull(client.zaloConfig.zaloWebhookUrl) != null) {
+                    if (NotificationOutboxService.enqueueZaloWebhookLead(
                             conn,
                             client.clientId,
                             leadId,
                             client.clientName,
                             client.zaloConfig.zaloWebhookUrl,
                             zaloLead
-                    );
+                    ) != null) {
+                        enqueuedAnyAlert = true;
+                    }
                 }
             }
 
@@ -307,6 +422,9 @@ public class LeadCaptureServlet extends HttpServlet {
                 conn.commit();
             }
         } catch (SQLException ex) {
+            if (applyPhoneRateLimit) {
+                rollbackClientPhoneRequest(client.clientId, contactRateKey, phoneRateTimestamp);
+            }
             if (manageTx) {
                 conn.rollback();
             }
@@ -321,11 +439,11 @@ public class LeadCaptureServlet extends HttpServlet {
                 client.clientId,
                 client.clientName,
                 fullName,
-                normalizedPhone,
+                normalizedPhone != null ? normalizedPhone : email,
                 utmSource,
                 note
         );
-        if (dispatchAlerts) {
+        if (enqueuedAnyAlert) {
             NotificationOutboxService.getInstance().triggerNow();
         }
 
@@ -352,6 +470,7 @@ public class LeadCaptureServlet extends HttpServlet {
                 }
                 int clientId = rs.getInt("client_id");
                 String clientName = rs.getString("client_name");
+                String pageType = rs.getString("page_type");
                 ZaloNotificationService.ClientConfig zaloConfig = new ZaloNotificationService.ClientConfig(
                         clientId,
                         clientName,
@@ -365,10 +484,21 @@ public class LeadCaptureServlet extends HttpServlet {
                 return new ClientInfo(
                         clientId,
                         clientName,
+                        pageType,
                         rs.getString("telegram_bot_token"),
                         rs.getString("telegram_chat_id"),
                         zaloConfig
                 );
+            }
+        }
+    }
+
+    private static Long findLeadIdByExternalEventId(Connection conn, String externalEventId) throws SQLException {
+        String sql = "SELECT lead_id FROM leads WHERE external_event_id = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, externalEventId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong("lead_id") : null;
             }
         }
     }
@@ -391,9 +521,13 @@ public class LeadCaptureServlet extends HttpServlet {
             String productName,
             Integer quantity,
             String shippingAddress,
-            Long dealValueVnd
+            Long dealValueVnd,
+            String externalEventId,
+            OffsetDateTime capturedAt
     ) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(INSERT_LEAD_SQL, Statement.RETURN_GENERATED_KEYS)) {
+        boolean isPooled = externalEventId != null || capturedAt != null;
+        String sql = isPooled ? INSERT_POOLED_LEAD_SQL : INSERT_LEAD_SQL;
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, clientId);
             ps.setString(2, fullName);
             ps.setString(3, phone);
@@ -418,6 +552,15 @@ public class LeadCaptureServlet extends HttpServlet {
                 ps.setLong(17, dealValueVnd);
             } else {
                 ps.setNull(17, Types.BIGINT);
+            }
+            if (isPooled) {
+                if (externalEventId != null) {
+                    ps.setString(18, externalEventId);
+                } else {
+                    ps.setNull(18, Types.VARCHAR);
+                }
+                Instant ts = capturedAt != null ? capturedAt.toInstant() : Instant.now();
+                ps.setTimestamp(19, Timestamp.from(ts));
             }
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -444,6 +587,7 @@ public class LeadCaptureServlet extends HttpServlet {
 
     private static String buildTelegramAlertHtml(
             String clientName,
+            String pageType,
             String fullName,
             String phone,
             String email,
@@ -457,12 +601,20 @@ public class LeadCaptureServlet extends HttpServlet {
             String productName,
             Integer quantity,
             Long dealValueVnd,
-            String shippingAddress
+            String shippingAddress,
+            String capturedAtDisplay,
+            String capturedSourceNote
     ) {
         StringBuilder sb = new StringBuilder();
-        sb.append("<b>Lead mới từ ").append(TelegramService.escapeHtml(defaultText(clientName, "Landing Studio"))).append("</b>\n");
+        if ("PORTFOLIO".equalsIgnoreCase(pageType)) {
+            sb.append("<b>[PORTFOLIO] Liên hệ mới từ ").append(TelegramService.escapeHtml(defaultText(clientName, "Portfolio"))).append("</b>\n");
+        } else {
+            sb.append("<b>Lead mới từ ").append(TelegramService.escapeHtml(defaultText(clientName, "Landing Studio"))).append("</b>\n");
+        }
         sb.append("• <b>Họ tên:</b> ").append(TelegramService.escapeHtml(fullName)).append('\n');
-        sb.append("• <b>SĐT:</b> <code>").append(TelegramService.escapeHtml(phone)).append("</code>\n");
+        if (phone != null && !"-".equals(phone)) {
+            sb.append("• <b>SĐT:</b> <code>").append(TelegramService.escapeHtml(phone)).append("</code>\n");
+        }
         if (productName != null || quantity != null || dealValueVnd != null) {
             sb.append("• <b>Sản phẩm:</b> ")
                     .append(TelegramService.escapeHtml(defaultText(productName, "Đơn hàng trực tiếp")));
@@ -499,7 +651,13 @@ public class LeadCaptureServlet extends HttpServlet {
             sb.append("• <b>URL:</b> ").append(TelegramService.escapeHtml(pageUrl)).append('\n');
         }
         if (ipAddress != null) {
-            sb.append("• <b>IP:</b> <code>").append(TelegramService.escapeHtml(ipAddress)).append("</code>");
+            sb.append("• <b>IP:</b> <code>").append(TelegramService.escapeHtml(ipAddress)).append("</code>\n");
+        }
+        if (capturedAtDisplay != null) {
+            sb.append("• <b>Ghi nhận lúc:</b> ").append(TelegramService.escapeHtml(capturedAtDisplay));
+            if (capturedSourceNote != null && !capturedSourceNote.isBlank()) {
+                sb.append(" (").append(TelegramService.escapeHtml(capturedSourceNote)).append(')');
+            }
         }
         return sb.toString();
     }
@@ -520,7 +678,7 @@ public class LeadCaptureServlet extends HttpServlet {
         return true;
     }
 
-    static boolean isOriginAllowed(String rawOrigin) {
+    public static boolean isOriginAllowed(String rawOrigin) {
         String origin = normalizeOrigin(rawOrigin);
         if (origin == null) {
             return false;
@@ -584,6 +742,21 @@ public class LeadCaptureServlet extends HttpServlet {
                 CLIENT_PHONE_RATE_LIMIT_WINDOW_MS,
                 nowMs
         );
+    }
+
+    static void rollbackClientPhoneRequest(int clientId, String normalizedPhone, long timestampMs) {
+        String phoneKey = (normalizedPhone == null) ? "" : normalizedPhone.trim();
+        String key = clientId + ":" + phoneKey;
+        Deque<Long> timestamps = CLIENT_PHONE_RATE_BUCKETS.get(key);
+        if (timestamps == null) {
+            return;
+        }
+        synchronized (timestamps) {
+            timestamps.removeLastOccurrence(timestampMs);
+            if (timestamps.isEmpty()) {
+                CLIENT_PHONE_RATE_BUCKETS.remove(key, timestamps);
+            }
+        }
     }
 
     static void resetRateLimitsForTest() {
@@ -810,6 +983,7 @@ public class LeadCaptureServlet extends HttpServlet {
     private static final class ClientInfo {
         final int clientId;
         final String clientName;
+        final String pageType;
         final String telegramBotToken;
         final String telegramChatId;
         final ZaloNotificationService.ClientConfig zaloConfig;
@@ -817,12 +991,14 @@ public class LeadCaptureServlet extends HttpServlet {
         ClientInfo(
                 int clientId,
                 String clientName,
+                String pageType,
                 String telegramBotToken,
                 String telegramChatId,
                 ZaloNotificationService.ClientConfig zaloConfig
         ) {
             this.clientId = clientId;
             this.clientName = clientName;
+            this.pageType = pageType;
             this.telegramBotToken = telegramBotToken;
             this.telegramChatId = telegramChatId;
             this.zaloConfig = zaloConfig;

@@ -1,6 +1,9 @@
 package com.studio.gateway.filter;
 
 import com.studio.gateway.service.AuthService;
+import com.studio.gateway.service.AuthService.AuthUser;
+import com.studio.gateway.service.PortfolioTokenService;
+import com.studio.gateway.servlet.PublicPortfolioServlet;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -45,13 +48,32 @@ public class AdminAuthFilter implements Filter {
             return;
         }
 
+        if (path.startsWith("/api/v1/admin/portfolio")) {
+            if ("OPTIONS".equalsIgnoreCase(req.getMethod())
+                    || ("POST".equalsIgnoreCase(req.getMethod()) && "/api/v1/admin/portfolio/login".equals(path))) {
+                chain.doFilter(request, response);
+                return;
+            }
+        }
+
         HttpSession session = req.getSession(false);
-        if (!AuthService.isUserSessionValid(session)) {
+        boolean hasValidSession = AuthService.isUserSessionValid(session);
+        AuthUser portfolioTokenUser = (!hasValidSession && path.startsWith("/api/v1/admin/portfolio"))
+                ? PortfolioTokenService.verifyAuthorizationHeader(req.getHeader("Authorization"))
+                : null;
+
+        if (!hasValidSession && portfolioTokenUser == null) {
             if (session != null) {
                 try {
                     session.invalidate();
                 } catch (IllegalStateException ignored) {
                     // Session already invalidated
+                }
+            }
+            if (path.startsWith("/api/v1/admin/portfolio")) {
+                if (!PublicPortfolioServlet.applyPortfolioCors(
+                        req, resp, "GET, POST, PUT, DELETE, OPTIONS", "Content-Type, Authorization", true)) {
+                    return;
                 }
             }
             if (path.startsWith("/api/")) {
@@ -64,8 +86,20 @@ public class AdminAuthFilter implements Filter {
             return;
         }
 
-        String role = String.valueOf(session.getAttribute("authRole")).toUpperCase(Locale.ROOT);
+        if (portfolioTokenUser != null) {
+            req.setAttribute("portfolioAuthUser", portfolioTokenUser);
+        }
+
+        String role = hasValidSession
+                ? String.valueOf(session.getAttribute("authRole")).toUpperCase(Locale.ROOT)
+                : String.valueOf(portfolioTokenUser.getRole()).toUpperCase(Locale.ROOT);
         if (!"ADMIN".equals(role) && isAdminOnlyRequest(path, req.getMethod())) {
+            if (path.startsWith("/api/v1/admin/portfolio")) {
+                if (!PublicPortfolioServlet.applyPortfolioCors(
+                        req, resp, "GET, POST, PUT, DELETE, OPTIONS", "Content-Type, Authorization", true)) {
+                    return;
+                }
+            }
             if (path.startsWith("/api/")) {
                 writeJsonError(resp, HttpServletResponse.SC_FORBIDDEN,
                         "Bạn không có quyền thực hiện thao tác này", "Forbidden");
@@ -79,7 +113,7 @@ public class AdminAuthFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    private static boolean isAdminOnlyRequest(String path, String method) {
+    public static boolean isAdminOnlyRequest(String path, String method) {
         String subPath = null;
         if (path.startsWith("/api/v1/admin")) {
             subPath = path.substring("/api/v1/admin".length());
@@ -90,9 +124,12 @@ public class AdminAuthFilter implements Filter {
             return false;
         }
         if (subPath.startsWith("/users")
-                || subPath.startsWith("/media")
                 || subPath.startsWith("/config")
-                || subPath.startsWith("/packages")) {
+                || subPath.startsWith("/packages")
+                || subPath.startsWith("/projects")
+                || subPath.startsWith("/cashflow")
+                || subPath.startsWith("/portfolio")
+                || subPath.startsWith("/pool")) {
             return true;
         }
         if (subPath.startsWith("/pages") || subPath.startsWith("/clients")) {

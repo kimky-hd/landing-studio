@@ -37,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<%= ctx %>/assets/css/admin.generated.css?v=20261225-tw4">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <style>
         body {
@@ -130,6 +130,25 @@
                             <%= authRole %>
                         </span>
                     </div>
+                    <% if (isAdmin) { %>
+                    <button
+                        type="button"
+                        id="syncLeadPoolBtn"
+                        class="h-8 px-2.5 sm:px-3 inline-flex items-center gap-1.5 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] hover:border-[#0C66E4]/50 text-[12px] font-medium text-[#172B4D] transition-colors disabled:opacity-60"
+                        title="Kéo toàn bộ lead đang chờ trong Cloudflare Lead Pool về database (giữ nguyên giờ gốc, không gửi trùng tin cho khách)"
+                    >
+                        <span id="syncLeadPoolLabel">Đồng bộ Pool</span>
+                        <span id="leadPoolBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#0C66E4] text-white tabular-nums leading-none">0</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="openPortfolioEditorBtn"
+                        class="h-8 px-2.5 sm:px-3 inline-flex items-center gap-1 rounded-md border border-[#BFD7F7] bg-[#EBF3FF] hover:bg-[#DCEBFF] text-[12px] font-medium text-[#0C66E4] transition-colors"
+                        title="Mở trang Portfolio &amp; Trình chỉnh sửa CV động"
+                    >
+                        <span>Portfolio &amp; CV ↗</span>
+                    </button>
+                    <% } %>
                     <button
                         type="button"
                         id="openChangePasswordBtn"
@@ -166,8 +185,8 @@
                 <button type="button" data-tab="users" class="fiori-tab-btn">
                     05. Quản lý Tài khoản
                 </button>
-                <button type="button" data-tab="media" class="fiori-tab-btn">
-                    06. Thư viện Ảnh
+                <button type="button" data-tab="finance" class="fiori-tab-btn">
+                    06. Dự án &amp; Dòng tiền
                 </button>
                 <% } %>
             </nav>
@@ -737,6 +756,7 @@
                         <option value="LEAD_GEN">01. Lead Generation</option>
                         <option value="SALES">02. Sales Page</option>
                         <option value="CLICK_THROUGH">03. Click-Through</option>
+                        <option value="PORTFOLIO">04. Portfolio / CV</option>
                     </select>
                     <button type="button" id="clientApplyBtn" class="h-9 px-3.5 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[12px] font-medium">Áp dụng lọc</button>
                     <button type="button" id="clientResetBtn" class="h-9 px-3 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#44546F]">Đặt lại</button>
@@ -873,73 +893,292 @@
             </div>
         </section>
 
-        <!-- TAB 05: Thư viện Ảnh (ADMIN ONLY) -->
-        <section id="tab-media" class="tab-panel hidden space-y-4">
-            <div class="bg-white border border-[#DFE1E6] rounded-lg p-4 space-y-3">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2" id="mediaProviderChips">
-                        <span class="text-[12px] text-[#5E6C84]">Đang kiểm tra nguồn ảnh...</span>
-                    </div>
-                    <button
-                        type="button"
-                        id="toggleMediaKeyGuideBtn"
-                        class="text-[12px] font-medium text-[#0C66E4] hover:underline self-start md:self-auto"
-                    >
-                        Hướng dẫn gắn API Key miễn phí
+        <!-- TAB 06: Quản lý Dự án & Dòng tiền Studio (ADMIN ONLY) -->
+        <section id="tab-finance" class="tab-panel hidden space-y-5">
+            <!-- Sub-tab switcher & quick actions -->
+            <div class="bg-white border border-[#DFE1E6] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="inline-flex items-center rounded-md border border-[#DFE1E6] bg-[#F5F6F7] p-0.5 self-start">
+                    <button type="button" data-finance-subtab="projects" class="fin-subtab-btn h-8 px-3.5 rounded text-[13px] font-semibold bg-white text-[#0C66E4] shadow-xs transition-colors">
+                        Dự án thiết kế &amp; Tiến độ
+                    </button>
+                    <button type="button" data-finance-subtab="cashflow" class="fin-subtab-btn h-8 px-3.5 rounded text-[13px] font-medium text-[#5E6C84] hover:text-[#172B4D] transition-colors">
+                        Thu chi &amp; Dòng tiền
                     </button>
                 </div>
-
-                <div id="mediaKeyGuideBox" class="hidden pt-3 border-t border-[#EBECF0] text-[12px] text-[#44546F] space-y-1.5">
-                    <p>
-                        <strong>Bộ chọn lọc landingstudio.</strong> và <strong>Openverse (CC0 / Public Domain)</strong> đã hoạt động sẵn mà không cần API key.
-                    </p>
-                    <p>
-                        Để mở khóa thêm kho <strong>Pexels</strong>, <strong>Unsplash</strong> hoặc <strong>Pixabay</strong>, sao chép file
-                        <code class="px-1.5 py-0.5 rounded bg-[#F5F6F7] border border-[#DFE1E6] text-[#172B4D]">src/main/resources/media.local.properties.example</code>
-                        thành <code class="px-1.5 py-0.5 rounded bg-[#F5F6F7] border border-[#DFE1E6] text-[#172B4D]">src/main/resources/media.local.properties</code>
-                        rồi điền key miễn phí và khởi động lại Tomcat.
-                    </p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="finSendTelegramRemindBtn" class="h-9 px-3.5 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F8F9FA] text-[13px] font-medium text-[#172B4D] transition-colors">
+                        Nhắc Telegram
+                    </button>
+                    <button type="button" id="finOpenNewProjectBtn" class="h-9 px-3.5 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F8F9FA] text-[13px] font-medium text-[#172B4D] transition-colors">
+                        + Tạo dự án mới
+                    </button>
+                    <button type="button" id="finOpenNewCashflowBtn" class="h-9 px-4 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[13px] font-medium transition-colors">
+                        + Ghi thu / chi
+                    </button>
                 </div>
             </div>
 
-            <div class="bg-white border border-[#DFE1E6] rounded-lg p-4 space-y-3">
-                <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-                    <div class="inline-flex rounded-md border border-[#DFE1E6] overflow-hidden bg-[#F8F9FA] shrink-0">
-                        <button type="button" data-media-view="stock" class="media-view-btn px-3 h-9 text-[12px] font-medium bg-white text-[#0C66E4] border-r border-[#DFE1E6]">Kho ảnh miễn phí</button>
-                        <button type="button" data-media-view="bookmarks" class="media-view-btn px-3 h-9 text-[12px] font-medium text-[#44546F] hover:bg-white inline-flex items-center gap-1.5">
-                            <span>Ảnh đã lưu</span>
-                            <span id="mediaBookmarkCountBadge" class="px-1.5 py-0.2 rounded bg-[#EBECF0] text-[#172B4D] text-[11px] tabular-nums">0</span>
-                        </button>
+            <!-- SUB-TAB A: Projects & Progress -->
+            <div id="financeSubtabProjects" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Dự án đang triển khai</div>
+                        <div id="finProjKpiActive" class="mt-2 text-[28px] font-semibold text-[#0C66E4] tabular-nums leading-none">0</div>
+                        <div id="finProjKpiOverdue" class="mt-2 text-[12px] text-[#5E6C84] tabular-nums">Quá hạn: 0</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Tổng giá trị hợp đồng</div>
+                        <div id="finProjKpiContract" class="mt-2 text-[26px] font-semibold text-[#172B4D] tabular-nums leading-none">0đ</div>
+                        <div class="mt-2 text-[12px] text-[#5E6C84]">Không tính dự án đã hủy</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Đã thực thu từ dự án</div>
+                        <div id="finProjKpiPaid" class="mt-2 text-[26px] font-semibold text-[#107E3E] tabular-nums leading-none">0đ</div>
+                        <div class="mt-2 text-[12px] text-[#5E6C84]">Tiền cọc &amp; tất toán đã vào ví</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Công nợ còn phải thu</div>
+                        <div id="finProjKpiReceivable" class="mt-2 text-[26px] font-semibold text-[#9A6700] tabular-nums leading-none">0đ</div>
+                        <div class="mt-2 text-[12px] text-[#5E6C84]">Tổng giá trị HĐ trừ đã thu</div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-[#DFE1E6] rounded-lg p-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                        <div class="lg:col-span-5">
+                            <label for="finProjSearchInput" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Tìm dự án / Khách hàng</label>
+                            <input type="text" id="finProjSearchInput" placeholder="Mã LS-..., tên dự án, tên khách hoặc SĐT..." class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="finProjStageFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Giai đoạn</label>
+                            <select id="finProjStageFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                                <option value="ALL">Tất cả giai đoạn</option>
+                                <option value="ACTIVE">Đang làm (chưa bàn giao)</option>
+                                <option value="NEW">Mới nhận</option>
+                                <option value="BRIEFING">Lấy brief</option>
+                                <option value="DESIGN">Thiết kế UI</option>
+                                <option value="DEV">Code &amp; Tích hợp</option>
+                                <option value="REVIEW">Khách duyệt</option>
+                                <option value="LAUNCHED">Đã bàn giao (Live)</option>
+                                <option value="MAINTENANCE">Đang bảo trì</option>
+                                <option value="CANCELLED">Đã hủy</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="finProjPayFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Thanh toán</label>
+                            <select id="finProjPayFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                                <option value="ALL">Tất cả</option>
+                                <option value="DEBT">Còn công nợ</option>
+                                <option value="UNPAID">Chưa cọc</option>
+                                <option value="PARTIAL">Đã cọc một phần</option>
+                                <option value="PAID">Đã thu đủ</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2 flex items-center justify-end gap-2">
+                            <button type="button" id="finProjResetBtn" class="h-9 px-3 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[13px] font-medium text-[#44546F]">Đặt lại</button>
+                            <button type="button" id="finProjApplyBtn" class="h-9 px-3.5 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[13px] font-medium">Lọc</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-[#DFE1E6] rounded-lg overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-[#EBECF0] flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-[14px] font-semibold text-[#172B4D]">Danh sách Dự án Thiết kế</h3>
+                            <span id="finProjectsCountLabel" class="text-[12px] text-[#5E6C84] tabular-nums">0 dự án</span>
+                        </div>
+                        <div class="inline-flex items-center rounded-md border border-[#DFE1E6] bg-[#F5F6F7] p-0.5">
+                            <button type="button" data-proj-view="table" class="fin-proj-view-btn h-7 px-3 rounded text-[12px] font-semibold bg-white text-[#0C66E4] shadow-xs transition-colors">Bảng</button>
+                            <button type="button" data-proj-view="kanban" class="fin-proj-view-btn h-7 px-3 rounded text-[12px] font-medium text-[#5E6C84] hover:text-[#172B4D] transition-colors">Kanban</button>
+                        </div>
+                    </div>
+                    <div id="finProjectsTableView" class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#F8F9FA] border-b border-[#DFE1E6] text-[11px] font-semibold uppercase tracking-wider text-[#5E6C84]">
+                                    <th class="px-4 py-3">Dự án &amp; Gói</th>
+                                    <th class="px-4 py-3">Khách hàng</th>
+                                    <th class="px-4 py-3">Giai đoạn</th>
+                                    <th class="px-4 py-3">Tiến độ</th>
+                                    <th class="px-4 py-3">Hạn bàn giao</th>
+                                    <th class="px-4 py-3 text-right">Hợp đồng</th>
+                                    <th class="px-4 py-3 text-right">Đã thu / Còn nợ</th>
+                                    <th class="px-4 py-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finProjectsTableBody" class="divide-y divide-[#EBECF0] text-[13px]"></tbody>
+                        </table>
+                    </div>
+                    <div id="finProjectsKanbanView" class="hidden p-4 bg-[#F8F9FA]">
+                        <div id="finProjectsKanbanBoard" class="flex gap-3.5 overflow-x-auto pb-3"></div>
+                    </div>
+                    <div id="finProjectsEmpty" class="hidden px-5 py-10 text-center text-[13px] text-[#5E6C84]">
+                        Chưa có dự án nào phù hợp bộ lọc. Bấm "+ Tạo dự án mới" để bắt đầu theo dõi.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: Studio Cashflow & Receivables -->
+            <div id="financeSubtabCashflow" class="hidden space-y-5">
+                <div class="bg-white border border-[#DFE1E6] rounded-lg p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mr-1">Kỳ báo cáo:</span>
+                            <button type="button" data-cf-range="month" class="fin-cf-preset-btn h-8 px-3 rounded border border-[#0C66E4]/30 bg-white text-[12px] font-medium text-[#0C66E4]">Tháng này</button>
+                            <button type="button" data-cf-range="prevMonth" class="fin-cf-preset-btn h-8 px-3 rounded border border-[#DFE1E6] bg-[#F8F9FA] text-[12px] font-medium text-[#44546F]">Tháng trước</button>
+                            <button type="button" data-cf-range="quarter" class="fin-cf-preset-btn h-8 px-3 rounded border border-[#DFE1E6] bg-[#F8F9FA] text-[12px] font-medium text-[#44546F]">Quý này</button>
+                            <button type="button" data-cf-range="year" class="fin-cf-preset-btn h-8 px-3 rounded border border-[#DFE1E6] bg-[#F8F9FA] text-[12px] font-medium text-[#44546F]">Năm nay</button>
+                            <button type="button" data-cf-range="all" class="fin-cf-preset-btn h-8 px-3 rounded border border-[#DFE1E6] bg-[#F8F9FA] text-[12px] font-medium text-[#44546F]">Toàn thời gian</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="date" id="finCfFromDate" class="h-8 px-2.5 rounded-md border border-[#DFE1E6] text-[12px] tabular-nums">
+                            <span class="text-[12px] text-[#5E6C84]">đến</span>
+                            <input type="date" id="finCfToDate" class="h-8 px-2.5 rounded-md border border-[#DFE1E6] text-[12px] tabular-nums">
+                            <button type="button" id="finCfApplyDateBtn" class="h-8 px-3 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[12px] font-medium">Xem kỳ</button>
+                            <button type="button" id="finCfExportExcelBtn" class="h-8 px-3 rounded-md border border-[#0C66E4]/30 bg-[#EBF3FF] hover:bg-[#DCEBFF] text-[#0C66E4] text-[12px] font-medium">Xuất Excel (.xlsx)</button>
+                        </div>
+                    </div>
+                    <div id="finCfPresetSummary" class="text-[12px] text-[#5E6C84] tabular-nums"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Tổng thu thực tế (Kỳ lọc)</div>
+                        <div id="finCfKpiIncome" class="mt-2 text-[26px] font-semibold text-[#107E3E] tabular-nums leading-none">0đ</div>
+                        <div class="mt-2 text-[12px] text-[#5E6C84]">Các khoản thu đã vào ví (PAID)</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Tổng chi thực tế (Kỳ lọc)</div>
+                        <div id="finCfKpiExpense" class="mt-2 text-[26px] font-semibold text-[#B00020] tabular-nums leading-none">0đ</div>
+                        <div class="mt-2 text-[12px] text-[#5E6C84]">Server, AI tools, Ads, Outsource...</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Lợi nhuận ròng (Thu - Chi)</div>
+                        <div id="finCfKpiNet" class="mt-2 text-[26px] font-semibold text-[#0C66E4] tabular-nums leading-none">0đ</div>
+                        <div id="finCfKpiMargin" class="mt-2 text-[12px] text-[#5E6C84] tabular-nums">Biên lợi nhuận: 0.0%</div>
+                    </div>
+                    <div class="bg-white border border-[#DFE1E6] rounded-lg p-5">
+                        <div class="text-[12px] font-medium text-[#5E6C84]">Công nợ cần thu (Hiện tại)</div>
+                        <div id="finCfKpiReceivable" class="mt-2 text-[26px] font-semibold text-[#9A6700] tabular-nums leading-none">0đ</div>
+                        <div id="finCfKpiPlannedIncome" class="mt-2 text-[12px] text-[#5E6C84] tabular-nums">Dự kiến thu trong kỳ: 0đ</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 bg-white border border-[#DFE1E6] rounded-lg p-5 flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-[14px] font-semibold text-[#172B4D]">Biểu đồ Thu - Chi 6 tháng gần nhất</h3>
+                                <p class="text-[12px] text-[#5E6C84]">Chỉ tính các giao dịch đã thực thu / thực chi (PAID)</p>
+                            </div>
+                        </div>
+                        <div class="relative flex-1 min-h-[260px]">
+                            <canvas id="finMonthlyChart"></canvas>
+                        </div>
                     </div>
 
-                    <form id="mediaSearchForm" class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                        <input type="text" id="mediaSearchInput" placeholder="Tìm theo từ khóa tiếng Việt hoặc tiếng Anh..." class="sm:col-span-5 h-9 px-3 rounded-md border border-[#DFE1E6] bg-white text-[13px] text-[#172B4D] placeholder-[#8993A4] focus:outline-none focus:border-[#0C66E4]">
-                        <select id="mediaProviderSelect" class="sm:col-span-3 h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px] text-[#172B4D] focus:outline-none focus:border-[#0C66E4]">
-                            <option value="auto">Tự động</option>
-                        </select>
-                        <select id="mediaOrientationSelect" class="sm:col-span-2 h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px] text-[#172B4D] focus:outline-none focus:border-[#0C66E4]">
-                            <option value="all">Mọi tỷ lệ</option>
-                            <option value="landscape">Khổ ngang</option>
-                            <option value="portrait">Khổ dọc</option>
-                            <option value="square">Khổ vuông</option>
-                        </select>
-                        <button type="submit" class="sm:col-span-2 h-9 px-4 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[13px] font-medium transition-colors">Tìm ảnh</button>
-                    </form>
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="bg-white border border-[#DFE1E6] rounded-lg overflow-hidden">
+                            <div class="px-4 py-3 border-b border-[#EBECF0] flex items-center justify-between">
+                                <h3 class="text-[13px] font-semibold text-[#172B4D]">Khách chưa thanh toán đủ</h3>
+                                <span class="text-[11px] text-[#5E6C84]">Bấm + Thu nhanh</span>
+                            </div>
+                            <div id="finReceivablesList" class="divide-y divide-[#EBECF0] max-h-[220px] overflow-y-auto"></div>
+                        </div>
+
+                        <div class="bg-white border border-[#DFE1E6] rounded-lg overflow-hidden">
+                            <div class="px-4 py-3 border-b border-[#EBECF0]">
+                                <h3 class="text-[13px] font-semibold text-[#172B4D]">Cơ cấu Thu / Chi theo danh mục</h3>
+                            </div>
+                            <div id="finCategoryBreakdown" class="p-4 space-y-2.5 max-h-[220px] overflow-y-auto text-[12px]"></div>
+                        </div>
+                    </div>
                 </div>
-                <div id="mediaCategoryPills" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
-            </div>
 
-            <div class="flex items-center justify-between text-[12px] text-[#5E6C84] px-0.5">
-                <span id="mediaResultSummary">Đang tải thư viện ảnh...</span>
-                <span class="tabular-nums" id="mediaPageIndicator">Trang 1</span>
-            </div>
+                <div class="bg-white border border-[#DFE1E6] rounded-lg overflow-hidden">
+                    <div class="p-4 border-b border-[#EBECF0] space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-[14px] font-semibold text-[#172B4D]">Sổ cái Thu / Chi chi tiết</h3>
+                            <span id="finCfFilteredSummary" class="text-[12px] text-[#5E6C84] tabular-nums"></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                            <div class="lg:col-span-2">
+                                <label for="finCfTypeFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Loại</label>
+                                <select id="finCfTypeFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                                    <option value="ALL">Thu &amp; Chi</option>
+                                    <option value="INCOME">Khoản Thu (+)</option>
+                                    <option value="EXPENSE">Khoản Chi (-)</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="finCfStatusFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Trạng thái</label>
+                                <select id="finCfStatusFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                                    <option value="ALL">Tất cả</option>
+                                    <option value="PAID">Đã thu/chi (PAID)</option>
+                                    <option value="PLANNED">Dự kiến (PLANNED)</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="finCfCategoryFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Danh mục</label>
+                                <select id="finCfCategoryFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                                    <option value="ALL">Tất cả danh mục</option>
+                                    <option value="DEPOSIT">Tiền cọc</option>
+                                    <option value="FINAL_PAYMENT">Tất toán</option>
+                                    <option value="MAINTENANCE">Phí bảo trì</option>
+                                    <option value="UPSELL">Nâng cấp / Upsell</option>
+                                    <option value="OTHER_INCOME">Thu khác</option>
+                                    <option value="HOSTING_DOMAIN">Hosting &amp; Domain</option>
+                                    <option value="TOOLS_AI">Công cụ / AI / License</option>
+                                    <option value="ADS">Chạy quảng cáo</option>
+                                    <option value="OUTSOURCE">Thuê ngoài (CTV)</option>
+                                    <option value="OFFICE_TAX">Thuế / Văn phòng</option>
+                                    <option value="OTHER_EXPENSE">Chi khác</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="finCfProjectFilter" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Dự án</label>
+                                <select id="finCfProjectFilter" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                                    <option value="ALL">Tất cả dự án</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="finCfKeywordInput" class="block text-[11px] font-medium uppercase tracking-wider text-[#5E6C84] mb-1">Từ khóa</label>
+                                <input type="text" id="finCfKeywordInput" placeholder="Nội dung, đối tác..." class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] text-[13px]">
+                            </div>
+                            <div class="lg:col-span-2 flex items-center justify-end gap-1.5">
+                                <button type="button" id="finCfResetBtn" class="h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#44546F]">Đặt lại</button>
+                                <button type="button" id="finCfApplyBtn" class="h-9 px-3 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[12px] font-medium">Lọc</button>
+                            </div>
+                        </div>
+                    </div>
 
-            <div id="mediaResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-
-            <div id="mediaPaginationBar" class="hidden bg-white border border-[#DFE1E6] rounded-lg px-4 py-3 flex items-center justify-between">
-                <button type="button" id="mediaPrevPageBtn" class="h-8 px-3 rounded border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D] disabled:opacity-40">Trang trước</button>
-                <span id="mediaPageStatus" class="text-[12px] text-[#5E6C84] tabular-nums">Trang 1</span>
-                <button type="button" id="mediaNextPageBtn" class="h-8 px-3 rounded border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D] disabled:opacity-40">Trang sau</button>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#F8F9FA] border-b border-[#DFE1E6] text-[11px] font-semibold uppercase tracking-wider text-[#5E6C84]">
+                                    <th class="px-4 py-3">Ngày</th>
+                                    <th class="px-4 py-3">Loại &amp; Danh mục</th>
+                                    <th class="px-4 py-3">Nội dung giao dịch</th>
+                                    <th class="px-4 py-3">Dự án / Đối tác</th>
+                                    <th class="px-4 py-3">Trạng thái</th>
+                                    <th class="px-4 py-3 text-right">Số tiền</th>
+                                    <th class="px-4 py-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finCfTableBody" class="divide-y divide-[#EBECF0] text-[13px]"></tbody>
+                        </table>
+                    </div>
+                    <div id="finCfEmpty" class="hidden px-5 py-10 text-center text-[13px] text-[#5E6C84]">
+                        Chưa có giao dịch thu chi nào trong kỳ lọc.
+                    </div>
+                    <div class="px-4 py-3 border-t border-[#EBECF0] bg-[#F8F9FA] flex items-center justify-between">
+                        <span id="finCfPageInfo" class="text-[12px] text-[#5E6C84] tabular-nums">Trang 1 / 1</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="finCfPrevBtn" class="h-8 px-3 rounded border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D] disabled:opacity-40">Trước</button>
+                            <button type="button" id="finCfNextBtn" class="h-8 px-3 rounded border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D] disabled:opacity-40">Sau</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
         <% } %>
@@ -990,6 +1229,7 @@
                         <option value="LEAD_GEN">01. Lead Generation — Thu thập khách tiềm năng (có form đăng ký)</option>
                         <option value="SALES">02. Sales Page — Bán hàng trực tiếp (đơn hàng &amp; AOV)</option>
                         <option value="CLICK_THROUGH">03. Click-Through — Trung gian chuyển đổi (Zalo / Sàn / Giỏ hàng)</option>
+                        <option value="PORTFOLIO">04. Portfolio / CV — Hồ sơ cá nhân &amp; liên hệ HR/đối tác</option>
                     </select>
                     <p class="text-[11px] text-[#5E6C84] mt-1">Dashboard sẽ tự đổi KPI, phễu chuyển đổi và các tab phù hợp khi xem trang này.</p>
                 </div>
@@ -1285,6 +1525,310 @@
             </form>
         </div>
     </div>
+
+    <!-- Project Create/Edit Side Drawer (ADMIN ONLY) -->
+    <div id="projectDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-[#172B4D]/25"></div>
+    <aside
+        id="projectDrawer"
+        aria-hidden="true"
+        class="hidden fixed top-0 right-0 z-50 h-full w-full max-w-[600px] bg-white border-l border-[#DFE1E6] shadow-xl flex flex-col"
+    >
+        <div class="px-6 py-4 border-b border-[#EBECF0] flex items-center justify-between">
+            <div>
+                <h2 id="projectDrawerTitle" class="text-[16px] font-semibold text-[#172B4D]">Tạo dự án thiết kế mới</h2>
+                <p id="projectDrawerSubtitle" class="text-[12px] text-[#5E6C84] mt-0.5">Theo dõi tiến độ bàn giao, deadline và giá trị hợp đồng</p>
+            </div>
+            <button type="button" id="closeProjectDrawerBtn" class="h-8 px-2.5 rounded-md border border-[#DFE1E6] text-[12px] font-medium text-[#5E6C84] hover:text-[#172B4D]">Đóng</button>
+        </div>
+
+        <form id="projectDrawerForm" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <input type="hidden" id="projId" value="">
+            <input type="hidden" id="projSourceLeadId" value="">
+            <div id="projSourceLeadBanner" class="hidden rounded-md border border-[#BFD7F7] bg-[#EBF3FF] px-3 py-2 text-[12px] text-[#0C66E4]"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="sm:col-span-2">
+                    <label for="projName" class="block text-[12px] font-medium text-[#44546F] mb-1">Tên dự án <span class="text-[#B00020]">*</span></label>
+                    <input type="text" id="projName" required placeholder="Ví dụ: Landing Page Nha Khoa Minh Tâm" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                </div>
+                <div>
+                    <label for="projCustomerName" class="block text-[12px] font-medium text-[#44546F] mb-1">Tên khách hàng <span class="text-[#B00020]">*</span></label>
+                    <input type="text" id="projCustomerName" required placeholder="Anh Minh / Chị Lan" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                </div>
+                <div>
+                    <label for="projCustomerPhone" class="block text-[12px] font-medium text-[#44546F] mb-1">Số điện thoại</label>
+                    <input type="text" id="projCustomerPhone" placeholder="09xx xxx xxx" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums focus:outline-none focus:border-[#0C66E4]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="projCustomerContact" class="block text-[12px] font-medium text-[#44546F] mb-1">Zalo / Email liên hệ</label>
+                    <input type="text" id="projCustomerContact" placeholder="Zalo hoặc email khách hàng" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] focus:outline-none focus:border-[#0C66E4]">
+                </div>
+                <div>
+                    <label for="projClientId" class="block text-[12px] font-medium text-[#44546F] mb-1">Gắn Landing Page tracking (nếu có)</label>
+                    <select id="projClientId" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                        <option value="">-- Chưa gắn Landing Page --</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="projPackageId" class="block text-[12px] font-medium text-[#44546F] mb-1">Chọn từ Bảng giá dịch vụ</label>
+                    <select id="projPackageId" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                        <option value="">-- Chọn gói (tự điền giá) --</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="projPackageName" class="block text-[12px] font-medium text-[#44546F] mb-1">Tên gói hợp đồng</label>
+                    <input type="text" id="projPackageName" placeholder="Ví dụ: Gói Chuyên Sâu / Custom" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px]">
+                </div>
+                <div>
+                    <label for="projStage" class="block text-[12px] font-medium text-[#44546F] mb-1">Giai đoạn hiện tại</label>
+                    <select id="projStage" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                        <option value="NEW">01. Mới nhận</option>
+                        <option value="BRIEFING">02. Lấy brief &amp; tư liệu</option>
+                        <option value="DESIGN">03. Thiết kế UI/UX</option>
+                        <option value="DEV">04. Code &amp; Tích hợp</option>
+                        <option value="REVIEW">05. Khách duyệt / Sửa</option>
+                        <option value="LAUNCHED">06. Đã bàn giao (Live)</option>
+                        <option value="MAINTENANCE">07. Đang bảo trì</option>
+                        <option value="CANCELLED">08. Đã hủy</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="projStartDate" class="block text-[12px] font-medium text-[#44546F] mb-1">Ngày bắt đầu</label>
+                    <input type="date" id="projStartDate" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                </div>
+                <div>
+                    <label for="projDueDate" class="block text-[12px] font-medium text-[#44546F] mb-1">Hạn bàn giao (Deadline)</label>
+                    <input type="date" id="projDueDate" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                </div>
+                <div>
+                    <label for="projDeliveredAt" class="block text-[12px] font-medium text-[#44546F] mb-1">Ngày bàn giao thực tế</label>
+                    <input type="date" id="projDeliveredAt" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                </div>
+                <div>
+                    <label for="projDemoUrl" class="block text-[12px] font-medium text-[#44546F] mb-1">Link bản nháp / Demo</label>
+                    <input type="url" id="projDemoUrl" placeholder="https://demo.landingstudio.info.vn/..." class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="projLiveUrl" class="block text-[12px] font-medium text-[#44546F] mb-1">Domain chạy thật (Live URL)</label>
+                    <input type="url" id="projLiveUrl" placeholder="https://khachhang.vn" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px]">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#EBECF0] space-y-3">
+                <h3 class="text-[12px] font-semibold uppercase tracking-wider text-[#0C66E4]">Tài chính hợp đồng (VNĐ)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="projContractVnd" class="block text-[12px] font-medium text-[#44546F] mb-1">Tổng giá trị HĐ</label>
+                        <input type="number" id="projContractVnd" min="0" step="50000" value="0" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                    </div>
+                    <div>
+                        <label for="projDepositTargetVnd" class="block text-[12px] font-medium text-[#44546F] mb-1">Tiền cọc thỏa thuận</label>
+                        <input type="number" id="projDepositTargetVnd" min="0" step="50000" value="0" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                    </div>
+                    <div>
+                        <label for="projMaintenanceFeeVnd" class="block text-[12px] font-medium text-[#44546F] mb-1">Phí bảo trì / tháng</label>
+                        <input type="number" id="projMaintenanceFeeVnd" min="0" step="50000" value="0" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                    </div>
+                </div>
+
+                <div id="projInitialDepositWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#EBF5EE]/60 border border-[#C5E2CE] rounded-lg p-3">
+                    <div>
+                        <label for="projInitialDepositVnd" class="block text-[12px] font-medium text-[#107E3E] mb-1">Đã nhận cọc ngay khi tạo (VNĐ)</label>
+                        <input type="number" id="projInitialDepositVnd" min="0" step="50000" value="0" class="w-full h-9 px-3 rounded-md border border-[#C5E2CE] bg-white text-[13px] tabular-nums">
+                    </div>
+                    <div>
+                        <label for="projInitialDepositMethod" class="block text-[12px] font-medium text-[#107E3E] mb-1">Hình thức nhận cọc</label>
+                        <select id="projInitialDepositMethod" class="w-full h-9 px-2.5 rounded-md border border-[#C5E2CE] bg-white text-[13px]">
+                            <option value="BANK_TRANSFER">Chuyển khoản</option>
+                            <option value="CASH">Tiền mặt</option>
+                            <option value="MOMO_EWALLET">MoMo / Ví điện tử</option>
+                            <option value="CARD">Thẻ</option>
+                            <option value="OTHER">Khác</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="projNotes" class="block text-[12px] font-medium text-[#44546F] mb-1">Ghi chú yêu cầu thiết kế</label>
+                    <textarea id="projNotes" rows="3" placeholder="Tone màu, tính năng đặc biệt, yêu cầu domain/Zalo OA..." class="w-full px-3 py-2 rounded-md border border-[#DFE1E6] text-[13px]"></textarea>
+                </div>
+            </div>
+        </form>
+
+        <div class="px-6 py-4 border-t border-[#EBECF0] bg-[#F8F9FA] flex items-center justify-between gap-2.5">
+            <button type="button" id="deleteProjectDrawerBtn" class="hidden h-9 px-3.5 rounded-md border border-[#F5C2C7] bg-[#FDECEE] hover:bg-[#FAD7DC] text-[13px] font-medium text-[#B00020]">Xóa dự án</button>
+            <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="cancelProjectDrawerBtn" class="h-9 px-4 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[13px] font-medium text-[#172B4D]">Hủy</button>
+                <button type="submit" form="projectDrawerForm" id="saveProjectDrawerBtn" class="h-9 px-4 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[13px] font-medium">Lưu dự án</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Project Detail & Milestones Drawer (ADMIN ONLY) -->
+    <div id="projectDetailBackdrop" class="hidden fixed inset-0 z-40 bg-[#172B4D]/25"></div>
+    <aside
+        id="projectDetailDrawer"
+        aria-hidden="true"
+        class="hidden fixed top-0 right-0 z-50 h-full w-full max-w-[640px] bg-white border-l border-[#DFE1E6] shadow-xl flex flex-col"
+    >
+        <div class="px-6 py-4 border-b border-[#EBECF0] flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span id="projDetailCode" class="px-2 py-0.5 rounded bg-[#EBF3FF] text-[#0C66E4] font-mono text-[11px] font-semibold"></span>
+                    <select id="projDetailStageSelect" class="h-7 px-2 rounded border border-[#DFE1E6] bg-white text-[12px] font-medium text-[#172B4D]">
+                        <option value="NEW">Mới nhận</option>
+                        <option value="BRIEFING">Lấy brief</option>
+                        <option value="DESIGN">Thiết kế UI</option>
+                        <option value="DEV">Code &amp; Tích hợp</option>
+                        <option value="REVIEW">Khách duyệt</option>
+                        <option value="LAUNCHED">Đã bàn giao (Live)</option>
+                        <option value="MAINTENANCE">Đang bảo trì</option>
+                        <option value="CANCELLED">Đã hủy</option>
+                    </select>
+                </div>
+                <h2 id="projDetailTitle" class="text-[16px] font-semibold text-[#172B4D] mt-1.5 truncate"></h2>
+                <p id="projDetailSubtitle" class="text-[12px] text-[#5E6C84] mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="projDetailEditBtn" class="h-8 px-3 rounded-md border border-[#DFE1E6] bg-white hover:bg-[#F5F6F7] text-[12px] font-medium text-[#172B4D]">Sửa TT</button>
+                <button type="button" id="closeProjectDetailBtn" class="h-8 px-2.5 rounded-md border border-[#DFE1E6] text-[12px] font-medium text-[#5E6C84] hover:text-[#172B4D]">Đóng</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            <!-- Payment summary strip -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-lg border border-[#DFE1E6] bg-[#F8F9FA] p-3">
+                    <div class="text-[11px] font-medium text-[#5E6C84]">Giá trị hợp đồng</div>
+                    <div id="projDetailContractVnd" class="mt-1 text-[16px] font-semibold text-[#172B4D] tabular-nums">0đ</div>
+                </div>
+                <div class="rounded-lg border border-[#C5E2CE] bg-[#EBF5EE]/50 p-3">
+                    <div class="text-[11px] font-medium text-[#107E3E]">Đã thực thu</div>
+                    <div id="projDetailPaidVnd" class="mt-1 text-[16px] font-semibold text-[#107E3E] tabular-nums">0đ</div>
+                </div>
+                <div class="rounded-lg border border-[#F2DFB3] bg-[#FFF8E6]/60 p-3 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-medium text-[#9A6700]">Còn phải thu</div>
+                        <div id="projDetailRemainingVnd" class="mt-1 text-[16px] font-semibold text-[#9A6700] tabular-nums">0đ</div>
+                    </div>
+                    <button type="button" id="projDetailQuickCollectBtn" class="mt-2 h-7 px-2 rounded bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[11px] font-medium self-start">+ Ghi thu tiền</button>
+                </div>
+            </div>
+
+            <!-- Milestones checklist -->
+            <div class="border border-[#DFE1E6] rounded-lg p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[13px] font-semibold text-[#172B4D]">Checklist tiến độ thiết kế</h3>
+                    <span id="projDetailProgressText" class="text-[12px] font-semibold text-[#0C66E4] tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#EBECF0] overflow-hidden">
+                    <div id="projDetailProgressBar" class="h-full rounded-full bg-[#0C66E4] transition-all" style="width: 0%"></div>
+                </div>
+                <div id="projDetailMilestonesList" class="divide-y divide-[#EBECF0]"></div>
+                <form id="projAddMilestoneForm" class="pt-2 flex items-center gap-2">
+                    <input type="text" id="projNewMilestoneTitle" required placeholder="Thêm đầu việc phát sinh..." class="flex-1 h-8 px-2.5 rounded-md border border-[#DFE1E6] text-[12px] focus:outline-none focus:border-[#0C66E4]">
+                    <button type="submit" class="h-8 px-3 rounded-md border border-[#0C66E4]/30 bg-[#EBF3FF] hover:bg-[#DCEBFF] text-[12px] font-medium text-[#0C66E4]">+ Thêm bước</button>
+                </form>
+            </div>
+
+            <!-- Linked cashflow entries -->
+            <div class="border border-[#DFE1E6] rounded-lg overflow-hidden">
+                <div class="px-4 py-3 border-b border-[#EBECF0] bg-[#F8F9FA] flex items-center justify-between">
+                    <h3 class="text-[13px] font-semibold text-[#172B4D]">Lịch sử thu / chi của dự án</h3>
+                </div>
+                <table class="w-full text-left border-collapse text-[12px]">
+                    <thead>
+                        <tr class="border-b border-[#EBECF0] text-[11px] font-semibold uppercase text-[#5E6C84]">
+                            <th class="px-3 py-2">Ngày</th>
+                            <th class="px-3 py-2">Nội dung</th>
+                            <th class="px-3 py-2">Trạng thái</th>
+                            <th class="px-3 py-2 text-right">Số tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projDetailEntriesBody" class="divide-y divide-[#EBECF0]"></tbody>
+                </table>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Cashflow Create/Edit Modal (ADMIN ONLY) -->
+    <div id="cashflowModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#172B4D]/35 px-4">
+        <div class="w-full max-w-[540px] bg-white border border-[#DFE1E6] rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-[#EBECF0] flex items-center justify-between">
+                <div>
+                    <h3 id="cashflowModalTitle" class="text-[16px] font-semibold text-[#172B4D]">Ghi nhận giao dịch Thu / Chi</h3>
+                    <p class="text-[12px] text-[#5E6C84] mt-0.5">Cập nhật trực tiếp vào báo cáo dòng tiền và công nợ dự án</p>
+                </div>
+                <button type="button" id="closeCashflowModalBtn" class="text-[12px] font-medium text-[#5E6C84] hover:text-[#172B4D]">Đóng</button>
+            </div>
+            <form id="cashflowForm" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="cfId" value="">
+                <input type="hidden" id="cfEntryType" value="INCOME">
+
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#F5F6F7] border border-[#DFE1E6]">
+                    <button type="button" id="cfTypeIncomeBtn" class="h-9 rounded-md text-[13px] font-semibold bg-[#107E3E] text-white transition-colors">
+                        + Khoản Thu (INCOME)
+                    </button>
+                    <button type="button" id="cfTypeExpenseBtn" class="h-9 rounded-md text-[13px] font-medium text-[#5E6C84] hover:text-[#172B4D] transition-colors">
+                        - Khoản Chi (EXPENSE)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="cfCategory" class="block text-[12px] font-medium text-[#44546F] mb-1">Danh mục <span class="text-[#B00020]">*</span></label>
+                        <select id="cfCategory" required class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]"></select>
+                    </div>
+                    <div>
+                        <label for="cfAmountVnd" class="block text-[12px] font-medium text-[#44546F] mb-1">Số tiền (VNĐ) <span class="text-[#B00020]">*</span></label>
+                        <input type="number" id="cfAmountVnd" required min="1000" step="1000" placeholder="3000000" class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cfTitle" class="block text-[12px] font-medium text-[#44546F] mb-1">Nội dung giao dịch <span class="text-[#B00020]">*</span></label>
+                        <input type="text" id="cfTitle" required placeholder="Ví dụ: Cọc đợt 1 thiết kế Landing Page..." class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px]">
+                    </div>
+                    <div>
+                        <label for="cfEntryDate" class="block text-[12px] font-medium text-[#44546F] mb-1">Ngày giao dịch <span class="text-[#B00020]">*</span></label>
+                        <input type="date" id="cfEntryDate" required class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px] tabular-nums">
+                    </div>
+                    <div>
+                        <label for="cfStatus" class="block text-[12px] font-medium text-[#44546F] mb-1">Trạng thái</label>
+                        <select id="cfStatus" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                            <option value="PAID">Đã thanh toán (PAID)</option>
+                            <option value="PLANNED">Dự kiến / Chờ thu chi (PLANNED)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cfPaymentMethod" class="block text-[12px] font-medium text-[#44546F] mb-1">Phương thức</label>
+                        <select id="cfPaymentMethod" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                            <option value="BANK_TRANSFER">Chuyển khoản</option>
+                            <option value="CASH">Tiền mặt</option>
+                            <option value="MOMO_EWALLET">MoMo / Ví điện tử</option>
+                            <option value="CARD">Thẻ</option>
+                            <option value="OTHER">Khác</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cfProjectId" class="block text-[12px] font-medium text-[#44546F] mb-1">Gắn với Dự án (tùy chọn)</label>
+                        <select id="cfProjectId" class="w-full h-9 px-2.5 rounded-md border border-[#DFE1E6] bg-white text-[13px]">
+                            <option value="">-- Chi phí / Thu chung Studio --</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cfCounterparty" class="block text-[12px] font-medium text-[#44546F] mb-1">Khách hàng / Nhà cung cấp</label>
+                        <input type="text" id="cfCounterparty" placeholder="Tên khách, Cloudflare, OpenAI, CTV..." class="w-full h-9 px-3 rounded-md border border-[#DFE1E6] text-[13px]">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cfNote" class="block text-[12px] font-medium text-[#44546F] mb-1">Ghi chú thêm</label>
+                        <textarea id="cfNote" rows="2" class="w-full px-3 py-2 rounded-md border border-[#DFE1E6] text-[13px]"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-[#EBECF0]">
+                    <button type="button" id="cancelCashflowModalBtn" class="h-9 px-4 rounded-md border border-[#DFE1E6] bg-white text-[13px] font-medium text-[#172B4D]">Hủy</button>
+                    <button type="submit" id="submitCashflowBtn" class="h-9 px-4 rounded-md bg-[#0C66E4] hover:bg-[#0055CC] text-white text-[13px] font-medium">Lưu giao dịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
     <% } %>
 
     <!-- Change Password Modal (All Roles) -->
@@ -1412,6 +1956,9 @@
         window.ADMIN_CTX = "<%= ctx %>";
         window.__LS_AUTH__ = <%= authJson %>;
     </script>
-    <script src="<%= ctx %>/assets/js/admin-cockpit.js?v=20261223-pagetypes"></script>
+    <script src="<%= ctx %>/assets/js/admin-cockpit.js?v=20261226-leadpool"></script>
+    <% if (isAdmin) { %>
+    <script src="<%= ctx %>/assets/js/admin-finance.js?v=20261225-finance-p1"></script>
+    <% } %>
 </body>
 </html>

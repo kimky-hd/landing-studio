@@ -21,6 +21,7 @@ import com.studio.gateway.service.AnalyticsService;
 import com.studio.gateway.service.AnalyticsService.AccessDeniedException;
 import com.studio.gateway.service.AnalyticsService.LeadFilter;
 import com.studio.gateway.service.AnalyticsService.TrafficFilter;
+import com.studio.gateway.service.StudioFinanceService;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -82,6 +83,7 @@ public class ReportExportServlet extends HttpServlet {
     private static final Color POSITIVE_GREEN = new Color(16, 126, 62);
 
     private final AnalyticsService analyticsService = new AnalyticsService();
+    private final StudioFinanceService financeService = new StudioFinanceService();
 
     public static final class ExportMeta {
         public String pageDisplayName;
@@ -111,8 +113,9 @@ public class ReportExportServlet extends HttpServlet {
 
         String typeRaw = req.getParameter("type");
         String exportType = (typeRaw == null || typeRaw.isBlank()) ? "leads" : typeRaw.trim().toLowerCase(Locale.ROOT);
-        if (!"leads".equals(exportType) && !"traffic".equals(exportType) && !"overview".equals(exportType)) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Loại báo cáo không hợp lệ. Dùng leads, traffic hoặc overview.");
+        if (!"leads".equals(exportType) && !"traffic".equals(exportType)
+                && !"overview".equals(exportType) && !"cashflow".equals(exportType)) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Loại báo cáo không hợp lệ. Dùng leads, traffic, overview hoặc cashflow.");
             return;
         }
 
@@ -128,6 +131,39 @@ public class ReportExportServlet extends HttpServlet {
         String exportedAtStr = PRINT_TIME_FMT.format(now);
 
         try {
+            if ("cashflow".equals(exportType)) {
+                if (!"ADMIN".equalsIgnoreCase(role)) {
+                    writeJsonError(resp, HttpServletResponse.SC_FORBIDDEN,
+                            "Chỉ Quản trị viên mới có quyền xuất báo cáo tài chính.");
+                    return;
+                }
+                if (!"xlsx".equals(format)) {
+                    resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Báo cáo dòng tiền hiện chỉ hỗ trợ định dạng Excel (.xlsx).");
+                    return;
+                }
+                LocalDate today = now.toLocalDate();
+                boolean allTime = "true".equalsIgnoreCase(req.getParameter("allTime"))
+                        || "ALL".equalsIgnoreCase(req.getParameter("preset"));
+                LocalDate toDate = AnalyticsService.parseDateOrDefault(req.getParameter("toDate"), today);
+                LocalDate fromDate = AnalyticsService.parseDateOrDefault(req.getParameter("fromDate"), toDate.withDayOfMonth(1));
+
+                Map<String, Object> summary = financeService.getCashflowSummary(fromDate, toDate, allTime);
+                Map<String, Object> entriesRes = financeService.listCashflowEntries(
+                        fromDate, toDate, allTime, "ALL", "ALL", "ALL", null, null, 1, 5000);
+                Map<String, Object> projectsRes = financeService.listProjects("ALL", "ALL", null);
+
+                List<Map<String, Object>> entries = asList(entriesRes.get("items"));
+                List<Map<String, Object>> projects = asList(projectsRes.get("projects"));
+                String periodSummary = allTime
+                        ? "Kỳ thống kê: Toàn thời gian"
+                        : ("Kỳ thống kê: " + DATE_VN_FMT.format(fromDate) + " đến " + DATE_VN_FMT.format(toDate));
+                ExportMeta meta = new ExportMeta("Landing Studio", exporterName, exportedAtStr, periodSummary);
+                String fileName = buildExportFileName("LandingStudio", "ThuChi_DuAn", stamp, "xlsx");
+                applyExportHeaders(resp, "xlsx", fileName);
+                writeCashflowExcel(resp.getOutputStream(), meta, summary, entries, projects);
+                return;
+            }
+
             if ("leads".equals(exportType)) {
                 LeadFilter filter = AdminApiServlet.buildLeadFilterFromRequest(req, role, allowedPageIds);
                 Map<String, Object> result = analyticsService.searchLeads(filter, false);
@@ -273,6 +309,256 @@ public class ReportExportServlet extends HttpServlet {
             }
 
             autoSizeColumnsSafely(sheet, headers.length);
+            wb.write(out);
+            out.flush();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void writeCashflowExcel(
+            OutputStream out,
+            ExportMeta meta,
+            Map<String, Object> summary,
+            List<Map<String, Object>> entries,
+            List<Map<String, Object>> projects
+    ) throws IOException {
+        try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            DataFormat dataFormat = wb.createDataFormat();
+            short intFmt = dataFormat.getFormat("#,##0");
+            short pctFmt = dataFormat.getFormat("0.0\"%\"");
+            short textFmt = dataFormat.getFormat("@");
+
+            XSSFCellStyle titleStyle = createTitleStyle(wb);
+            XSSFCellStyle metaStyle = createMetaStyle(wb);
+            XSSFCellStyle headerStyle = createDarkHeaderStyle(wb, HorizontalAlignment.LEFT);
+            XSSFCellStyle headerRightStyle = createDarkHeaderStyle(wb, HorizontalAlignment.RIGHT);
+            XSSFCellStyle headerCenterStyle = createDarkHeaderStyle(wb, HorizontalAlignment.CENTER);
+            XSSFCellStyle textStyle = createBodyStyle(wb, HorizontalAlignment.LEFT, (short) 0);
+            XSSFCellStyle centerStyle = createBodyStyle(wb, HorizontalAlignment.CENTER, (short) 0);
+            XSSFCellStyle phoneStyle = createBodyStyle(wb, HorizontalAlignment.LEFT, textFmt);
+            XSSFCellStyle intStyle = createBodyStyle(wb, HorizontalAlignment.RIGHT, intFmt);
+            XSSFCellStyle pctStyle = createBodyStyle(wb, HorizontalAlignment.RIGHT, pctFmt);
+            XSSFCellStyle totalLabelStyle = createTotalStyle(wb, HorizontalAlignment.LEFT, (short) 0);
+            XSSFCellStyle totalIntStyle = createTotalStyle(wb, HorizontalAlignment.RIGHT, intFmt);
+
+            // Sheet 1: Tong_Quan_Dong_Tien
+            XSSFSheet s1 = wb.createSheet("Tong_Quan_Dong_Tien");
+            s1.setDisplayGridlines(true);
+
+            Row s1r0 = s1.createRow(0);
+            s1r0.setHeightInPoints(26);
+            Cell s1c0 = s1r0.createCell(0);
+            s1c0.setCellValue("BÁO CÁO DÒNG TIỀN & CÔNG NỢ — LANDING STUDIO");
+            s1c0.setCellStyle(titleStyle);
+            s1.addMergedRegion(new CellRangeAddress(0, 0, 0, 3));
+
+            Row s1r1 = s1.createRow(1);
+            s1r1.setHeightInPoints(18);
+            Cell s1c1 = s1r1.createCell(0);
+            s1c1.setCellValue(meta.filterSummary + "   |   Xuất lúc: " + meta.exportedAtDisplay + "   |   Người xuất: " + meta.exporterDisplay);
+            s1c1.setCellStyle(metaStyle);
+            s1.addMergedRegion(new CellRangeAddress(1, 1, 0, 3));
+
+            Row kpiHead = s1.createRow(3);
+            kpiHead.setHeightInPoints(22);
+            createStringCell(kpiHead, 0, "Chỉ số tài chính", headerStyle);
+            createStringCell(kpiHead, 1, "Giá trị", headerRightStyle);
+
+            Object[][] kpiRows = {
+                {"Tổng thu thực tế (PAID)", num(summary.get("incomePaidVnd")), false},
+                {"Tổng chi thực tế (PAID)", num(summary.get("expensePaidVnd")), false},
+                {"Lợi nhuận ròng (Thu - Chi)", num(summary.get("netProfitVnd")), false},
+                {"Biên lợi nhuận (%)", dbl(summary.get("profitMarginPct")), true},
+                {"Dự kiến thu (PLANNED)", num(summary.get("plannedIncomeVnd")), false},
+                {"Dự kiến chi (PLANNED)", num(summary.get("plannedExpenseVnd")), false},
+                {"Tổng công nợ cần thu hiện tại", num(summary.get("totalReceivableVnd")), false}
+            };
+            int kRow = 4;
+            for (Object[] item : kpiRows) {
+                Row r = s1.createRow(kRow++);
+                r.setHeightInPoints(20);
+                createStringCell(r, 0, (String) item[0], textStyle);
+                if ((Boolean) item[2]) {
+                    createNumberCell(r, 1, (Double) item[1], pctStyle);
+                } else {
+                    createNumberCell(r, 1, (Long) item[1], intStyle);
+                }
+            }
+
+            int mStart = kRow + 1;
+            Row mTitle = s1.createRow(mStart++);
+            mTitle.setHeightInPoints(22);
+            Cell mtc = mTitle.createCell(0);
+            mtc.setCellValue("Xu hướng Thu - Chi 6 tháng gần nhất (Đã thanh toán)");
+            mtc.setCellStyle(metaStyle);
+            s1.addMergedRegion(new CellRangeAddress(mStart - 1, mStart - 1, 0, 3));
+
+            String[] mHeaders = {"Tháng", "Thực thu (VNĐ)", "Thực chi (VNĐ)", "Lợi nhuận ròng (VNĐ)"};
+            Row mhRow = s1.createRow(mStart++);
+            mhRow.setHeightInPoints(22);
+            for (int i = 0; i < mHeaders.length; i++) {
+                Cell hc = mhRow.createCell(i);
+                hc.setCellValue(mHeaders[i]);
+                hc.setCellStyle(i == 0 ? headerCenterStyle : headerRightStyle);
+            }
+
+            for (Map<String, Object> m : asList(summary.get("monthlySeries"))) {
+                Row r = s1.createRow(mStart++);
+                r.setHeightInPoints(20);
+                createStringCell(r, 0, str(m.get("label"), ""), centerStyle);
+                createNumberCell(r, 1, num(m.get("incomeVnd")), intStyle);
+                createNumberCell(r, 2, num(m.get("expenseVnd")), intStyle);
+                createNumberCell(r, 3, num(m.get("netVnd")), intStyle);
+            }
+            autoSizeColumnsSafely(s1, 4);
+
+            // Sheet 2: So_Cai_Thu_Chi
+            XSSFSheet s2 = wb.createSheet("So_Cai_Thu_Chi");
+            s2.setDisplayGridlines(true);
+            String[] cfHeaders = {
+                "STT", "Ngày", "Loại", "Danh mục", "Nội dung giao dịch",
+                "Dự án", "Đối tác", "Phương thức", "Trạng thái", "Số tiền (VNĐ)", "Ghi chú"
+            };
+            Row s2r0 = s2.createRow(0);
+            s2r0.setHeightInPoints(24);
+            Cell s2c0 = s2r0.createCell(0);
+            s2c0.setCellValue("SỔ CÁI THU / CHI CHI TIẾT (" + entries.size() + " giao dịch)");
+            s2c0.setCellStyle(titleStyle);
+            s2.addMergedRegion(new CellRangeAddress(0, 0, 0, cfHeaders.length - 1));
+
+            Row s2r1 = s2.createRow(1);
+            s2r1.setHeightInPoints(18);
+            Cell s2c1 = s2r1.createCell(0);
+            s2c1.setCellValue(meta.filterSummary);
+            s2c1.setCellStyle(metaStyle);
+            s2.addMergedRegion(new CellRangeAddress(1, 1, 0, cfHeaders.length - 1));
+
+            Row s2Head = s2.createRow(3);
+            s2Head.setHeightInPoints(22);
+            for (int i = 0; i < cfHeaders.length; i++) {
+                Cell hc = s2Head.createCell(i);
+                hc.setCellValue(cfHeaders[i]);
+                if (i == 0) hc.setCellStyle(headerCenterStyle);
+                else if (i == 9) hc.setCellStyle(headerRightStyle);
+                else hc.setCellStyle(headerStyle);
+            }
+            s2.createFreezePane(0, 4);
+
+            int cfIdx = 4;
+            int cfStt = 1;
+            long totalInc = 0L;
+            long totalExp = 0L;
+            for (Map<String, Object> e : entries) {
+                Row r = s2.createRow(cfIdx++);
+                r.setHeightInPoints(20);
+                String entryType = str(e.get("entryType"));
+                String status = str(e.get("status"));
+                long amount = num(e.get("amountVnd"));
+                if ("PAID".equalsIgnoreCase(status)) {
+                    if ("INCOME".equalsIgnoreCase(entryType)) totalInc += amount;
+                    else totalExp += amount;
+                }
+                String projLabel = str(e.get("projectCode"), "");
+                if (!projLabel.isEmpty() && !str(e.get("projectName"), "").isEmpty()) {
+                    projLabel += " — " + str(e.get("projectName"));
+                } else if (projLabel.isEmpty()) {
+                    projLabel = "Studio chung";
+                }
+                createStringCell(r, 0, String.valueOf(cfStt++), centerStyle);
+                createStringCell(r, 1, str(e.get("entryDate"), ""), centerStyle);
+                createStringCell(r, 2, "INCOME".equalsIgnoreCase(entryType) ? "Khoản thu" : "Khoản chi", textStyle);
+                createStringCell(r, 3, translateFinanceCategory(str(e.get("category"))), textStyle);
+                createStringCell(r, 4, str(e.get("title"), ""), textStyle);
+                createStringCell(r, 5, projLabel, textStyle);
+                createStringCell(r, 6, str(e.get("counterparty"), "—"), textStyle);
+                createStringCell(r, 7, translatePaymentMethod(str(e.get("paymentMethod"))), textStyle);
+                createStringCell(r, 8, "PLANNED".equalsIgnoreCase(status) ? "Dự kiến" : "Đã thu/chi", textStyle);
+                createNumberCell(r, 9, amount, intStyle);
+                createStringCell(r, 10, str(e.get("note"), ""), textStyle);
+            }
+
+            Row cfTotalRow = s2.createRow(cfIdx);
+            cfTotalRow.setHeightInPoints(22);
+            createStringCell(cfTotalRow, 0, "", totalLabelStyle);
+            createStringCell(cfTotalRow, 1, "TỔNG THỰC THU - THỰC CHI (PAID)", totalLabelStyle);
+            for (int c = 2; c <= 8; c++) {
+                createStringCell(cfTotalRow, c, c == 4 ? ("Thu: " + formatInt(totalInc) + " | Chi: " + formatInt(totalExp)) : "", totalLabelStyle);
+            }
+            createNumberCell(cfTotalRow, 9, totalInc - totalExp, totalIntStyle);
+            createStringCell(cfTotalRow, 10, "", totalLabelStyle);
+            autoSizeColumnsSafely(s2, cfHeaders.length);
+
+            // Sheet 3: Du_An_Va_Cong_No
+            XSSFSheet s3 = wb.createSheet("Du_An_Va_Cong_No");
+            s3.setDisplayGridlines(true);
+            String[] pHeaders = {
+                "STT", "Mã DA", "Tên dự án", "Khách hàng", "SĐT", "Gói dịch vụ",
+                "Giai đoạn", "Tiến độ (%)", "Hạn bàn giao", "Giá trị HĐ (VNĐ)",
+                "Đã thu (VNĐ)", "Còn nợ (VNĐ)", "Trạng thái TT"
+            };
+            Row s3r0 = s3.createRow(0);
+            s3r0.setHeightInPoints(24);
+            Cell s3c0 = s3r0.createCell(0);
+            s3c0.setCellValue("DANH SÁCH DỰ ÁN & CÔNG NỢ KHÁCH HÀNG (" + projects.size() + " dự án)");
+            s3c0.setCellStyle(titleStyle);
+            s3.addMergedRegion(new CellRangeAddress(0, 0, 0, pHeaders.length - 1));
+
+            Row s3Head = s3.createRow(2);
+            s3Head.setHeightInPoints(22);
+            for (int i = 0; i < pHeaders.length; i++) {
+                Cell hc = s3Head.createCell(i);
+                hc.setCellValue(pHeaders[i]);
+                if (i == 0 || i == 7 || i == 8) hc.setCellStyle(headerCenterStyle);
+                else if (i >= 9 && i <= 11) hc.setCellStyle(headerRightStyle);
+                else hc.setCellStyle(headerStyle);
+            }
+            s3.createFreezePane(0, 3);
+
+            int pIdx = 3;
+            int pStt = 1;
+            long sumContract = 0L;
+            long sumPaid = 0L;
+            long sumRemaining = 0L;
+            for (Map<String, Object> p : projects) {
+                Row r = s3.createRow(pIdx++);
+                r.setHeightInPoints(20);
+                String stage = str(p.get("stage"));
+                long contract = num(p.get("contractValueVnd"));
+                long paid = num(p.get("paidVnd"));
+                long remaining = num(p.get("remainingVnd"));
+                if (!"CANCELLED".equalsIgnoreCase(stage)) {
+                    sumContract += contract;
+                    sumPaid += paid;
+                    sumRemaining += remaining;
+                }
+                createStringCell(r, 0, String.valueOf(pStt++), centerStyle);
+                createStringCell(r, 1, str(p.get("projectCode"), ""), textStyle);
+                createStringCell(r, 2, str(p.get("projectName"), ""), textStyle);
+                createStringCell(r, 3, str(p.get("customerName"), ""), textStyle);
+                createStringCell(r, 4, str(p.get("customerPhone"), "—"), phoneStyle);
+                createStringCell(r, 5, str(p.get("packageName"), "—"), textStyle);
+                createStringCell(r, 6, translateProjectStage(stage), textStyle);
+                createNumberCell(r, 7, num(p.get("progressPct")), intStyle);
+                createStringCell(r, 8, str(p.get("dueDate"), "—"), centerStyle);
+                createNumberCell(r, 9, contract, intStyle);
+                createNumberCell(r, 10, paid, intStyle);
+                createNumberCell(r, 11, remaining, intStyle);
+                createStringCell(r, 12, translatePaymentStatus(str(p.get("paymentStatus"))), textStyle);
+            }
+
+            Row pTotal = s3.createRow(pIdx);
+            pTotal.setHeightInPoints(22);
+            createStringCell(pTotal, 0, "", totalLabelStyle);
+            createStringCell(pTotal, 1, "TỔNG CỘNG", totalLabelStyle);
+            for (int c = 2; c <= 8; c++) {
+                createStringCell(pTotal, c, "", totalLabelStyle);
+            }
+            createNumberCell(pTotal, 9, sumContract, totalIntStyle);
+            createNumberCell(pTotal, 10, sumPaid, totalIntStyle);
+            createNumberCell(pTotal, 11, sumRemaining, totalIntStyle);
+            createStringCell(pTotal, 12, "", totalLabelStyle);
+            autoSizeColumnsSafely(s3, pHeaders.length);
+
             wb.write(out);
             out.flush();
         }
@@ -1258,6 +1544,59 @@ public class ReportExportServlet extends HttpServlet {
             case "CANCELLED" -> "Đã hủy";
             case "SPAM" -> "Spam";
             default -> "Mới";
+        };
+    }
+
+    private static String translateFinanceCategory(String cat) {
+        if (cat == null) return "Khác";
+        return switch (cat.toUpperCase(Locale.ROOT)) {
+            case "DEPOSIT" -> "Tiền cọc dự án";
+            case "FINAL_PAYMENT" -> "Tất toán dự án";
+            case "MAINTENANCE" -> "Phí bảo trì / Hosting";
+            case "UPSELL" -> "Nâng cấp / Upsell";
+            case "OTHER_INCOME" -> "Thu khác";
+            case "HOSTING_DOMAIN" -> "Hosting, VPS & Domain";
+            case "TOOLS_AI" -> "Công cụ, AI & License";
+            case "ADS" -> "Chạy quảng cáo";
+            case "OUTSOURCE" -> "Thuê ngoài / CTV";
+            case "OFFICE_TAX" -> "Thuế & Chi phí vận hành";
+            case "OTHER_EXPENSE" -> "Chi khác";
+            default -> cat;
+        };
+    }
+
+    private static String translatePaymentMethod(String method) {
+        if (method == null) return "Chuyển khoản";
+        return switch (method.toUpperCase(Locale.ROOT)) {
+            case "CASH" -> "Tiền mặt";
+            case "MOMO_EWALLET" -> "MoMo / Ví điện tử";
+            case "CARD" -> "Thẻ";
+            case "OTHER" -> "Khác";
+            default -> "Chuyển khoản";
+        };
+    }
+
+    private static String translateProjectStage(String stage) {
+        if (stage == null) return "Mới nhận";
+        return switch (stage.toUpperCase(Locale.ROOT)) {
+            case "BRIEFING" -> "Lấy brief";
+            case "DESIGN" -> "Thiết kế UI";
+            case "DEV" -> "Code & Tích hợp";
+            case "REVIEW" -> "Khách duyệt";
+            case "LAUNCHED" -> "Đã bàn giao";
+            case "MAINTENANCE" -> "Đang bảo trì";
+            case "CANCELLED" -> "Đã hủy";
+            default -> "Mới nhận";
+        };
+    }
+
+    private static String translatePaymentStatus(String status) {
+        if (status == null) return "Chưa cọc";
+        return switch (status.toUpperCase(Locale.ROOT)) {
+            case "PAID" -> "Đã thu đủ";
+            case "PARTIAL" -> "Đã cọc một phần";
+            case "ZERO" -> "0đ";
+            default -> "Chưa cọc";
         };
     }
 
